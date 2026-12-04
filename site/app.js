@@ -1733,6 +1733,17 @@ function finishSpoiler() {
   let target = want != null && want <= limit ? want : first ? limit : Math.min(cur, limit);
   setStep(target, { animate: false });
   updateTrack();
+  // A first visit gets the short tutorial once the spoiler question is answered.
+  if (first && !helpSeen()) openHelp();
+}
+
+// ---------- Help ----------
+const HELP_KEY = "aywdis.helpSeen";
+function helpSeen() { try { return localStorage.getItem(HELP_KEY) === "1"; } catch { return false; } }
+function openHelp() {
+  stopPlay();
+  try { localStorage.setItem(HELP_KEY, "1"); } catch { /* shows again next visit */ }
+  $("help").showModal();
 }
 $("spoilerSet").onclick = () => { setReadTo($("spoilerSel").value); spoiler.close(); };
 $("spoilerAll").onclick = () => { setReadTo("all"); spoiler.close(); };
@@ -1828,6 +1839,8 @@ function setMenu(open) {
 $("oobToggle").onclick = () => setMenu(!$("oob").classList.contains("open"));
 $("aboutBtn").onclick = () => $("about").showModal();
 $("aboutBtn2").onclick = () => { setMenu(false); $("about").showModal(); };
+$("helpBtn").onclick = () => openHelp();
+$("helpBtn2").onclick = () => { setMenu(false); openHelp(); };
 // Phones have no map buttons, so the menu carries the two framing ones.
 $("frontBtn2").onclick = () => { setMenu(false); flyTo(frame(...frontBounds())); };
 $("allBtn2").onclick = () => { setMenu(false); flyTo(frame(...ALL_IS)); };

@@ -82,6 +82,10 @@ Running the script again overwrites `timeline.json`, so once you've edited the t
 
 On a first visit the map asks how far the reader has got and remembers it in the browser. Chapters past that are locked on the timeline, Next and Play stop there, and a link to a later chapter asks before showing it. The Read button in the top bar (in the Menu on phones) changes it.
 
+## Help
+
+The Help button (in the Menu on phones) opens a short tutorial, the `#help` dialog in `index.html`. A first visit shows it once, right after the spoiler question; `aywdis.helpSeen` in the browser's storage remembers that it has been seen.
+
 ## Publishing checklist
 
 1. `node tools/check-data.mjs` shows no errors.

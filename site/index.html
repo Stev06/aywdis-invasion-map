@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/chakra-petch-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <script>
   // Loading screen helpers. app.js removes #loading once the map has drawn.
   window.showLoadError = function (msg) {
@@ -76,6 +76,7 @@
     <button type="button" class="btn search-btn" id="searchToggle" aria-controls="search" aria-expanded="false">Find</button>
     <button type="button" class="btn read-btn" id="readBtn">All chapters</button>
     <button type="button" class="btn menu-btn" id="oobToggle" aria-controls="oob" aria-expanded="false">Menu</button>
+    <button type="button" class="btn about-btn" id="helpBtn" aria-haspopup="dialog">Help</button>
     <button type="button" class="btn about-btn" id="aboutBtn">About</button>
   </div>
 </header>
@@ -92,6 +93,7 @@
     <button type="button" class="btn" id="readBtn2">All chapters</button>
     <button type="button" class="btn" id="saveMap2">Save map</button>
     <button type="button" class="btn" id="saveView2">Save view</button>
+    <button type="button" class="btn" id="helpBtn2" aria-haspopup="dialog">Help</button>
     <button type="button" class="btn" id="aboutBtn2">About</button>
   </div>
 </aside>
@@ -190,6 +192,31 @@
   <form method="dialog"><button>Close</button></form>
 </dialog>
 
+<dialog id="help" class="help" aria-labelledby="helpHead">
+  <h2 id="helpHead" tabindex="-1" autofocus>How to use the map</h2>
+  <p class="help-lead">Follow the Clan invasion chapter by chapter. Here's what you can do.</p>
+  <dl class="help-list">
+    <dt>Move through the story</dt>
+    <dd>Press <b>Play</b>, or step with <b>‹ ›</b> (a chapter) and <b>« »</b> (a wave). Drag along the timeline at the bottom to jump anywhere. Keys: <kbd>←</kbd> <kbd>→</kbd> chapters, <kbd>Shift</kbd>+arrows waves, <kbd>Space</kbd> play.</dd>
+    <dt>Look around</dt>
+    <dd>Drag to move the map; scroll, pinch or use <b>+ −</b> to zoom. <b>Front</b> frames the current fighting and <b>All</b> shows the whole Inner Sphere<span class="help-phone"> (on phones, both are in the Menu)</span>.</dd>
+    <dt>Worlds</dt>
+    <dd>Hover a world for a summary; click or tap it for its full history. <b>Find a world</b> searches by name (or press <kbd>/</kbd>).</dd>
+    <dt>Sitrep</dt>
+    <dd>What happens this chapter: click a line to fly to that world. The <b>Contact log</b> below lists every world that changed hands, for this chapter, this wave or the whole story.</dd>
+    <dt>Characters</dt>
+    <dd>Under <b>Tracking</b>, tick a box to show or hide someone, use the route button to turn their trail on or off, and open the number to see every place they've been. <b>Trail length</b> picks their last few moves or the whole route.</dd>
+    <dt>Order of battle</dt>
+    <dd>How many worlds each power holds, and a key to the map's markers<span class="help-phone"> (on phones, in the Menu)</span>.</dd>
+    <dt>Spoilers</dt>
+    <dd>Chapters past where you've read stay locked. Change that with the <b>Read</b> button (it shows "All chapters" or "Read to Ch …").</dd>
+    <dt>Share</dt>
+    <dd><b>Copy link</b> gives a link to the chapter you're on; <b>PNG</b> saves a picture of the map<span class="help-phone"> (Save map and Save view in the Menu on phones)</span>.</dd>
+  </dl>
+  <p class="help-foot">Open this again any time with the <b>Help</b> button.</p>
+  <form method="dialog"><button>Got it</button></form>
+</dialog>
+
 <dialog id="spoiler" aria-labelledby="spoilerHead">
   <h2 id="spoilerHead">How far have you read?</h2>
   <p id="spoilerMsg"></p>
@@ -202,6 +229,6 @@
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=25"></script>
+<script type="module" src="app.js?v=26"></script>
 </body>
 </html>

@@ -242,6 +242,24 @@ dialog form button { margin-top: 8px; min-height: 36px; padding: 0 18px; border:
 #aboutSample:empty { display: none; }
 dialog .field { display: flex; flex-direction: column; gap: 6px; margin: 14px 0 18px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 dialog select { height: 40px; padding: 0 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 14px var(--mono); }
+/* Help: a short tutorial */
+dialog.help { max-width: 640px; }
+.help h2:focus { outline: none; }
+.help-lead { margin: -4px 0 14px; color: var(--muted); }
+.help-list { display: grid; grid-template-columns: 150px 1fr; gap: 10px 16px; margin: 0 0 14px; }
+.help-list dt { font: 700 12px/1.6 var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.help-list dd { margin: 0; }
+.help-list b { color: #fff; font-weight: 600; }
+.help kbd { display: inline-block; min-width: 20px; padding: 0 5px; border: 1px solid rgba(255,255,255,.3); border-bottom-width: 2px; font: 11px/1.5 var(--mono); text-align: center; }
+.help-foot { margin: 0; color: var(--muted); font-size: 12px; }
+.help-phone { display: none; }
+.help form button { border-color: var(--accent); background: var(--accent); color: #0b0e13; font-weight: 700; }
+@media (max-width: 820px) {
+  dialog.help { padding: 18px 18px; }
+  .help-list { grid-template-columns: 1fr; gap: 2px; }
+  .help-list dd { margin-bottom: 10px; }
+  .help-phone { display: inline; }
+}
 .dlg-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .dlg-actions button { min-height: 40px; padding: 0 16px; border: 1px solid rgba(255,255,255,.22); background: none; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
 .dlg-actions button:hover { border-color: var(--accent); color: var(--accent); }
