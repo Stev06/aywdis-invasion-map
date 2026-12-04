@@ -86,12 +86,12 @@ const routes = new Map(trackers.map((t) => [t.id, []]));
   add(timeline.start?.moves, -1);
   steps.forEach((st, k) => add(st.moves, k));
 }
-// Only the first character (KaTanya) is shown until the reader ticks others;
-// the reader's choice is remembered in the browser.
+// Every character is shown until the reader unticks some; only KaTanya has a trail at first (below).
+// The reader's choice is remembered in the browser.
 const SHOW_KEY = "aywdis.shownTrackers";
 let shownIds;
 try { const v = localStorage.getItem(SHOW_KEY); if (v !== null) shownIds = new Set(JSON.parse(v)); } catch { /* use the default */ }
-if (!shownIds) shownIds = new Set(trackers.slice(0, 1).map((t) => t.id));
+if (!shownIds) shownIds = new Set(trackers.map((t) => t.id));
 const isShown = (id) => shownIds.has(id);
 const shownTrackers = () => trackers.filter((t) => isShown(t.id));
 function setTrackerShown(id, on) {
