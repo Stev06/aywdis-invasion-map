@@ -86,7 +86,7 @@ On a first visit the map asks how far the reader has got and remembers it in the
 
 1. `node tools/check-data.mjs` shows no errors.
 2. If `app.js` or `style.css` changed, raise the `?v=` number on their links in `site/index.html`, so visitors' browsers fetch the new copies instead of mixing old and new files.
-3. In `site/index.html`, change `og:image` to the full address of `og.png` once the site has one (e.g. `https://NAME.github.io/REPO/og.png`) and add `<meta property="og:url" content="https://NAME.github.io/REPO/">`. Most sites ignore a relative picture address in link previews.
+3. `og:image` and `og:url` in `site/index.html` point at https://stev06.github.io/aywdis-invasion-map/. If the site moves to a custom domain, change both (link previews ignore a relative picture address).
 4. Remake `og.png`: open the map at 1200×572, pick an early chapter (the preview is seen by everyone, so avoid spoilers), and use Save image; the result is 1200×630.
 
 ## keystones.json (important worlds)
