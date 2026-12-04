@@ -1,0 +1,1732 @@
+{
+ "start": "3050-02-28",
+ "factions": {
+  "FC": {
+   "name": "Federated Commonwealth",
+   "tags": [
+    "PLAYABLE",
+    "IS",
+    "SUPER",
+    "GENEROUS"
+   ],
+   "mm": "rgb(255,221,0)"
+  },
+  "ABN": {
+   "name": "Abandoned",
+   "tags": [
+    "SPECIAL",
+    "ABANDONED",
+    "INACTIVE",
+    "CHAOS",
+    "AGGREGATE"
+   ],
+   "mm": "rgb(0,0,0)"
+  },
+  "FWL": {
+   "name": "Free Worlds League",
+   "tags": [
+    "PLAYABLE",
+    "MAJOR",
+    "IS",
+    "CONTROLLING",
+    "GENEROUS"
+   ],
+   "mm": "rgb(164,54,149)"
+  },
+  "DC": {
+   "name": "Draconis Combine",
+   "tags": [
+    "PLAYABLE",
+    "MAJOR",
+    "IS",
+    "STINGY",
+    "CONTROLLING"
+   ],
+   "mm": "rgb(237,28,36)"
+  },
+  "UND": {
+   "name": "Undiscovered",
+   "tags": [
+    "SPECIAL",
+    "ABANDONED",
+    "INACTIVE",
+    "CHAOS",
+    "AGGREGATE"
+   ],
+   "mm": "rgb(0,0,0)"
+  },
+  "MOC": {
+   "name": "Magistracy of Canopus",
+   "tags": [
+    "PLAYABLE",
+    "LENIENT",
+    "PERIPHERY",
+    "GENEROUS"
+   ],
+   "mm": "rgb(77,168,153)"
+  },
+  "MH": {
+   "name": "Marian Hegemony",
+   "tags": [
+    "PLAYABLE",
+    "PERIPHERY",
+    "STINGY",
+    "CONTROLLING"
+   ],
+   "mm": "rgb(246,140,71)"
+  },
+  "TC": {
+   "name": "Taurian Concordat",
+   "tags": [
+    "PLAYABLE",
+    "PERIPHERY",
+    "STINGY",
+    "CONTROLLING"
+   ],
+   "mm": "rgb(181,58,33)"
+  },
+  "FRR": {
+   "name": "Free Rasalhague Republic",
+   "tags": [
+    "PLAYABLE",
+    "MINOR",
+    "IS",
+    "CONTROLLING",
+    "GENEROUS"
+   ],
+   "mm": "rgb(128,168,191)"
+  },
+  "CB": {
+   "name": "Clan Burrock",
+   "tags": [
+    "MINOR",
+    "CLAN",
+    "BATCHALL"
+   ],
+   "mm": "rgb(122,122,71)"
+  },
+  "JF": {
+   "name": "JàrnFòlk",
+   "tags": [
+    "MINOR",
+    "DEEP_PERIPHERY"
+   ],
+   "mm": "rgb(153,50,204)"
+  },
+  "CC": {
+   "name": "Capellan Confederation",
+   "tags": [
+    "PLAYABLE",
+    "MAJOR",
+    "IS",
+    "STINGY",
+    "CONTROLLING"
+   ],
+   "mm": "rgb(0,127,14)"
+  },
+  "OA": {
+   "name": "Outworlds Alliance",
+   "tags": [
+    "PLAYABLE",
+    "LENIENT",
+    "PERIPHERY",
+    "STINGY"
+   ],
+   "mm": "rgb(217,198,153)"
+  },
+  "IND": {
+   "name": "Independent",
+   "tags": [
+    "IS",
+    "SMALL",
+    "CHAOS",
+    "AGGREGATE"
+   ],
+   "mm": "rgb(191,179,153)"
+  },
+  "RIM": {
+   "name": "Rim Collection",
+   "tags": [
+    "PERIPHERY",
+    "SMALL"
+   ],
+   "mm": "rgb(95,158,160)"
+  },
+  "SIC": {
+   "name": "St. Ives Compact",
+   "tags": [
+    "PLAYABLE",
+    "LENIENT",
+    "MINOR",
+    "IS",
+    "GENEROUS"
+   ],
+   "mm": "rgb(153,198,237)"
+  },
+  "CIR": {
+   "name": "Circinus Federation",
+   "tags": [
+    "PERIPHERY"
+   ],
+   "mm": "rgb(198,36,58)"
+  },
+  "NDC": {
+   "name": "New Delphi Compact",
+   "tags": [
+    "DEEP_PERIPHERY"
+   ],
+   "mm": "rgb(127,151,139)"
+  },
+  "HL": {
+   "name": "Hanseatic League",
+   "tags": [
+    "PLAYABLE",
+    "DEEP_PERIPHERY",
+    "STINGY",
+    "CONTROLLING"
+   ],
+   "mm": "rgb(219,112,147)"
+  },
+  "NC": {
+   "name": "Nueva Castile",
+   "tags": [
+    "PLAYABLE",
+    "DEEP_PERIPHERY",
+    "STINGY",
+    "CONTROLLING"
+   ],
+   "mm": "rgb(0,255,0)"
+  },
+  "CBS": {
+   "name": "Clan Blood Spirit",
+   "tags": [
+    "PLAYABLE",
+    "MINOR",
+    "CLAN",
+    "BATCHALL"
+   ],
+   "mm": "rgb(255,99,71)"
+  },
+  "CFM": {
+   "name": "Clan Fire Mandrill",
+   "tags": [
+    "PLAYABLE",
+    "MINOR",
+    "CLAN",
+    "BATCHALL"
+   ],
+   "mm": "rgb(208,82,23)"
+  },
+  "CDS": {
+   "name": "Clan Sea Fox",
+   "tags": [
+    "PLAYABLE",
+    "CLAN",
+    "BATCHALL"
+   ],
+   "mm": "rgb(181,191,209)"
+  },
+  "CCO": {
+   "name": "Clan Coyote",
+   "tags": [
+    "PLAYABLE",
+    "MINOR",
+    "CLAN",
+    "BATCHALL"
+   ],
+   "mm": "rgb(0,0,205)"
+  },
+  "CIH": {
+   "name": "Clan Ice Hellion",
+   "tags": [
+    "PLAYABLE",
+    "MINOR",
+    "CLAN",
+    "BATCHALL"
+   ],
+   "mm": "rgb(248,248,255)"
+  },
+  "CGB": {
+   "name": "Clan Ghost Bear",
+   "tags": [
+    "PLAYABLE",
+    "MAJOR",
+    "CLAN",
+    "BATCHALL"
+   ],
+   "mm": "rgb(191,232,255)"
+  },
+  "CW": {
+   "name": "Clan Wolf",
+   "tags": [
+    "PLAYABLE",
+    "MAJOR",
+    "CLAN",
+    "BATCHALL"
+   ],
+   "mm": "rgb(214,112,61)"
+  },
+  "CJF": {
+   "name": "Clan Jade Falcon",
+   "tags": [
+    "PLAYABLE",
+    "MAJOR",
+    "CLAN",
+    "BATCHALL"
+   ],
+   "mm": "rgb(174,214,112)"
+  },
+  "CCC": {
+   "name": "Clan Cloud Cobra",
+   "tags": [
+    "PLAYABLE",
+    "MINOR",
+    "CLAN",
+    "BATCHALL"
+   ],
+   "mm": "rgb(147,112,219)"
+  },
+  "CI": {
+   "name": "Chainelane Isles",
+   "tags": [
+    "MINOR",
+    "DEEP_PERIPHERY"
+   ],
+   "mm": "rgb(255,80,93)"
+  },
+  "CNC": {
+   "name": "Clan Nova Cat",
+   "tags": [
+    "PLAYABLE",
+    "MINOR",
+    "CLAN",
+    "BATCHALL"
+   ],
+   "mm": "rgb(255,204,51)"
+  },
+  "CS": {
+   "name": "SLCOMNET",
+   "tags": [
+    "PLAYABLE",
+    "MAJOR",
+    "IS",
+    "CONTROLLING",
+    "GENEROUS"
+   ],
+   "mm": "rgb(255,250,240)"
+  },
+  "UC": {
+   "name": "Umayyad Caliphate",
+   "tags": [
+    "DEEP_PERIPHERY",
+    "STINGY",
+    "CONTROLLING"
+   ],
+   "mm": "rgb(0,255,0)"
+  },
+  "ARC": {
+   "name": "Aurigan Coalition",
+   "tags": [
+    "PLAYABLE",
+    "LENIENT",
+    "MINOR",
+    "PERIPHERY",
+    "GENEROUS"
+   ],
+   "mm": "rgb(255,36,0)"
+  },
+  "CHH": {
+   "name": "Clan Hell's Horses",
+   "tags": [
+    "PLAYABLE",
+    "MINOR",
+    "CLAN",
+    "BATCHALL"
+   ],
+   "mm": "rgb(250,166,26)"
+  },
+  "TD": {
+   "name": "Tortuga Dominions",
+   "tags": [
+    "PIRATE",
+    "PERIPHERY"
+   ],
+   "mm": "rgb(34,139,34)"
+  },
+  "CSJ": {
+   "name": "Clan Smoke Jaguar",
+   "tags": [
+    "PLAYABLE",
+    "MINOR",
+    "CLAN",
+    "BATCHALL"
+   ],
+   "mm": "rgb(153,153,153)"
+  },
+  "CSV": {
+   "name": "Clan Steel Viper",
+   "tags": [
+    "PLAYABLE",
+    "MINOR",
+    "CLAN",
+    "BATCHALL"
+   ],
+   "mm": "rgb(59,100,96)"
+  },
+  "AXP": {
+   "name": "Axumite Providence",
+   "tags": [
+    "DEEP_PERIPHERY"
+   ],
+   "mm": "rgb(153,50,204)"
+  },
+  "IP": {
+   "name": "Illyrian Palatinate",
+   "tags": [
+    "PERIPHERY"
+   ],
+   "mm": "rgb(181,191,209)"
+  },
+  "LL": {
+   "name": "Lothian League",
+   "tags": [
+    "MINOR",
+    "PERIPHERY"
+   ],
+   "mm": "rgb(255,140,0)"
+  },
+  "IE": {
+   "name": "Interstellar Expeditions",
+   "tags": [
+    "PERIPHERY",
+    "CHAOS"
+   ],
+   "mm": "rgb(255,255,102)"
+  },
+  "CSA": {
+   "name": "Clan Star Adder",
+   "tags": [
+    "PLAYABLE",
+    "MINOR",
+    "CLAN",
+    "BATCHALL"
+   ],
+   "mm": "rgb(218,165,32)"
+  },
+  "CLAN": {
+   "name": "All Clans",
+   "tags": [
+    "SPECIAL",
+    "CLAN",
+    "BATCHALL",
+    "AGGREGATE"
+   ],
+   "mm": "rgb(139,69,19)"
+  },
+  "MERC": {
+   "name": "Mercenary",
+   "tags": [
+    "MERC",
+    "PLAYABLE",
+    "AGGREGATE"
+   ],
+   "mm": "rgb(169,169,169)"
+  },
+  "CSR": {
+   "name": "Clan Snow Raven",
+   "tags": [
+    "PLAYABLE",
+    "MINOR",
+    "CLAN",
+    "BATCHALL"
+   ],
+   "mm": "rgb(0,158,155)"
+  }
+ },
+ "events": [
+  {
+   "date": "3050-03-01",
+   "world": "Bensinger",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-03-01",
+   "world": "Bjarred",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-03-01",
+   "world": "Idlewind",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-03-01",
+   "world": "Rockland",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-03-01",
+   "world": "Schwartz",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-03-01",
+   "world": "Tarnby",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-03-03",
+   "world": "Bone-Norman",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-03-03",
+   "world": "The Edge",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-03-03",
+   "world": "Thule",
+   "from": "FRR",
+   "to": "CGB"
+  },
+  {
+   "date": "3050-03-05",
+   "world": "New Caledonia",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-03-05",
+   "world": "Richmond",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-03-06",
+   "world": "Chateau",
+   "from": "FC",
+   "to": "CW"
+  },
+  {
+   "date": "3050-03-06",
+   "world": "Here",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-03-07",
+   "world": "Toland",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-03-08",
+   "world": "Anywhere",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-03-08",
+   "world": "Outpost",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-03-09",
+   "world": "Winfield (Treeline 2863-)",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-03-10",
+   "world": "Alleghe",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-03-10",
+   "world": "Skallevoll",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-03-11",
+   "world": "Persistence",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-03-15",
+   "world": "Holmsbu",
+   "from": "FRR",
+   "to": "CGB"
+  },
+  {
+   "date": "3050-03-15",
+   "world": "Pinnacle",
+   "from": "FRR",
+   "to": "CGB"
+  },
+  {
+   "date": "3050-03-15",
+   "world": "Turtle Bay",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-03-18",
+   "world": "Barcelona",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-03-23",
+   "world": "Icar",
+   "from": "FC",
+   "to": "CW"
+  },
+  {
+   "date": "3050-03-31",
+   "world": "St. Jean",
+   "from": "IND",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-04-01",
+   "world": "Almunge",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-04-01",
+   "world": "Stapelfeld",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-04-01",
+   "world": "Virentofta",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-04-05",
+   "world": "Svelvik",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-04-06",
+   "world": "Constance",
+   "from": "DC",
+   "to": "CGB"
+  },
+  {
+   "date": "3050-04-07",
+   "world": "Balsta",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-04-09",
+   "world": "Steelton",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-04-14",
+   "world": "St. John",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-04-20",
+   "world": "Trell I",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-05-01",
+   "world": "Brocchi's Cluster (40)",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-05-01",
+   "world": "Chupadero",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-05-01",
+   "world": "Coudoux",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-05-01",
+   "world": "Csesztreg",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-05-01",
+   "world": "Garstedt",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-05-01",
+   "world": "Lovinac",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-05-01",
+   "world": "Nykvarn",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-05-01",
+   "world": "Susquehanna",
+   "from": "FRR",
+   "to": "CGB"
+  },
+  {
+   "date": "3050-05-01",
+   "world": "Verthandi (Norn)",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-05-02",
+   "world": "Maxie's Planet",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-05-02",
+   "world": "Sawyer",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-05-03",
+   "world": "Derf",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-05-05",
+   "world": "Rodigo",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-05-06",
+   "world": "Trondheim (DC)",
+   "from": "FRR",
+   "to": "CGB"
+  },
+  {
+   "date": "3050-05-09",
+   "world": "Black Earth",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-05-09",
+   "world": "Evciler",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-05-09",
+   "world": "Romulus",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-05-10",
+   "world": "Jarett",
+   "from": "DC",
+   "to": "CGB"
+  },
+  {
+   "date": "3050-05-11",
+   "world": "Golandrinas",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-05-12",
+   "world": "Butler",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-05-12",
+   "world": "New Bergen",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-05-17",
+   "world": "Seiduts",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-05-23",
+   "world": "Somerset",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-05-27",
+   "world": "Damian",
+   "from": "FRR",
+   "to": "CGB"
+  },
+  {
+   "date": "3050-06-01",
+   "world": "Jeanette",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-06-01",
+   "world": "Kabah",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-06-03",
+   "world": "Wotan",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-06-07",
+   "world": "Kirchbach",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-06-07",
+   "world": "Schuyler",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-06-09",
+   "world": "Bruben",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-06-12",
+   "world": "Hermagor",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-06-14",
+   "world": "Apollo",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-06-20",
+   "world": "Liezen",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-06-25",
+   "world": "Leoben",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-06-25",
+   "world": "Twycross",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-06-27",
+   "world": "Beta VII",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-06-27",
+   "world": "Last Frontier",
+   "from": "FRR",
+   "to": "CGB"
+  },
+  {
+   "date": "3050-06-27",
+   "world": "Malibu",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-06-28",
+   "world": "Waldorff",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-06-30",
+   "world": "Erit Cluster",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-06-30",
+   "world": "Hot Springs",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-07-01",
+   "world": "Albiero",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-07-01",
+   "world": "Savinsville",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-07-02",
+   "world": "Apolakkia",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-07-03",
+   "world": "Ridderkerk",
+   "from": "FC",
+   "to": "CW"
+  },
+  {
+   "date": "3050-07-03",
+   "world": "Vantaa",
+   "from": "FC",
+   "to": "CW"
+  },
+  {
+   "date": "3050-07-05",
+   "world": "Polcenigo",
+   "from": "DC",
+   "to": "CGB"
+  },
+  {
+   "date": "3050-07-05",
+   "world": "Roadside",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-07-06",
+   "world": "Mozirje",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-07-08",
+   "world": "Radlje",
+   "from": "FRR",
+   "to": "CGB"
+  },
+  {
+   "date": "3050-07-09",
+   "world": "Harvest",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-07-10",
+   "world": "Hanover",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-07-12",
+   "world": "Antares",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-07-17",
+   "world": "Rasalhague",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-07-21",
+   "world": "Planting",
+   "from": "FC",
+   "to": "CW"
+  },
+  {
+   "date": "3050-07-27",
+   "world": "Dawn",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-07-29",
+   "world": "Unzmarkt",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-07-30",
+   "world": "New Oslo",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-08-01",
+   "world": "Luzerne",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-08-01",
+   "world": "Vipaava",
+   "from": "FRR",
+   "to": "CGB"
+  },
+  {
+   "date": "3050-08-03",
+   "world": "Ferleiten",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-08-04",
+   "world": "Devin",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-08-05",
+   "world": "Blackjack",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-08-06",
+   "world": "Colmar",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-08-08",
+   "world": "Basiliano",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-08-10",
+   "world": "Kufstein",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-08-12",
+   "world": "Baker 3",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-08-12",
+   "world": "Hohenems",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-08-13",
+   "world": "Feltre",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-08-15",
+   "world": "Denizli",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-08-19",
+   "world": "Dompaire",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-08-27",
+   "world": "Engadin",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-09-01",
+   "world": "Bangor",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-09-01",
+   "world": "Jeronimo",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-09-01",
+   "world": "Jezersko",
+   "from": "FRR",
+   "to": "CGB"
+  },
+  {
+   "date": "3050-09-01",
+   "world": "Pomme De Terre",
+   "from": "FRR",
+   "to": "CGB"
+  },
+  {
+   "date": "3050-09-01",
+   "world": "Predlitz",
+   "from": "FRR",
+   "to": "CGB"
+  },
+  {
+   "date": "3050-09-01",
+   "world": "Spittal",
+   "from": "FRR",
+   "to": "CGB"
+  },
+  {
+   "date": "3050-09-02",
+   "world": "Courchevel",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-09-02",
+   "world": "Goat Path",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-09-05",
+   "world": "Svarstaad",
+   "from": "FC",
+   "to": "CW"
+  },
+  {
+   "date": "3050-09-07",
+   "world": "Leskovik",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-09-08",
+   "world": "Vulcan",
+   "from": "FC",
+   "to": "CW"
+  },
+  {
+   "date": "3050-09-11",
+   "world": "Twycross",
+   "from": "CJF",
+   "to": "FC"
+  },
+  {
+   "date": "3050-09-14",
+   "world": "Twycross",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-09-15",
+   "world": "Casere",
+   "from": "FRR",
+   "to": "CGB"
+  },
+  {
+   "date": "3050-09-17",
+   "world": "Graus",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-09-29",
+   "world": "Kandis",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-10-01",
+   "world": "Byesville",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3050-10-01",
+   "world": "Goito",
+   "from": "FRR",
+   "to": "CGB"
+  },
+  {
+   "date": "3050-10-01",
+   "world": "Soverzene",
+   "from": "DC",
+   "to": "CGB"
+  },
+  {
+   "date": "3050-10-05",
+   "world": "Zoetermeer",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-10-06",
+   "world": "Dell",
+   "from": "FC",
+   "to": "CW"
+  },
+  {
+   "date": "3050-10-07",
+   "world": "Skokie",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-10-13",
+   "world": "Sudeten",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3050-10-15",
+   "world": "Moritz",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-10-27",
+   "world": "Radstadt",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3050-10-30",
+   "world": "Parakoila",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3051-09-03",
+   "world": "Dark Nebula",
+   "from": "ABN",
+   "to": "MERC"
+  },
+  {
+   "date": "3051-09-12",
+   "world": "Dark Nebula",
+   "from": "MERC",
+   "to": "FC"
+  },
+  {
+   "date": "3051-11-01",
+   "world": "Bjarred",
+   "from": "CSJ",
+   "to": "CNC"
+  },
+  {
+   "date": "3051-11-01",
+   "world": "Chupadero",
+   "from": "CSJ",
+   "to": "CNC"
+  },
+  {
+   "date": "3051-11-01",
+   "world": "Cusset",
+   "from": "FC",
+   "to": "CW"
+  },
+  {
+   "date": "3051-11-01",
+   "world": "Hyner",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3051-11-01",
+   "world": "Marshdale",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3051-11-01",
+   "world": "Outer Volta",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3051-11-01",
+   "world": "Sawyer",
+   "from": "CSJ",
+   "to": "CNC"
+  },
+  {
+   "date": "3051-11-01",
+   "world": "Tarnby",
+   "from": "CSJ",
+   "to": "CNC"
+  },
+  {
+   "date": "3051-11-01",
+   "world": "Twycross",
+   "from": "CJF",
+   "to": "CSV"
+  },
+  {
+   "date": "3051-11-01",
+   "world": "Waldorff",
+   "from": "CJF",
+   "to": "CSV"
+  },
+  {
+   "date": "3051-11-02",
+   "world": "Laurent",
+   "from": "FC",
+   "to": "CW"
+  },
+  {
+   "date": "3051-11-07",
+   "world": "Maestu",
+   "from": "FC",
+   "to": "CW"
+  },
+  {
+   "date": "3051-11-07",
+   "world": "Montmarault",
+   "from": "FC",
+   "to": "CSV"
+  },
+  {
+   "date": "3051-11-07",
+   "world": "Tamar",
+   "from": "FC",
+   "to": "CW"
+  },
+  {
+   "date": "3051-11-08",
+   "world": "Labrea",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3051-11-08",
+   "world": "Thessalonika",
+   "from": "DC",
+   "to": "CGB"
+  },
+  {
+   "date": "3051-11-09",
+   "world": "Vorarlberg",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3051-11-10",
+   "world": "Memmingen",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3051-11-15",
+   "world": "Volders",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3051-11-17",
+   "world": "Weingarten",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3051-11-18",
+   "world": "Sevren",
+   "from": "FC",
+   "to": "CW"
+  },
+  {
+   "date": "3051-11-25",
+   "world": "Thannhausen",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3051-12-01",
+   "world": "Courchevel",
+   "from": "CSJ",
+   "to": "CNC"
+  },
+  {
+   "date": "3051-12-01",
+   "world": "Jeanette",
+   "from": "CSJ",
+   "to": "CNC"
+  },
+  {
+   "date": "3051-12-01",
+   "world": "Kaesong",
+   "from": "DC",
+   "to": "CGB"
+  },
+  {
+   "date": "3051-12-01",
+   "world": "Kempten",
+   "from": "FRR",
+   "to": "CGB"
+  },
+  {
+   "date": "3051-12-01",
+   "world": "Sheliak",
+   "from": "DC",
+   "to": "CGB"
+  },
+  {
+   "date": "3051-12-05",
+   "world": "Alshain",
+   "from": "DC",
+   "to": "CGB"
+  },
+  {
+   "date": "3051-12-06",
+   "world": "Bessarabia",
+   "from": "FC",
+   "to": "CW"
+  },
+  {
+   "date": "3051-12-06",
+   "world": "Shaula (Perrot 3025-)",
+   "from": "FC",
+   "to": "CW"
+  },
+  {
+   "date": "3051-12-08",
+   "world": "Wheel",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3051-12-09",
+   "world": "Hainfeld",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3051-12-10",
+   "world": "Gunzburg",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3051-12-10",
+   "world": "Quarell",
+   "from": "FRR",
+   "to": "CJF"
+  },
+  {
+   "date": "3051-12-15",
+   "world": "Kobe",
+   "from": "FC",
+   "to": "CW"
+  },
+  {
+   "date": "3051-12-15",
+   "world": "La Grave",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3051-12-16",
+   "world": "Hyperion",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3051-12-16",
+   "world": "Karston",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3051-12-23",
+   "world": "Thun",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3051-12-27",
+   "world": "Irece",
+   "from": "DC",
+   "to": "CNC"
+  },
+  {
+   "date": "3051-12-31",
+   "world": "Stanzach",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3052-01-06",
+   "world": "Alyina",
+   "from": "FC",
+   "to": "CJF"
+  },
+  {
+   "date": "3052-01-06",
+   "world": "Satalice",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3052-01-09",
+   "world": "Domain",
+   "from": "FC",
+   "to": "CW"
+  },
+  {
+   "date": "3052-01-10",
+   "world": "Rastaban",
+   "from": "FC",
+   "to": "CW"
+  },
+  {
+   "date": "3052-01-15",
+   "world": "Sternwerde",
+   "from": "DC",
+   "to": "CGB"
+  },
+  {
+   "date": "3052-01-22",
+   "world": "Benfled",
+   "from": "FC",
+   "to": "CSV"
+  },
+  {
+   "date": "3052-01-28",
+   "world": "Goat Path",
+   "from": "CJF",
+   "to": "CSV"
+  },
+  {
+   "date": "3052-02-01",
+   "world": "Ardoz",
+   "from": "DC",
+   "to": "CGB"
+  },
+  {
+   "date": "3052-02-01",
+   "world": "Cyrenaica",
+   "from": "DC",
+   "to": "CNC"
+  },
+  {
+   "date": "3052-02-01",
+   "world": "Maule",
+   "from": "FRR",
+   "to": "CGB"
+  },
+  {
+   "date": "3052-02-01",
+   "world": "Setubal",
+   "from": "DC",
+   "to": "CGB"
+  },
+  {
+   "date": "3052-02-01",
+   "world": "Yamarovka",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3052-02-06",
+   "world": "Nox",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3052-02-10",
+   "world": "Diosd",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3052-02-10",
+   "world": "Suk II",
+   "from": "FC",
+   "to": "CW"
+  },
+  {
+   "date": "3052-02-16",
+   "world": "Skandia",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3052-02-17",
+   "world": "Biota",
+   "from": "FC",
+   "to": "CW"
+  },
+  {
+   "date": "3052-02-17",
+   "world": "Carse",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3052-02-19",
+   "world": "Galuzzo",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3052-02-21",
+   "world": "Halesowen",
+   "from": "FRR",
+   "to": "CGB"
+  },
+  {
+   "date": "3052-02-25",
+   "world": "Asgard",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3052-02-28",
+   "world": "Altenmarkt",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3052-03-01",
+   "world": "Eguilles",
+   "from": "DC",
+   "to": "CGB"
+  },
+  {
+   "date": "3052-03-01",
+   "world": "Kanowit",
+   "from": "DC",
+   "to": "CNC"
+  },
+  {
+   "date": "3052-03-01",
+   "world": "Kiamba",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3052-03-01",
+   "world": "Krenice",
+   "from": "DC",
+   "to": "CGB"
+  },
+  {
+   "date": "3052-03-01",
+   "world": "Mannedorf",
+   "from": "DC",
+   "to": "CGB"
+  },
+  {
+   "date": "3052-03-01",
+   "world": "Toffen",
+   "from": "DC",
+   "to": "CGB"
+  },
+  {
+   "date": "3052-03-01",
+   "world": "Utrecht",
+   "from": "FRR",
+   "to": "CGB"
+  },
+  {
+   "date": "3052-03-08",
+   "world": "Port Arthur",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3052-04-01",
+   "world": "Tarazed",
+   "from": "DC",
+   "to": "CSJ"
+  },
+  {
+   "date": "3052-04-02",
+   "world": "Heiligendreuz",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3052-04-09",
+   "world": "Juazeiro",
+   "from": "DC",
+   "to": "CNC"
+  },
+  {
+   "date": "3052-04-09",
+   "world": "Lothan",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3052-04-16",
+   "world": "Ramsau",
+   "from": "FRR",
+   "to": "CW"
+  },
+  {
+   "date": "3052-04-22",
+   "world": "Rubigen",
+   "from": "DC",
+   "to": "CGB"
+  },
+  {
+   "date": "3052-05-01",
+   "world": "Teniente",
+   "from": "DC",
+   "to": "CNC"
+  },
+  {
+   "date": "3052-05-02",
+   "world": "Mualang",
+   "from": "DC",
+   "to": "CNC"
+  }
+ ]
+}

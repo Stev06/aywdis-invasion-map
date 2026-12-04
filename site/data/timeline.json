@@ -1,0 +1,6483 @@
+{
+ "title": "A Young Woman's Defense of the Inner Sphere",
+ "sample": false,
+ "links": {
+  "ao3": "https://archiveofourown.org/works/62278963",
+  "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/"
+ },
+ "trackers": [
+  {
+   "id": "katanya",
+   "name": "KaTanya",
+   "color": "#e3262b"
+  },
+  {
+   "id": "victor",
+   "name": "Victor Steiner-Davion",
+   "short": "Victor",
+   "color": "#3d9bff"
+  },
+  {
+   "id": "phelan",
+   "name": "Phelan Kell (Phelan Ward)",
+   "short": "Phelan",
+   "color": "#2fd38a"
+  },
+  {
+   "id": "natasha",
+   "name": "Natasha Kerensky",
+   "short": "Natasha",
+   "color": "#ff8c1a"
+  },
+  {
+   "id": "ragnar",
+   "name": "Ragnar Magnusson",
+   "short": "Ragnar",
+   "color": "#b38cff"
+  },
+  {
+   "id": "kai",
+   "name": "Kai Allard-Liao",
+   "short": "Kai",
+   "color": "#00d0e0"
+  },
+  {
+   "id": "ulric",
+   "name": "Ulric Kerensky",
+   "short": "Ulric",
+   "color": "#ff5fd2"
+  },
+  {
+   "id": "hanse",
+   "name": "Hanse Davion",
+   "short": "Hanse",
+   "color": "#c8ff4d"
+  }
+ ],
+ "start": {
+  "label": "Before the invasion (chapters 1–9)",
+  "date": "3050-03-19",
+  "plot": [
+   {
+    "text": "Katherine Steiner-Davion – KaTanya – grows up on New Avalon and Tharkad and trains at the NAIS and the Nagelring (3039–3049).",
+    "world": "New Avalon",
+    "tracker": "katanya"
+   },
+   {
+    "text": "She is posted to Icar with the 12th Star Guards in August 3049.",
+    "world": "Icar",
+    "tracker": "katanya"
+   },
+   {
+    "text": "Victor serves with the 12th Donegal Guards on Trell I.",
+    "world": "Trell I",
+    "tracker": "victor"
+   }
+  ],
+  "moves": [
+   {
+    "date": "3049-08-13",
+    "world": "Icar",
+    "note": "Posted to the 12th Star Guards"
+   },
+   {
+    "who": "victor",
+    "date": "3049-11-03",
+    "world": "Trell I",
+    "note": "12th Donegal Guards"
+   },
+   {
+    "who": "natasha",
+    "date": "3050-01-01",
+    "world": "Outreach",
+    "note": "Wolf's Dragoons"
+   },
+   {
+    "who": "ragnar",
+    "date": "3050-01-01",
+    "world": "Rasalhague"
+   },
+   {
+    "who": "kai",
+    "date": "3050-06-02",
+    "world": "New Avalon"
+   },
+   {
+    "who": "hanse",
+    "date": "3050-03-01",
+    "world": "New Avalon"
+   }
+  ]
+ },
+ "corridors": [
+  {
+   "by": "CSA",
+   "worlds": [
+    "Oshika",
+    "Togura",
+    "Valmiera",
+    "Annapolis",
+    "Saaremaa",
+    "Hagiwawa",
+    "Kitalpha",
+    "Waddesdon",
+    "Piedmont",
+    "Yance I (Agador)",
+    "Al Na'ir",
+    "Deneb Algedi",
+    "Saffel"
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "chapter": 10,
+   "date": "3050-03-20",
+   "wave": "Wave 1",
+   "plot": [
+    "Wave 1 begins.",
+    {
+     "text": "Clan Wolf lands on Icar.",
+     "world": "Icar"
+    },
+    {
+     "text": "KaTanya's company fights the Wolves at the 12th Star Guards HQ.",
+     "world": "Icar",
+     "tracker": "katanya"
+    },
+    "Clan Wolf takes Alleghe, Balsta and 8 other worlds.",
+    "Clan Smoke Jaguar takes Almunge, Bjarred and 8 other worlds.",
+    "Clan Jade Falcon takes Anywhere, Bensinger and 5 other worlds.",
+    "Clan Ghost Bear takes Constance, Damian and 3 other worlds."
+   ],
+   "events": [
+    {
+     "date": "3050-03-20",
+     "world": "Alleghe",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Almunge",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Anywhere",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Balsta",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Bensinger",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Bjarred",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Bone-Norman",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Chateau",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Constance",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Damian",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Here",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Holmsbu",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Icar",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Idlewind",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "New Caledonia",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Outpost",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Persistence",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Pinnacle",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Richmond",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Rockland",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Schwartz",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Skallevoll",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "St. John",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Stapelfeld",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Steelton",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Svelvik",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Tarnby",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "The Edge",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Thule",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Toland",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Turtle Bay",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-03-20",
+     "world": "Virentofta",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    }
+   ]
+  },
+  {
+   "chapter": 11,
+   "date": "3050-03-22",
+   "wave": "Wave 1",
+   "plot": [
+    {
+     "text": "The Star Guards hold their headquarters, but every AFFC unit is ordered off Icar, and the world falls to Clan Wolf.",
+     "world": "Icar",
+     "tracker": "katanya"
+    }
+   ],
+   "events": []
+  },
+  {
+   "chapter": 12,
+   "date": "3050-04-15",
+   "wave": "Wave 1",
+   "plot": [
+    {
+     "text": "KaTanya reaches Winfield and warns it; the Jade Falcons attack on 31 March.",
+     "world": "Winfield (Treeline 2863-)",
+     "tracker": "katanya"
+    },
+    {
+     "text": "Victor, on Trell, learns his sister has already fought the Clans.",
+     "world": "Trell I",
+     "tracker": "victor"
+    },
+    {
+     "text": "ComStar's First Circuit reveals its hidden army."
+    }
+   ],
+   "events": [
+    {
+     "date": "3050-03-29",
+     "world": "Winfield (Treeline 2863-)",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-04-15",
+     "world": "Barcelona",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3050-03-29",
+     "world": "Winfield (Treeline 2863-)",
+     "note": "Off Icar with the evacuating AFFC units"
+    }
+   ]
+  },
+  {
+   "chapter": 13,
+   "date": "3050-05-10",
+   "wave": "Wave 2",
+   "plot": [
+    "Wave 2 begins.",
+    {
+     "text": "Ulric moves Verthandi to the Third Wave after a costly setback; Phelan briefs him.",
+     "world": "New Caledonia",
+     "tracker": "ulric"
+    },
+    {
+     "text": "KaTanya joins the defence of Wotan.",
+     "world": "Wotan",
+     "tracker": "katanya"
+    },
+    {
+     "text": "Hanse and Melissa take stock of the lost Lyran worlds.",
+     "world": "New Avalon",
+     "tracker": "hanse"
+    },
+    "Clan Jade Falcon takes Apollo, Black Earth and 10 other worlds.",
+    "Clan Smoke Jaguar takes Brocchi's Cluster, Chupadero and 4 other worlds.",
+    "Clan Wolf takes Csesztreg, Leoben and 3 other worlds.",
+    "Clan Ghost Bear takes Jarett, Susquehanna and Trondheim."
+   ],
+   "events": [
+    {
+     "date": "3050-05-10",
+     "world": "Apollo",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Black Earth",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Brocchi's Cluster (40)",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Butler",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Chupadero",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Coudoux",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Csesztreg",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Derf",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Erit Cluster",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Evciler",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Garstedt",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Golandrinas",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Jarett",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Leoben",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Lovinac",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Maxie's Planet",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "New Bergen",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Nykvarn",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Rodigo",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Romulus",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Sawyer",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Seiduts",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Somerset",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Susquehanna",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Trell I",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-05-10",
+     "world": "Trondheim (DC)",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FRR"
+    }
+   ],
+   "moves": [
+    {
+     "who": "phelan",
+     "date": "3050-04-21",
+     "world": "New Caledonia",
+     "note": "Aboard the Dire Wolf as a bondsman"
+    },
+    {
+     "who": "ulric",
+     "date": "3050-04-21",
+     "world": "New Caledonia",
+     "note": "Aboard the Dire Wolf"
+    },
+    {
+     "date": "3050-05-02",
+     "world": "Wotan",
+     "note": "Joins the defence of Kirkeøy"
+    },
+    {
+     "who": "victor",
+     "date": "3050-05-08",
+     "world": "Baker 3"
+    }
+   ]
+  },
+  {
+   "chapter": 14,
+   "date": "3050-06-02",
+   "wave": "Wave 2",
+   "plot": [
+    {
+     "text": "Nondi Steiner promotes KaTanya; she bargains with Star Colonel Diane Anu over a Wotan facility.",
+     "world": "Wotan",
+     "tracker": "katanya"
+    },
+    {
+     "text": "Kai and Wendy, newly married, prepare to deploy.",
+     "world": "New Avalon",
+     "tracker": "kai"
+    }
+   ],
+   "events": []
+  },
+  {
+   "chapter": 15,
+   "date": "3050-06-04",
+   "wave": "Wave 2",
+   "plot": [
+    {
+     "text": "Duels on Kirkeøy: KaTanya beats a Thor, and Aiko wins her duel.",
+     "world": "Wotan",
+     "tracker": "katanya"
+    },
+    {
+     "text": "Wotan falls to the Jade Falcons; Khan Crichell trims his Third Wave.",
+     "world": "Wotan"
+    }
+   ],
+   "events": [
+    {
+     "date": "3050-06-02",
+     "world": "Wotan",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-06-04",
+     "world": "Twycross",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    }
+   ]
+  },
+  {
+   "chapter": 16,
+   "date": "3050-06-25",
+   "wave": "Wave 3",
+   "plot": [
+    "Wave 3 begins.",
+    {
+     "text": "Instead of going home, KaTanya is sent to hold Blackjack.",
+     "world": "Blackjack",
+     "tracker": "katanya"
+    },
+    {
+     "text": "Victor joins Morgan Hasek-Davion's command at Sudeten.",
+     "world": "Sudeten",
+     "tracker": "victor"
+    },
+    "Clan Wolf takes Bruben, Feltre and 7 other worlds.",
+    "Clan Smoke Jaguar takes Albiero, Hanover and 4 other worlds.",
+    "Clan Ghost Bear takes Jezersko, Last Frontier and 2 other worlds.",
+    "Clan Jade Falcon takes Beta VII, Hot Springs and Malibu."
+   ],
+   "events": [
+    {
+     "date": "3050-06-25",
+     "world": "Albiero",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Beta VII",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Bruben",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Feltre",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Hanover",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Harvest",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Hermagor",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Hot Springs",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Jeanette",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Jezersko",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Kabah",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Kirchbach",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Last Frontier",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Liezen",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Malibu",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Mozirje",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Planting",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Polcenigo",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Radlje",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Savinsville",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Schuyler",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Verthandi (Norn)",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    }
+   ],
+   "moves": [
+    {
+     "who": "victor",
+     "date": "3050-06-15",
+     "world": "Sudeten"
+    },
+    {
+     "date": "3050-06-25",
+     "world": "Blackjack",
+     "note": "Sent to hold Blackjack"
+    }
+   ]
+  },
+  {
+   "chapter": 17,
+   "date": "3050-08-09",
+   "wave": "Wave 3",
+   "plot": [
+    {
+     "text": "KaTanya's 'rather die than retreat' broadcast rallies Blackjack.",
+     "world": "Blackjack",
+     "tracker": "katanya"
+    },
+    {
+     "text": "Victor clashes with Morgan Hasek-Davion.",
+     "world": "Sudeten",
+     "tracker": "victor"
+    },
+    {
+     "text": "Samantha Clees's Jade Falcon Galaxy arrives over Blackjack.",
+     "world": "Blackjack"
+    }
+   ],
+   "events": [
+    {
+     "date": "3050-08-09",
+     "world": "Blackjack",
+     "type": "contested",
+     "by": "CJF",
+     "from": "FC"
+    }
+   ],
+   "moves": [
+    {
+     "who": "hanse",
+     "date": "3050-07-20",
+     "world": "Tharkad",
+     "note": "High Command moves to Tharkad"
+    }
+   ]
+  },
+  {
+   "chapter": 18,
+   "date": "3050-08-11",
+   "wave": "Wave 3",
+   "plot": [
+    {
+     "text": "Battle of Blackjack: the 305th Assault Cluster is wiped out in the old industrial zone.",
+     "world": "Blackjack",
+     "tracker": "katanya"
+    }
+   ],
+   "events": [
+    {
+     "date": "3050-08-11",
+     "world": "Blackjack",
+     "type": "defended",
+     "by": "CJF",
+     "from": "FC"
+    }
+   ]
+  },
+  {
+   "chapter": 19,
+   "date": "3050-08-27",
+   "wave": "Wave 3",
+   "plot": [
+    {
+     "text": "Over two Falcon Clusters are lost; Blackjack holds.",
+     "world": "Blackjack"
+    },
+    {
+     "text": "Hanse orders KaTanya to prepare an attack on Beta VII.",
+     "world": "Tharkad",
+     "tracker": "hanse"
+    }
+   ],
+   "events": []
+  },
+  {
+   "chapter": 20,
+   "date": "3050-09-12",
+   "wave": "Wave 4",
+   "plot": [
+    "Wave 4 begins.",
+    {
+     "text": "Victor survives the fight that retakes Twycross.",
+     "world": "Twycross",
+     "tracker": "victor"
+    },
+    {
+     "text": "Khan Elias Crichell rages at the Falcons' setbacks.",
+     "world": "Alyina"
+    },
+    "Clan Jade Falcon takes Alyina, Apolakkia and 6 other worlds.",
+    "Clan Wolf takes Basiliano, Dell and 6 other worlds.",
+    "Clan Ghost Bear takes Casere, Dawn and 6 other worlds.",
+    "Clan Smoke Jaguar takes Bangor, Byesville and 3 other worlds.",
+    {
+     "text": "The Federated Commonwealth retakes Twycross from Clan Jade Falcon.",
+     "world": "Twycross"
+    }
+   ],
+   "events": [
+    {
+     "date": "3050-09-02",
+     "world": "Twycross",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3050-09-04",
+     "world": "Alyina",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Apolakkia",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Baker 3",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Bangor",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Basiliano",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Byesville",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Casere",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Courchevel",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Dawn",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Dell",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Denizli",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Devin",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Goito",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Hohenems",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Jeronimo",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Kufstein",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Leskovik",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Luzerne",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Pomme De Terre",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Predlitz",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Rasalhague",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Ridderkerk",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Roadside",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Soverzene",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Spittal",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Svarstaad",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Vantaa",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Vipaava",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-09-12",
+     "world": "Waldorff",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    }
+   ],
+   "moves": [
+    {
+     "who": "victor",
+     "date": "3050-09-02",
+     "world": "Twycross"
+    }
+   ]
+  },
+  {
+   "chapter": 21,
+   "date": "3050-09-26",
+   "wave": "Wave 4",
+   "plot": [
+    {
+     "text": "KaTanya retakes Beta VII.",
+     "world": "Beta VII",
+     "tracker": "katanya"
+    },
+    {
+     "text": "She moves on to Goat Path.",
+     "world": "Goat Path",
+     "tracker": "katanya"
+    }
+   ],
+   "events": [
+    {
+     "date": "3050-09-16",
+     "world": "Beta VII",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3050-09-26",
+     "world": "Wolcott",
+     "type": "defended",
+     "by": "CSJ",
+     "from": "DC"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3050-09-16",
+     "world": "Beta VII",
+     "note": "Counter-attack"
+    },
+    {
+     "date": "3050-09-26",
+     "world": "Goat Path"
+    }
+   ]
+  },
+  {
+   "chapter": 22,
+   "date": "3050-11-08",
+   "wave": "Wave 5",
+   "plot": [
+    "Wave 5 begins.",
+    {
+     "text": "Ainsworth's team seizes ComStar's HPG on Goat Path.",
+     "world": "Goat Path"
+    },
+    {
+     "text": "Drack, alone among the Falcon prisoners, accepts being KaTanya's bondsman.",
+     "world": "Blackjack",
+     "tracker": "katanya"
+    },
+    {
+     "text": "Zoetermeer falls to the Jade Falcons despite Kai and Wendy's fight.",
+     "world": "Zoetermeer",
+     "tracker": "kai"
+    },
+    "Clan Wolf takes Engadin, Ferleiten and 10 other worlds.",
+    "Clan Smoke Jaguar takes Caripare, Hyner and 7 other worlds.",
+    "Clan Ghost Bear takes Alshain, Kaesong and 5 other worlds.",
+    "Clan Jade Falcon takes Zoetermeer, Antares and 3 other worlds.",
+    "Clan Steel Viper takes Heiligendreuz, Laurent and 2 other worlds."
+   ],
+   "events": [
+    {
+     "date": "3050-11-07",
+     "world": "Zoetermeer",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Alshain",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Antares",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Caripare",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Engadin",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Ferleiten",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Graus",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Heiligendreuz",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Hyner",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Irece",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Itabaiana",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Juazeiro",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Kaesong",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Kandis",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Kempten",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Labrea",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Laurent",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Marawi",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Marshdale",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Memmingen",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Moritz",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Outer Volta",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Parakoila",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Radstadt",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Sevren",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Sheliak",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Skokie",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Stanzach",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Teniente",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Thessalonika",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Tinaca",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Twycross",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Unzmarkt",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Volders",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Vorarlberg",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FRR"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Vulcan",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3050-11-08",
+     "world": "Weingarten",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    }
+   ],
+   "moves": [
+    {
+     "who": "ulric",
+     "date": "3050-11-04",
+     "world": "Engadin",
+     "note": "Fifth Wave about to begin"
+    },
+    {
+     "who": "kai",
+     "date": "3050-11-07",
+     "world": "Zoetermeer"
+    }
+   ]
+  },
+  {
+   "chapter": 23,
+   "date": "3050-11-25",
+   "wave": "Wave 5",
+   "plot": [
+    {
+     "text": "The Wolf's Dragoons ask Hanse for a private audience.",
+     "world": "Tharkad",
+     "tracker": "hanse"
+    },
+    {
+     "text": "KaTanya is invited to a strategy summit on Outreach.",
+     "world": "Blackjack",
+     "tracker": "katanya"
+    },
+    {
+     "text": "Ulric's Fifth Wave runs far ahead; ilKhan Showers calls a Grand Kurultai.",
+     "world": "Thannhausen",
+     "tracker": "ulric"
+    }
+   ],
+   "events": [
+    {
+     "date": "3050-11-25",
+     "world": "Rasalhague",
+     "type": "taken",
+     "by": "CSV",
+     "from": "CW"
+    },
+    {
+     "date": "3050-11-25",
+     "world": "Thannhausen",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3050-11-16",
+     "world": "Blackjack"
+    },
+    {
+     "who": "ulric",
+     "date": "3050-11-25",
+     "world": "Thannhausen"
+    }
+   ]
+  },
+  {
+   "chapter": 24,
+   "date": "3051-01-03",
+   "interlude": "Outreach summit",
+   "plot": [
+    {
+     "text": "The Inner Sphere's leaders meet on Outreach.",
+     "world": "Outreach",
+     "tracker": "katanya"
+    },
+    {
+     "text": "The Wolf's Dragoons confirm they came from the Clans.",
+     "world": "Outreach"
+    }
+   ],
+   "events": [
+    {
+     "date": "3051-01-03",
+     "world": "New Oslo",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3050-12-20",
+     "world": "Tharkad",
+     "note": "On the way to Outreach"
+    },
+    {
+     "who": "victor",
+     "date": "3050-12-29",
+     "world": "Outreach"
+    },
+    {
+     "who": "hanse",
+     "date": "3050-12-29",
+     "world": "Outreach",
+     "note": "Inner Sphere summit"
+    },
+    {
+     "who": "ragnar",
+     "date": "3050-12-31",
+     "world": "Outreach"
+    },
+    {
+     "who": "kai",
+     "date": "3051-01-02",
+     "world": "Outreach"
+    },
+    {
+     "date": "3051-01-03",
+     "world": "Outreach",
+     "note": "Inner Sphere summit"
+    }
+   ]
+  },
+  {
+   "chapter": 25,
+   "date": "3051-01-05",
+   "interlude": "Outreach summit",
+   "plot": [
+    {
+     "text": "Hanse and Theodore Kurita agree a non-aggression pact.",
+     "world": "Outreach",
+     "tracker": "hanse"
+    },
+    {
+     "text": "Natasha Kerensky gets ready for what she expects to be her last fight.",
+     "world": "Outreach",
+     "tracker": "natasha"
+    }
+   ],
+   "events": [
+    {
+     "date": "3051-01-05",
+     "world": "Beta VII",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    }
+   ]
+  },
+  {
+   "chapter": 26,
+   "date": "3051-01-18",
+   "wave": "Wave 6",
+   "plot": [
+    {
+     "text": "The Dragoons train the young heirs: Victor, KaTanya, Kai, Hohiro, Ragnar.",
+     "world": "Outreach"
+    },
+    {
+     "text": "Victor is given a command of his own.",
+     "world": "Outreach",
+     "tracker": "victor"
+    }
+   ],
+   "events": []
+  },
+  {
+   "chapter": 27,
+   "date": "3051-02-01",
+   "wave": "Wave 6",
+   "plot": [
+    "Wave 6 begins.",
+    {
+     "text": "KaTanya is put in charge of the Lyran counter-offensive and leaves Outreach.",
+     "world": "Outreach",
+     "tracker": "katanya"
+    },
+    {
+     "text": "Clan Snow Raven attacks Kowloon.",
+     "world": "Kowloon"
+    },
+    {
+     "text": "Ariana Winston defends Dompaire.",
+     "world": "Dompaire"
+    },
+    "Clan Ghost Bear takes Ardoz, Eguilles and 6 other worlds.",
+    "Clan Smoke Jaguar takes Asgard, Cyrenaica and 3 other worlds.",
+    "Clan Steel Viper takes Cusset, Hyperion and 2 other worlds.",
+    "The Federated Commonwealth retakes Derf, Hot Springs and Roadside.",
+    "Clan Jade Falcon takes Blair Atholl and Dompaire.",
+    "Clan Wolf takes Kobe and Satalice."
+   ],
+   "events": [
+    {
+     "date": "3051-02-01",
+     "world": "Ardoz",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Asgard",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Blair Atholl",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Cusset",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FC"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Cyrenaica",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Derf",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Dompaire",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Eguilles",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Halesowen",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FRR"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Hot Springs",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Hyperion",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FRR"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Kanowit",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Karston",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FRR"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Kobe",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Krenice",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Maestu",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FC"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Mualang",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Roadside",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Satalice",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Setubal",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Skandia",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FRR"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Sternwerde",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Utrecht",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FRR"
+    },
+    {
+     "date": "3051-02-01",
+     "world": "Yamarovka",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    }
+   ]
+  },
+  {
+   "chapter": 28,
+   "date": "3051-03-04",
+   "wave": "Wave 6",
+   "plot": [
+    {
+     "text": "Hanse learns another Clan has joined the invasion, then has a heart attack.",
+     "world": "Outreach",
+     "tracker": "hanse"
+    },
+    {
+     "text": "Natasha fights the Ghost Bears on Maule.",
+     "world": "Maule",
+     "tracker": "natasha"
+    }
+   ],
+   "events": [
+    {
+     "date": "3051-03-04",
+     "world": "Beta VII",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    }
+   ],
+   "moves": [
+    {
+     "who": "ulric",
+     "date": "3051-02-16",
+     "world": "Weingarten"
+    },
+    {
+     "date": "3051-02-27",
+     "world": "Mkuranga",
+     "note": "Heading back to Blackjack"
+    },
+    {
+     "who": "natasha",
+     "date": "3051-03-04",
+     "world": "Maule"
+    }
+   ]
+  },
+  {
+   "chapter": 29,
+   "date": "3051-04-04",
+   "wave": "Wave 6",
+   "plot": [
+    {
+     "text": "Aiko leads the attack that retakes Alyina.",
+     "world": "Alyina",
+     "tracker": "katanya"
+    },
+    {
+     "text": "The Sixth Wave ends with Thannhausen lost; Ulric plans a joint attack on Tamar with the Nova Cats.",
+     "world": "Hainfeld",
+     "tracker": "ulric"
+    },
+    "The Federated Commonwealth retakes Alyina and Waldorff.",
+    {
+     "text": "Clan Jade Falcon takes Colmar from the Federated Commonwealth.",
+     "world": "Colmar"
+    },
+    {
+     "text": "Clan Wolf takes Hainfeld from the Free Rasalhague Republic.",
+     "world": "Hainfeld"
+    },
+    {
+     "text": "The Free Rasalhague Republic retakes Thannhausen from Clan Wolf.",
+     "world": "Thannhausen"
+    }
+   ],
+   "events": [
+    {
+     "date": "3051-03-18",
+     "world": "Alyina",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3051-03-22",
+     "world": "Colmar",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3051-04-04",
+     "world": "Hainfeld",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3051-04-04",
+     "world": "Thannhausen",
+     "type": "retaken",
+     "by": "FRR",
+     "from": "CW"
+    },
+    {
+     "date": "3051-04-04",
+     "world": "Waldorff",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3051-03-18",
+     "world": "Alyina"
+    },
+    {
+     "who": "phelan",
+     "date": "3051-04-04",
+     "world": "Hainfeld"
+    },
+    {
+     "who": "ulric",
+     "date": "3051-04-04",
+     "world": "Hainfeld"
+    }
+   ]
+  },
+  {
+   "chapter": 30,
+   "date": "3051-04-15",
+   "wave": "Wave 6",
+   "plot": [
+    {
+     "text": "KaTanya hears of Falcon JumpShips at Baker 3 and moves through Denizli.",
+     "world": "Denizli",
+     "tracker": "katanya"
+    },
+    {
+     "text": "Hohiro leaves Outreach for Luthien.",
+     "world": "Luthien"
+    }
+   ],
+   "events": [
+    {
+     "date": "3051-04-07",
+     "world": "Denizli",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3051-04-08",
+     "world": "Wotan",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3051-04-07",
+     "world": "Denizli"
+    }
+   ]
+  },
+  {
+   "chapter": 31,
+   "date": "3051-04-16",
+   "wave": "Wave 7",
+   "plot": [
+    {
+     "text": "Utrecht surrenders to the Ghost Bears.",
+     "world": "Utrecht"
+    },
+    {
+     "text": "The 39th Avalon Hussars land on Butler.",
+     "world": "Butler",
+     "tracker": "katanya"
+    },
+    {
+     "text": "Hanse sets Operation TERMINUS against ComStar for July.",
+     "world": "Outreach",
+     "tracker": "hanse"
+    }
+   ],
+   "events": [
+    {
+     "date": "3051-04-15",
+     "world": "Butler",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3051-04-15",
+     "world": "Butler"
+    }
+   ]
+  },
+  {
+   "chapter": 32,
+   "date": "3051-04-18",
+   "wave": "Wave 7",
+   "plot": [
+    {
+     "text": "Diamond Shark Khan Ian Hawker is killed on Butler.",
+     "world": "Butler",
+     "tracker": "katanya"
+    },
+    {
+     "text": "Aiko is killed.",
+     "world": "Butler"
+    },
+    {
+     "text": "The Jade Falcons trade Erewhon and Lackhove to the Diamond Sharks.",
+     "world": "Erewhon"
+    }
+   ],
+   "events": [
+    {
+     "date": "3051-04-17",
+     "world": "Butler",
+     "type": "contested",
+     "by": "CDS",
+     "from": "FC"
+    },
+    {
+     "date": "3051-04-17",
+     "world": "Erewhon",
+     "type": "taken",
+     "by": "CDS",
+     "from": "CJF"
+    },
+    {
+     "date": "3051-04-17",
+     "world": "Lackhove",
+     "type": "taken",
+     "by": "CDS",
+     "from": "CJF"
+    }
+   ]
+  },
+  {
+   "chapter": 33,
+   "date": "3051-04-20",
+   "wave": "Wave 7",
+   "plot": [
+    {
+     "text": "KaTanya's prepared ground beats the Diamond Sharks' Alpha Galaxy.",
+     "world": "Butler",
+     "tracker": "katanya"
+    }
+   ],
+   "events": []
+  },
+  {
+   "chapter": 34,
+   "date": "3051-04-28",
+   "wave": "Wave 7",
+   "plot": [
+    {
+     "text": "Aidan Pryde's Falcons assault Butler; it holds at a terrible price.",
+     "world": "Butler"
+    }
+   ],
+   "events": [
+    {
+     "date": "3051-04-28",
+     "world": "Butler",
+     "type": "defended",
+     "by": "CJF",
+     "from": "FC"
+    }
+   ]
+  },
+  {
+   "chapter": 35,
+   "date": "3051-06-05",
+   "wave": "Wave 7",
+   "plot": [
+    "Wave 7 begins.",
+    {
+     "text": "Redburn's defence of Wotan wins.",
+     "world": "Wotan"
+    },
+    {
+     "text": "Wolves and Nova Cats grind down Tamar.",
+     "world": "Tamar"
+    },
+    {
+     "text": "Victor and Kai train together on Coventry.",
+     "world": "Coventry",
+     "tracker": "victor"
+    },
+    "Clan Snow Raven takes Anembo, Australia and 4 other worlds.",
+    "Clan Wolf takes Tamar, Bessarabia and 2 other worlds.",
+    "Clan Smoke Jaguar takes Avon, Dumaring and 2 other worlds.",
+    "Clan Jade Falcon takes Benfled, Koniz and Montmarault.",
+    "The Draconis Combine retakes Chupadero, Hyner and Jeanette.",
+    "Clan Ghost Bear takes Mannedorf, Rubigen and Toffen.",
+    "The Federated Commonwealth retakes Colmar and Malibu.",
+    "Clan Steel Viper takes Gunzburg and Shaula.",
+    {
+     "text": "Clan Diamond Shark takes Dustball from the Federated Commonwealth.",
+     "world": "Dustball"
+    },
+    {
+     "text": "The Free Rasalhague Republic retakes Skandia from Clan Ghost Bear.",
+     "world": "Skandia"
+    },
+    {
+     "text": "Clan Nova Cat takes Thannhausen from the Free Rasalhague Republic.",
+     "world": "Thannhausen"
+    }
+   ],
+   "events": [
+    {
+     "date": "3051-05-06",
+     "world": "Tamar",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Anembo",
+     "type": "taken",
+     "by": "CSR",
+     "from": "FC"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Australia",
+     "type": "taken",
+     "by": "CSR",
+     "from": "FC"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Avon",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Benfled",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Bessarabia",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Chupadero",
+     "type": "retaken",
+     "by": "DC",
+     "from": "CSJ"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Colmar",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Dumaring",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Dustball",
+     "type": "taken",
+     "by": "CDS",
+     "from": "FC"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Galuzzo",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Gunzburg",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FRR"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Hyner",
+     "type": "retaken",
+     "by": "DC",
+     "from": "CSJ"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Inarcs",
+     "type": "taken",
+     "by": "CSR",
+     "from": "FC"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Jeanette",
+     "type": "retaken",
+     "by": "DC",
+     "from": "CSJ"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Kiamba",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Koniz",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Kowloon",
+     "type": "taken",
+     "by": "CSR",
+     "from": "FC"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Malibu",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Mandaoaaru",
+     "type": "taken",
+     "by": "CSR",
+     "from": "FC"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Mannedorf",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Montmarault",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Port Arthur",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Rubigen",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Shaula (Perrot 3025-)",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FC"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Skandia",
+     "type": "retaken",
+     "by": "FRR",
+     "from": "CGB"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Thannhausen",
+     "type": "taken",
+     "by": "CNC",
+     "from": "FRR"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Thun",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Toffen",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3051-06-05",
+     "world": "Winter",
+     "type": "taken",
+     "by": "CSR",
+     "from": "FC"
+    }
+   ],
+   "moves": [
+    {
+     "who": "ulric",
+     "date": "3051-05-06",
+     "world": "Tamar"
+    },
+    {
+     "date": "3051-05-25",
+     "world": "Blackjack"
+    },
+    {
+     "who": "victor",
+     "date": "3051-05-30",
+     "world": "Coventry"
+    },
+    {
+     "who": "kai",
+     "date": "3051-05-30",
+     "world": "Coventry"
+    }
+   ]
+  },
+  {
+   "chapter": 36,
+   "date": "3051-07-02",
+   "wave": "Wave 7",
+   "plot": [
+    {
+     "text": "The Clan Grand Council meets at Tamar.",
+     "world": "Tamar"
+    },
+    {
+     "text": "Operation TERMINUS: ComStar's HPGs are seized.",
+     "world": "Blackjack",
+     "tracker": "katanya"
+    }
+   ],
+   "events": []
+  },
+  {
+   "chapter": 37,
+   "date": "3051-07-20",
+   "wave": "Wave 7",
+   "plot": [
+    {
+     "text": "The Steel Vipers fail to take Wheel.",
+     "world": "Wheel"
+    },
+    {
+     "text": "Ryan Steiner fumes on Porrima.",
+     "world": "Porrima"
+    }
+   ],
+   "events": [
+    {
+     "date": "3051-07-07",
+     "world": "Biota",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FC"
+    },
+    {
+     "date": "3051-07-07",
+     "world": "Wheel",
+     "type": "defended",
+     "by": "CSV",
+     "from": "FRR"
+    },
+    {
+     "date": "3051-07-20",
+     "world": "Graceland",
+     "type": "taken",
+     "by": "CDS",
+     "from": "FC"
+    }
+   ],
+   "moves": [
+    {
+     "who": "hanse",
+     "date": "3051-07-05",
+     "world": "Tharkad"
+    }
+   ]
+  },
+  {
+   "chapter": 38,
+   "date": "3051-09-04",
+   "wave": "Wave 8",
+   "plot": [
+    "Wave 8 begins.",
+    {
+     "text": "Ragnar joins the Fourth Kavalleri on Ramsau.",
+     "world": "Ramsau",
+     "tracker": "ragnar"
+    },
+    {
+     "text": "Phelan, now a Wolf Star Captain, fights on Domain.",
+     "world": "Domain",
+     "tracker": "phelan"
+    },
+    {
+     "text": "Natasha takes on a Wolf Galaxy on Nox.",
+     "world": "Nox",
+     "tracker": "natasha"
+    },
+    {
+     "text": "KaTanya becomes Duchess of Blackjack.",
+     "world": "Blackjack",
+     "tracker": "katanya"
+    },
+    "Clan Wolf takes Ramsau, Domain and 4 other worlds.",
+    "Clan Star Adder takes Hongor, Huaide and 2 other worlds.",
+    "Clan Ghost Bear takes Altenmarkt, Najha and Pilkhua.",
+    "Clan Snow Raven takes Ellengurg, Recife and Tangua.",
+    "Clan Smoke Jaguar takes Hyner, Meilen and Odabasi.",
+    "Clan Jade Falcon takes Ballynure and Denizli.",
+    "The Federated Commonwealth retakes Blair Atholl and Koniz.",
+    "The Draconis Combine retakes Kabah and Stapelfeld.",
+    "Clan Steel Viper takes La Grave and Orkney.",
+    {
+     "text": "Clan Nova Cat takes Wheel from the Free Rasalhague Republic.",
+     "world": "Wheel"
+    }
+   ],
+   "events": [
+    {
+     "date": "3051-07-28",
+     "world": "Ramsau",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3051-08-11",
+     "world": "Domain",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Altenmarkt",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FRR"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Ballynure",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Blair Atholl",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Carse",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Denizli",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Diosd",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Ellengurg",
+     "type": "taken",
+     "by": "CSR",
+     "from": "FC"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Hongor",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Huaide",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Hyner",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Kabah",
+     "type": "retaken",
+     "by": "DC",
+     "from": "CSJ"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Koniz",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "La Grave",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FC"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Meilen",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Monywa",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Najha",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Odabasi",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Orkney (LC)",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FC"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Pilkhua",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Rastaban",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Recife",
+     "type": "taken",
+     "by": "CSR",
+     "from": "FC"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Soul",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Stapelfeld",
+     "type": "retaken",
+     "by": "DC",
+     "from": "CSJ"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Suk II",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Tangua",
+     "type": "taken",
+     "by": "CSR",
+     "from": "FC"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Wheel",
+     "type": "taken",
+     "by": "CNC",
+     "from": "FRR"
+    }
+   ],
+   "moves": [
+    {
+     "who": "ragnar",
+     "date": "3051-07-28",
+     "world": "Ramsau",
+     "note": "Fourth Kavalleri"
+    },
+    {
+     "who": "phelan",
+     "date": "3051-08-11",
+     "world": "Domain"
+    },
+    {
+     "who": "natasha",
+     "date": "3051-09-04",
+     "world": "Nox"
+    }
+   ]
+  },
+  {
+   "chapter": 39,
+   "date": "3051-10-10",
+   "wave": "Wave 8",
+   "plot": [
+    {
+     "text": "The Wolves come for Ramsau.",
+     "world": "Ramsau",
+     "tracker": "ragnar"
+    },
+    {
+     "text": "Focht breaks with Primus Waterly.",
+     "world": "Terra"
+    },
+    {
+     "text": "Hohiro returns wounded to Luthien.",
+     "world": "Luthien"
+    },
+    "The Federated Commonwealth retakes Black Earth and Golandrinas.",
+    {
+     "text": "Clan Star Adder takes New Samarkand from the Draconis Combine.",
+     "world": "New Samarkand"
+    }
+   ],
+   "events": [
+    {
+     "date": "3051-10-10",
+     "world": "Black Earth",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3051-10-10",
+     "world": "Golandrinas",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3051-10-10",
+     "world": "New Samarkand",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    }
+   ],
+   "moves": [
+    {
+     "who": "ulric",
+     "date": "3051-10-02",
+     "world": "Ramsau"
+    }
+   ]
+  },
+  {
+   "chapter": 40,
+   "date": "3051-11-08",
+   "wave": "Wave 8",
+   "plot": [
+    {
+     "text": "Barbara Sennet becomes Khan of the Diamond Sharks.",
+     "world": "Graceland"
+    },
+    {
+     "text": "ComStar has WarShips and means to use them.",
+     "world": "Tharkad"
+    },
+    {
+     "text": "Victor pushes for an offensive.",
+     "world": "Coventry",
+     "tracker": "victor"
+    }
+   ],
+   "events": [
+    {
+     "date": "3051-10-23",
+     "world": "Lothan",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    }
+   ],
+   "moves": [
+    {
+     "who": "phelan",
+     "date": "3051-10-23",
+     "world": "Lothan"
+    }
+   ]
+  },
+  {
+   "chapter": 41,
+   "date": "3051-12-08",
+   "wave": "Wave 9",
+   "plot": [
+    "Wave 9 begins.",
+    {
+     "text": "Thomas Marik's holovid is broadcast across the Inner Sphere.",
+     "world": "Blackjack",
+     "tracker": "katanya"
+    },
+    {
+     "text": "The Snow Ravens drop on Loxley.",
+     "world": "Loxley"
+    },
+    {
+     "text": "The Grand Council meets aboard the Dire Wolf at Lothan; Ulric faces talk of treason.",
+     "world": "Lothan",
+     "tracker": "ulric"
+    },
+    {
+     "text": "Ragnar falls back to Tukayyid.",
+     "world": "Tukayyid",
+     "tracker": "ragnar"
+    },
+    "Clan Star Adder takes Chirala, Koulen and 2 other worlds.",
+    "Clan Steel Viper takes Fort Loudon, Rasalgethi and Tomans.",
+    "Clan Wolf takes Nox, Quarell and Skandia.",
+    "Clan Snow Raven takes Abbadiyah and Guatavita.",
+    "The Federated Commonwealth retakes Dompaire and Dustball.",
+    "Clan Smoke Jaguar takes Kabah and Kiesen.",
+    {
+     "text": "Clan Jade Falcon takes Crimond from the Federated Commonwealth.",
+     "world": "Crimond"
+    },
+    {
+     "text": "Clan Nova Cat takes Hainfeld from Clan Wolf.",
+     "world": "Hainfeld"
+    }
+   ],
+   "events": [
+    {
+     "date": "3051-12-08",
+     "world": "Abbadiyah",
+     "type": "taken",
+     "by": "CSR",
+     "from": "FC"
+    },
+    {
+     "date": "3051-12-08",
+     "world": "Chirala",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3051-12-08",
+     "world": "Crimond",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3051-12-08",
+     "world": "Dompaire",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3051-12-08",
+     "world": "Dustball",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CDS"
+    },
+    {
+     "date": "3051-12-08",
+     "world": "Fort Loudon",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FC"
+    },
+    {
+     "date": "3051-12-08",
+     "world": "Guatavita",
+     "type": "taken",
+     "by": "CSR",
+     "from": "FC"
+    },
+    {
+     "date": "3051-12-08",
+     "world": "Hainfeld",
+     "type": "taken",
+     "by": "CNC",
+     "from": "CW"
+    },
+    {
+     "date": "3051-12-08",
+     "world": "Kabah",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3051-12-08",
+     "world": "Kiesen",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3051-12-08",
+     "world": "Koulen",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3051-12-08",
+     "world": "Land's End",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3051-12-08",
+     "world": "Mizunami",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3051-12-08",
+     "world": "Nox",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3051-12-08",
+     "world": "Quarell",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3051-12-08",
+     "world": "Rasalgethi",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FC"
+    },
+    {
+     "date": "3051-12-08",
+     "world": "Skandia",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3051-12-08",
+     "world": "Tomans",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FC"
+    },
+    {
+     "date": "3051-12-08",
+     "world": "Loxley",
+     "type": "contested",
+     "by": "CSR",
+     "from": "FC"
+    }
+   ],
+   "moves": [
+    {
+     "who": "ulric",
+     "date": "3051-11-21",
+     "world": "Lothan",
+     "note": "Grand Council"
+    },
+    {
+     "who": "victor",
+     "date": "3051-11-26",
+     "world": "Coventry"
+    },
+    {
+     "who": "ragnar",
+     "date": "3051-11-30",
+     "world": "Tukayyid"
+    }
+   ]
+  },
+  {
+   "chapter": 42,
+   "date": "3051-12-12",
+   "wave": "Wave 9",
+   "plot": [
+    {
+     "text": "Every MechWarrior in Victor's Star wins their duel on Loxley.",
+     "world": "Loxley",
+     "tracker": "victor"
+    },
+    {
+     "text": "Natasha, the Dragoons and Com Guards fight the Wolves in Skandia Province.",
+     "world": "Jabuka",
+     "tracker": "phelan"
+    }
+   ],
+   "events": [
+    {
+     "date": "3051-12-11",
+     "world": "Jabuka",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3051-12-12",
+     "world": "Maule",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    }
+   ],
+   "moves": [
+    {
+     "who": "victor",
+     "date": "3051-12-10",
+     "world": "Loxley"
+    },
+    {
+     "who": "kai",
+     "date": "3051-12-10",
+     "world": "Loxley"
+    },
+    {
+     "who": "phelan",
+     "date": "3051-12-11",
+     "world": "Jabuka"
+    },
+    {
+     "who": "ulric",
+     "date": "3051-12-11",
+     "world": "Jabuka"
+    }
+   ]
+  },
+  {
+   "chapter": 43,
+   "date": "3051-12-12",
+   "wave": "Wave 9",
+   "plot": [
+    {
+     "text": "Loxley holds: the Snow Ravens may not attack it for two years.",
+     "world": "Loxley",
+     "tracker": "kai"
+    }
+   ],
+   "events": [
+    {
+     "date": "3051-12-12",
+     "world": "Loxley",
+     "type": "defended",
+     "by": "CSR",
+     "from": "FC"
+    }
+   ]
+  },
+  {
+   "chapter": 44,
+   "date": "3052-01-25",
+   "wave": "Wave 9",
+   "plot": [
+    {
+     "text": "The Ghost Bears sit out the Ninth Wave.",
+     "world": "Altenmarkt"
+    },
+    {
+     "text": "Wolves secure Skandia, Maule and Nox; Natasha escapes.",
+     "world": "Jabuka"
+    },
+    "The Federated Commonwealth takes Marduk, Tripoli and Harrow's Sun."
+   ],
+   "events": [
+    {
+     "date": "3052-01-25",
+     "world": "Chandler",
+     "type": "defended",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3052-01-25",
+     "world": "Darius",
+     "type": "defended",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3052-01-25",
+     "world": "Marduk",
+     "type": "taken",
+     "by": "FC",
+     "from": "DC"
+    },
+    {
+     "date": "3052-01-25",
+     "world": "Tripoli",
+     "type": "taken",
+     "by": "FC",
+     "from": "DC"
+    },
+    {
+     "date": "3052-01-25",
+     "world": "Harrow's Sun",
+     "type": "taken",
+     "by": "FC",
+     "from": "DC"
+    }
+   ]
+  },
+  {
+   "chapter": 45,
+   "date": "3052-03-14",
+   "wave": "Wave 10",
+   "plot": [
+    "Wave 10 begins.",
+    {
+     "text": "Coup on Sian: Romano Liao is killed and Sun-Tzu flees.",
+     "world": "Sian"
+    },
+    {
+     "text": "Phelan wins the Ward Bloodname.",
+     "world": "Weingarten",
+     "tracker": "phelan"
+    },
+    {
+     "text": "Morgan Kell's Kell Hounds attack Graus.",
+     "world": "Graus"
+    },
+    "Clan Ghost Bear takes Caldrea, Shirotori and Sulafat.",
+    "Clan Steel Viper takes Kelenfold and Meacham.",
+    {
+     "text": "The Federated Commonwealth retakes Graus from Clan Jade Falcon.",
+     "world": "Graus"
+    },
+    {
+     "text": "Clan Jade Falcon takes Dompaire from the Federated Commonwealth.",
+     "world": "Dompaire"
+    },
+    {
+     "text": "Clan Wolf takes Karbala from the Free Rasalhague Republic.",
+     "world": "Karbala"
+    },
+    {
+     "text": "Clan Smoke Jaguar takes Ogano from the Draconis Combine.",
+     "world": "Ogano"
+    }
+   ],
+   "events": [
+    {
+     "date": "3052-03-09",
+     "world": "Arkab",
+     "type": "defended",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3052-03-13",
+     "world": "Graus",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-03-14",
+     "world": "Caldrea",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3052-03-14",
+     "world": "Dompaire",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3052-03-14",
+     "world": "Karbala",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3052-03-14",
+     "world": "Kelenfold",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FC"
+    },
+    {
+     "date": "3052-03-14",
+     "world": "Meacham",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FC"
+    },
+    {
+     "date": "3052-03-14",
+     "world": "Ogano",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3052-03-14",
+     "world": "Shirotori",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3052-03-14",
+     "world": "Sulafat",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    }
+   ],
+   "moves": [
+    {
+     "who": "phelan",
+     "date": "3052-02-17",
+     "world": "Weingarten",
+     "note": "Wins the Ward Bloodname"
+    }
+   ]
+  },
+  {
+   "chapter": 46,
+   "date": "3052-03-19",
+   "wave": "Wave 10",
+   "plot": [
+    {
+     "text": "Ragnar on Tukayyid with the joint command.",
+     "world": "Tukayyid",
+     "tracker": "ragnar"
+    },
+    "Capellan Confederation takes Keid, New Home and 4 other worlds.",
+    {
+     "text": "Clan Nova Cat takes Tukayyid from the Free Rasalhague Republic.",
+     "world": "Tukayyid"
+    }
+   ],
+   "events": [
+    {
+     "date": "3052-03-19",
+     "world": "Tukayyid",
+     "type": "taken",
+     "by": "CNC",
+     "from": "FRR"
+    },
+    {
+     "date": "3052-03-19",
+     "world": "Keid",
+     "type": "taken",
+     "by": "CC",
+     "from": "FC"
+    },
+    {
+     "date": "3052-03-19",
+     "world": "New Home",
+     "type": "taken",
+     "by": "CC",
+     "from": "FC"
+    },
+    {
+     "date": "3052-03-19",
+     "world": "Bryant",
+     "type": "taken",
+     "by": "CC",
+     "from": "FC"
+    },
+    {
+     "date": "3052-03-19",
+     "world": "Campertown",
+     "type": "taken",
+     "by": "CC",
+     "from": "FC"
+    },
+    {
+     "date": "3052-03-19",
+     "world": "Tsinghai (New Sarna)",
+     "type": "taken",
+     "by": "CC",
+     "from": "FC"
+    },
+    {
+     "date": "3052-03-19",
+     "world": "Sarmaxa",
+     "type": "taken",
+     "by": "CC",
+     "from": "FC"
+    }
+   ]
+  },
+  {
+   "chapter": 47,
+   "date": "3052-04-11",
+   "wave": "Wave 10",
+   "plot": [
+    {
+     "text": "Ragnar negotiates with Clan Nova Cat over Tukayyid.",
+     "world": "Tukayyid",
+     "tracker": "ragnar"
+    },
+    {
+     "text": "Mackenzie Wolf brings six WarShips to Blackjack; KaTanya goes looking for a decisive battle.",
+     "world": "Apolakkia",
+     "tracker": "katanya"
+    }
+   ],
+   "events": [
+    {
+     "date": "3052-04-03",
+     "world": "Colmar",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3052-04-11",
+     "world": "Apolakkia",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3052-04-11",
+     "world": "Apolakkia"
+    }
+   ]
+  },
+  {
+   "chapter": 48,
+   "date": "3052-04-23",
+   "wave": "Wave 10",
+   "plot": [
+    {
+     "text": "Wave 10: the Wolves take only Karbala.",
+     "world": "Karbala"
+    },
+    {
+     "text": "KaTanya bargains with Timur Malthus over Twycross.",
+     "world": "Twycross",
+     "tracker": "katanya"
+    }
+   ],
+   "events": [
+    {
+     "date": "3052-04-23",
+     "world": "Twycross",
+     "type": "contested",
+     "by": "FC",
+     "from": "CJF"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3052-04-23",
+     "world": "Twycross"
+    }
+   ]
+  },
+  {
+   "chapter": 49,
+   "date": "3052-04-26",
+   "wave": "Wave 10",
+   "plot": [
+    {
+     "text": "Battle of Twycross: KaTanya beats the Jade Falcons.",
+     "world": "Twycross",
+     "tracker": "katanya"
+    }
+   ],
+   "events": [
+    {
+     "date": "3052-04-26",
+     "world": "Twycross",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    }
+   ]
+  },
+  {
+   "chapter": 50,
+   "date": "3052-05-16",
+   "wave": "Wave 10",
+   "plot": [
+    {
+     "text": "Hanse approves Operation SÄUBERUNG.",
+     "world": "Twycross",
+     "tracker": "katanya"
+    },
+    {
+     "text": "Galaxy Commander Marthe Pryde is killed on Borghese.",
+     "world": "Borghese"
+    }
+   ],
+   "events": [
+    {
+     "date": "3052-05-16",
+     "world": "Borghese",
+     "type": "taken",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3052-05-16",
+     "world": "Numki",
+     "type": "defended",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3052-05-16",
+     "world": "Ueda",
+     "type": "defended",
+     "by": "CNC",
+     "from": "FRR"
+    }
+   ],
+   "moves": [
+    {
+     "who": "phelan",
+     "date": "3052-05-08",
+     "world": "Engadin"
+    }
+   ]
+  },
+  {
+   "chapter": 51,
+   "date": "3052-06-15",
+   "wave": "Wave 11",
+   "plot": [
+    "Wave 11 begins.",
+    {
+     "text": "Ragnar becomes a Nova Cat bondsman on Tukayyid.",
+     "world": "Tukayyid",
+     "tracker": "ragnar"
+    },
+    {
+     "text": "Clans Ice Hellion and Hell's Horses join the invasion.",
+     "world": "Radstadt"
+    },
+    {
+     "text": "Star Adder saKhan Tabitha Paik plans her campaign.",
+     "world": "New Samarkand"
+    },
+    "The Federated Commonwealth retakes Ballynure, Barcelona and 7 other worlds.",
+    "Clan Star Adder takes Ban Na San, Chinmen Tao and 2 other worlds.",
+    "Clan Steel Viper takes Blue Diamond, Fatima and Morningside.",
+    "Clan Wolf takes Al Hillah and Grumium.",
+    "Clan Ghost Bear takes Buckminster and Trolloc Prime.",
+    "Clan Smoke Jaguar takes Chandler and Darius.",
+    "Clan Nova Cat takes Dehgolan and Ueda.",
+    "Clan Snow Raven takes Gulf Breeze and Trentham.",
+    {
+     "text": "The Draconis Combine retakes Avon from Clan Smoke Jaguar.",
+     "world": "Avon"
+    }
+   ],
+   "events": [
+    {
+     "date": "3052-06-15",
+     "world": "Al Hillah",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Avon",
+     "type": "retaken",
+     "by": "DC",
+     "from": "CSJ"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Ballynure",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Ban Na San",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Barcelona",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Blue Diamond",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FC"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Bone-Norman",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Borghese",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Buckminster",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Chandler",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Chinmen Tao",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Crimond",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Darius",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Dehgolan",
+     "type": "taken",
+     "by": "CNC",
+     "from": "FRR"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Denizli",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Erit Cluster",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Evciler",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Fatima",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FC"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Grumium",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Gulf Breeze (Commonwealth Mining Outpost 26 3057-)",
+     "type": "taken",
+     "by": "CSR",
+     "from": "FC"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Keihoku",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Morningside",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FC"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Sanda",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Toland",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Trentham",
+     "type": "taken",
+     "by": "CSR",
+     "from": "FC"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Trolloc Prime",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3052-06-15",
+     "world": "Ueda",
+     "type": "taken",
+     "by": "CNC",
+     "from": "FRR"
+    }
+   ]
+  },
+  {
+   "chapter": 52,
+   "date": "3052-06-28",
+   "wave": "Wave 11",
+   "plot": [
+    {
+     "text": "KaTanya retakes Winfield.",
+     "world": "Winfield (Treeline 2863-)",
+     "tracker": "katanya"
+    },
+    {
+     "text": "Melissa Steiner's JumpShip goes missing.",
+     "world": "Tharkad"
+    },
+    {
+     "text": "Natasha is ordered back to Outreach to train the Dragoons.",
+     "world": "Baxter",
+     "tracker": "natasha"
+    }
+   ],
+   "events": [
+    {
+     "date": "3052-06-25",
+     "world": "Winfield (Treeline 2863-)",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3052-06-26",
+     "world": "Winfield (Treeline 2863-)"
+    },
+    {
+     "who": "natasha",
+     "date": "3052-06-28",
+     "world": "Baxter",
+     "note": "Ordered back to Outreach"
+    }
+   ]
+  },
+  {
+   "chapter": 53,
+   "date": "3052-07-07",
+   "wave": "Wave 11",
+   "plot": [
+    {
+     "text": "Phelan takes Orestes, the Free Rasalhague Republic's last world.",
+     "world": "Orestes",
+     "tracker": "phelan"
+    },
+    {
+     "text": "Melissa is believed lost; Lisa Steiner becomes regent.",
+     "world": "Tharkad"
+    }
+   ],
+   "events": [
+    {
+     "date": "3052-07-05",
+     "world": "Orestes",
+     "type": "taken",
+     "by": "CW",
+     "from": "FRR"
+    }
+   ],
+   "moves": [
+    {
+     "who": "natasha",
+     "date": "3052-07-02",
+     "world": "Outreach"
+    },
+    {
+     "who": "phelan",
+     "date": "3052-07-05",
+     "world": "Orestes"
+    }
+   ]
+  },
+  {
+   "chapter": 54,
+   "date": "3052-07-23",
+   "wave": "Wave 11",
+   "plot": [
+    {
+     "text": "KaTanya's forces take Apollo.",
+     "world": "Apollo",
+     "tracker": "katanya"
+    },
+    {
+     "text": "Drack, now a Star Captain, builds her guard.",
+     "world": "Blackjack"
+    }
+   ],
+   "events": [
+    {
+     "date": "3052-07-22",
+     "world": "Apollo",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-07-23",
+     "world": "Dobson",
+     "type": "taken",
+     "by": "DC",
+     "from": "FC"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3052-07-22",
+     "world": "Apollo"
+    }
+   ]
+  },
+  {
+   "chapter": 55,
+   "date": "3052-08-10",
+   "wave": "Wave 11",
+   "plot": [
+    {
+     "text": "KaTanya grieves for her mother.",
+     "world": "Apollo",
+     "tracker": "katanya"
+    },
+    {
+     "text": "The Jade Falcons abandon Operation REVIVAL.",
+     "world": "Karbala"
+    }
+   ],
+   "events": [
+    {
+     "date": "3052-08-10",
+     "world": "Trell I",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    }
+   ],
+   "moves": [
+    {
+     "who": "phelan",
+     "date": "3052-08-02",
+     "world": "Karbala"
+    },
+    {
+     "who": "ulric",
+     "date": "3052-08-02",
+     "world": "Karbala"
+    },
+    {
+     "date": "3052-08-10",
+     "world": "Trell I"
+    }
+   ]
+  },
+  {
+   "chapter": 56,
+   "date": "3052-09-08",
+   "wave": "Wave 12",
+   "plot": [
+    "Wave 12 begins.",
+    {
+     "text": "Combine forces strike Meilen.",
+     "world": "Meilen"
+    },
+    {
+     "text": "Lisa Steiner struggles as regent.",
+     "world": "Tharkad"
+    },
+    "The Federated Commonwealth retakes Antares, Anywhere and 11 other worlds.",
+    "Clan Ghost Bear takes Aubisson, Camlann and Shimosuwa.",
+    "Clan Wolf takes Dalkeith, Port Moseby and Sakhalin.",
+    "The Draconis Combine retakes Meilen and Kiesen.",
+    {
+     "text": "Clan Steel Viper takes Apostica from the Federated Commonwealth.",
+     "world": "Apostica"
+    },
+    {
+     "text": "Clan Smoke Jaguar takes Numki from the Draconis Combine.",
+     "world": "Numki"
+    },
+    {
+     "text": "Clan Nova Cat takes Vorarlberg from Clan Steel Viper.",
+     "world": "Vorarlberg"
+    }
+   ],
+   "events": [
+    {
+     "date": "3052-08-22",
+     "world": "Meilen",
+     "type": "retaken",
+     "by": "DC",
+     "from": "CSJ"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Antares",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Anywhere",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Apostica",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FC"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Aubisson",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Baker 3",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Benfled",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Bensinger",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Camlann (LC)",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Colmar",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Dalkeith",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Devin",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Dompaire",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Here",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Kiesen",
+     "type": "retaken",
+     "by": "DC",
+     "from": "CSJ"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Leskovik",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Montmarault",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Numki",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Parakoila",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Port Moseby",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Sakhalin (LC)",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Shimosuwa",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Somerset",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-09-08",
+     "world": "Vorarlberg",
+     "type": "taken",
+     "by": "CNC",
+     "from": "CSV"
+    }
+   ]
+  },
+  {
+   "chapter": 57,
+   "date": "3052-09-30",
+   "wave": "Wave 12",
+   "plot": [
+    {
+     "text": "Kai and Wendy's daughter Ann is born.",
+     "world": "Loxley",
+     "tracker": "kai"
+    },
+    {
+     "text": "KaTanya's fleet reaches La Grave.",
+     "world": "La Grave",
+     "tracker": "katanya"
+    }
+   ],
+   "events": [
+    {
+     "date": "3052-09-30",
+     "world": "La Grave",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CSV"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3052-09-15",
+     "world": "Blair Atholl"
+    },
+    {
+     "date": "3052-09-30",
+     "world": "La Grave"
+    }
+   ]
+  },
+  {
+   "chapter": 58,
+   "date": "3052-10-14",
+   "wave": "Wave 12",
+   "plot": [
+    {
+     "text": "La Grave is retaken from the Steel Vipers.",
+     "world": "La Grave"
+    },
+    {
+     "text": "Ragnar decides to fight as a Nova Cat.",
+     "world": "Tukayyid",
+     "tracker": "ragnar"
+    }
+   ],
+   "events": [
+    {
+     "date": "3052-10-14",
+     "world": "Alarion",
+     "type": "taken",
+     "by": "CSR",
+     "from": "FC"
+    }
+   ]
+  },
+  {
+   "chapter": 59,
+   "date": "3052-10-22",
+   "wave": "Wave 12",
+   "plot": [
+    {
+     "text": "Phelan is sent off to Von Strang's World.",
+     "world": "Icar",
+     "tracker": "phelan"
+    },
+    {
+     "text": "KaTanya at Orkney.",
+     "world": "Orkney (LC)",
+     "tracker": "katanya"
+    }
+   ],
+   "events": [
+    {
+     "date": "3052-10-15",
+     "world": "Ganshoren",
+     "type": "taken",
+     "by": "CSV",
+     "from": "FC"
+    },
+    {
+     "date": "3052-10-22",
+     "world": "Orkney (LC)",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CSV"
+    }
+   ],
+   "moves": [
+    {
+     "who": "phelan",
+     "date": "3052-10-19",
+     "world": "Icar"
+    },
+    {
+     "date": "3052-10-22",
+     "world": "Orkney (LC)"
+    }
+   ]
+  },
+  {
+   "chapter": 60,
+   "date": "3052-11-12",
+   "wave": "Wave 12",
+   "plot": [
+    {
+     "text": "KaTanya bids for Fort Loudon from another system.",
+     "world": "Rasalgethi",
+     "tracker": "katanya"
+    },
+    {
+     "text": "ilKhan Jorgensson holds Alshain.",
+     "world": "Alshain"
+    }
+   ],
+   "events": [
+    {
+     "date": "3052-11-01",
+     "world": "Tomans",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CSV"
+    },
+    {
+     "date": "3052-11-12",
+     "world": "Rasalgethi",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CSV"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3052-11-12",
+     "world": "Rasalgethi"
+    }
+   ]
+  },
+  {
+   "chapter": 61,
+   "date": "3052-11-24",
+   "wave": "Wave 12",
+   "plot": [
+    {
+     "text": "The Trial of Fort Loudon begins.",
+     "world": "Fort Loudon"
+    },
+    {
+     "text": "The Nova Cats attack Rasalhague, Ragnar among them.",
+     "world": "Rasalhague",
+     "tracker": "ragnar"
+    },
+    "Clan Nova Cat takes Rasalhague, Heiligendreuz and Karston."
+   ],
+   "events": [
+    {
+     "date": "3052-11-14",
+     "world": "Fort Loudon",
+     "type": "contested",
+     "by": "FC",
+     "from": "CSV"
+    },
+    {
+     "date": "3052-11-17",
+     "world": "Rasalhague",
+     "type": "taken",
+     "by": "CNC",
+     "from": "CSV"
+    },
+    {
+     "date": "3052-11-24",
+     "world": "Heiligendreuz",
+     "type": "taken",
+     "by": "CNC",
+     "from": "CSV"
+    },
+    {
+     "date": "3052-11-24",
+     "world": "Karston",
+     "type": "taken",
+     "by": "CNC",
+     "from": "CSV"
+    }
+   ],
+   "moves": [
+    {
+     "who": "ragnar",
+     "date": "3052-11-17",
+     "world": "Rasalhague",
+     "note": "Fighting as a Nova Cat"
+    }
+   ]
+  },
+  {
+   "chapter": 62,
+   "date": "3052-11-27",
+   "wave": "Wave 12",
+   "plot": [
+    {
+     "text": "Hard fighting on Fort Loudon.",
+     "world": "Fort Loudon"
+    }
+   ],
+   "events": []
+  },
+  {
+   "chapter": 63,
+   "date": "3052-12-03",
+   "wave": "Wave 12",
+   "plot": [
+    {
+     "text": "KaTanya wins Fort Loudon from the Steel Vipers.",
+     "world": "Fort Loudon",
+     "tracker": "katanya"
+    },
+    {
+     "text": "Rasalhague falls to the Nova Cats.",
+     "world": "Rasalhague",
+     "tracker": "ragnar"
+    }
+   ],
+   "events": [
+    {
+     "date": "3052-11-27",
+     "world": "Fort Loudon",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CSV"
+    },
+    {
+     "date": "3052-11-27",
+     "world": "Gunzburg",
+     "type": "defended",
+     "by": "CNC",
+     "from": "CSV"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3052-11-27",
+     "world": "Fort Loudon"
+    }
+   ]
+  },
+  {
+   "chapter": 64,
+   "date": "3052-12-18",
+   "wave": "Wave 13",
+   "plot": [
+    "Wave 13 begins.",
+    {
+     "text": "The Wolves take Accrington.",
+     "world": "Accrington",
+     "tracker": "ulric"
+    },
+    {
+     "text": "Hanse: no more Trials unless KaTanya negotiates them.",
+     "world": "Tharkad",
+     "tracker": "hanse"
+    },
+    {
+     "text": "The Snow Ravens take Alarion.",
+     "world": "Alarion"
+    },
+    "Clan Ghost Bear takes Alnasi, Cebalrai and 2 other worlds.",
+    "The Federated Commonwealth retakes Romulus, Seiduts and 2 other worlds.",
+    "Clan Coyote takes Apollo, Here and Toland.",
+    "Clan Wolf takes Accrington and Phalan.",
+    "Clan Smoke Jaguar takes Baldur and Otho.",
+    {
+     "text": "The Draconis Combine retakes Odabasi from Clan Smoke Jaguar.",
+     "world": "Odabasi"
+    },
+    {
+     "text": "Clan Star Adder takes Simferopol from the Draconis Combine.",
+     "world": "Simferopol"
+    },
+    {
+     "text": "Clan Snow Raven takes Storfors from the Federated Commonwealth.",
+     "world": "Storfors"
+    }
+   ],
+   "events": [
+    {
+     "date": "3052-12-07",
+     "world": "Accrington",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3052-12-18",
+     "world": "Alnasi",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3052-12-18",
+     "world": "Apollo",
+     "type": "taken",
+     "by": "CCO",
+     "from": "FC"
+    },
+    {
+     "date": "3052-12-18",
+     "world": "Baldur",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3052-12-18",
+     "world": "Cebalrai",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3052-12-18",
+     "world": "Here",
+     "type": "taken",
+     "by": "CCO",
+     "from": "FC"
+    },
+    {
+     "date": "3052-12-18",
+     "world": "Odabasi",
+     "type": "retaken",
+     "by": "DC",
+     "from": "CSJ"
+    },
+    {
+     "date": "3052-12-18",
+     "world": "Otho",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3052-12-18",
+     "world": "Phalan",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3052-12-18",
+     "world": "Romulus",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-12-18",
+     "world": "Seiduts",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-12-18",
+     "world": "Shionoha",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3052-12-18",
+     "world": "Simferopol",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3052-12-18",
+     "world": "Steelton",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3052-12-18",
+     "world": "Storfors",
+     "type": "taken",
+     "by": "CSR",
+     "from": "FC"
+    },
+    {
+     "date": "3052-12-18",
+     "world": "Toland",
+     "type": "taken",
+     "by": "CCO",
+     "from": "FC"
+    },
+    {
+     "date": "3052-12-18",
+     "world": "Tsukude",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3052-12-18",
+     "world": "Zoetermeer",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    }
+   ],
+   "moves": [
+    {
+     "who": "ulric",
+     "date": "3052-12-07",
+     "world": "Accrington"
+    },
+    {
+     "date": "3052-12-18",
+     "world": "Pandora"
+    }
+   ]
+  },
+  {
+   "chapter": 65,
+   "date": "3053-01-12",
+   "wave": "Wave 13",
+   "plot": [
+    {
+     "text": "Graceland is retaken on Christmas Day.",
+     "world": "Graceland",
+     "tracker": "katanya"
+    },
+    {
+     "text": "Clan Coyote joins the invasion.",
+     "world": "Bensinger"
+    }
+   ],
+   "events": [
+    {
+     "date": "3052-12-25",
+     "world": "Graceland",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CDS"
+    },
+    {
+     "date": "3053-01-12",
+     "world": "Bensinger",
+     "type": "taken",
+     "by": "CCO",
+     "from": "FC"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3052-12-25",
+     "world": "Graceland"
+    }
+   ]
+  },
+  {
+   "chapter": 66,
+   "date": "3053-02-05",
+   "wave": "Wave 13",
+   "plot": [
+    {
+     "text": "At Dukambia, Hanse and Justin Allard question KaTanya's loyalty.",
+     "world": "Dukambia",
+     "tracker": "katanya"
+    },
+    {
+     "text": "The Hell's Horses attack Pesht.",
+     "world": "Pesht"
+    }
+   ],
+   "events": [],
+   "moves": [
+    {
+     "date": "3053-01-20",
+     "world": "Dukambia",
+     "note": "Meets her father"
+    },
+    {
+     "who": "hanse",
+     "date": "3053-01-20",
+     "world": "Dukambia",
+     "note": "Meets KaTanya"
+    }
+   ]
+  },
+  {
+   "chapter": 67,
+   "date": "3053-02-17",
+   "wave": "Wave 13",
+   "plot": [
+    {
+     "text": "The Combine bleeds the Hell's Horses on Pesht.",
+     "world": "Pesht"
+    },
+    {
+     "text": "ComStar still has WarShips at Terra.",
+     "world": "Terra"
+    }
+   ],
+   "events": [
+    {
+     "date": "3053-02-06",
+     "world": "Pesht",
+     "type": "taken",
+     "by": "CHH",
+     "from": "DC"
+    }
+   ],
+   "moves": [
+    {
+     "who": "hanse",
+     "date": "3053-02-17",
+     "world": "Tharkad"
+    }
+   ]
+  },
+  {
+   "chapter": 68,
+   "date": "3053-03-01",
+   "wave": "Wave 14",
+   "plot": [
+    "Wave 14 begins.",
+    {
+     "text": "The Wolves bombard Phalan.",
+     "world": "Phalan",
+     "tracker": "phelan"
+    },
+    {
+     "text": "The Steel Vipers ask for a 'reverse Loxley' Trial on Biota.",
+     "world": "Biota",
+     "tracker": "katanya"
+    },
+    "Clan Coyote takes Anywhere, Erit Cluster and 2 other worlds.",
+    "The Federated Commonwealth retakes Domain, Ganshoren and 2 other worlds.",
+    "Clan Smoke Jaguar takes Avon, Kiesen and Meilen.",
+    "Clan Nova Cat takes Gunzburg and Moritz.",
+    {
+     "text": "Clan Hell's Horses takes Maldonado from the Draconis Combine.",
+     "world": "Maldonado"
+    },
+    {
+     "text": "Clan Snow Raven takes Noisiel from the Federated Commonwealth.",
+     "world": "Noisiel"
+    }
+   ],
+   "events": [
+    {
+     "date": "3053-02-22",
+     "world": "Biota",
+     "type": "contested",
+     "by": "FC",
+     "from": "CSV"
+    },
+    {
+     "date": "3053-03-01",
+     "world": "Anywhere",
+     "type": "taken",
+     "by": "CCO",
+     "from": "FC"
+    },
+    {
+     "date": "3053-03-01",
+     "world": "Avon",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3053-03-01",
+     "world": "Domain",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CW"
+    },
+    {
+     "date": "3053-03-01",
+     "world": "Erit Cluster",
+     "type": "taken",
+     "by": "CCO",
+     "from": "FC"
+    },
+    {
+     "date": "3053-03-01",
+     "world": "Ganshoren",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CSV"
+    },
+    {
+     "date": "3053-03-01",
+     "world": "Gunzburg",
+     "type": "taken",
+     "by": "CNC",
+     "from": "CSV"
+    },
+    {
+     "date": "3053-03-01",
+     "world": "Kiesen",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3053-03-01",
+     "world": "Maldonado",
+     "type": "taken",
+     "by": "CHH",
+     "from": "DC"
+    },
+    {
+     "date": "3053-03-01",
+     "world": "Meacham",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CSV"
+    },
+    {
+     "date": "3053-03-01",
+     "world": "Meilen",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3053-03-01",
+     "world": "Moritz",
+     "type": "taken",
+     "by": "CNC",
+     "from": "CSV"
+    },
+    {
+     "date": "3053-03-01",
+     "world": "Morningside",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CSV"
+    },
+    {
+     "date": "3053-03-01",
+     "world": "Noisiel",
+     "type": "taken",
+     "by": "CSR",
+     "from": "FC"
+    },
+    {
+     "date": "3053-03-01",
+     "world": "Somerset",
+     "type": "taken",
+     "by": "CCO",
+     "from": "FC"
+    },
+    {
+     "date": "3053-03-01",
+     "world": "Steelton",
+     "type": "taken",
+     "by": "CCO",
+     "from": "FC"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3053-02-22",
+     "world": "Biota"
+    },
+    {
+     "who": "phelan",
+     "date": "3053-02-22",
+     "world": "Phalan"
+    }
+   ]
+  },
+  {
+   "chapter": 69,
+   "date": "3053-03-09",
+   "wave": "Wave 14",
+   "plot": [
+    {
+     "text": "KaTanya wins Biota.",
+     "world": "Biota",
+     "tracker": "katanya"
+    },
+    {
+     "text": "Viper Khan Natalie Breen rages.",
+     "world": "Shaula (Perrot 3025-)"
+    }
+   ],
+   "events": [
+    {
+     "date": "3053-03-01",
+     "world": "Biota",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CSV"
+    },
+    {
+     "date": "3053-03-09",
+     "world": "Rastaban",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CW"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3053-03-09",
+     "world": "Rastaban"
+    }
+   ]
+  },
+  {
+   "chapter": 70,
+   "date": "3053-03-21",
+   "wave": "Wave 14",
+   "plot": [
+    {
+     "text": "KaTanya frees Rastaban and Suk.",
+     "world": "Rastaban",
+     "tracker": "katanya"
+    },
+    {
+     "text": "The Nova Cats challenge the Wolves for Leoben.",
+     "world": "Leoben"
+    },
+    "Clan Nova Cat takes Leoben and Skallevoll.",
+    {
+     "text": "The Federated Commonwealth retakes Suk II from Clan Wolf.",
+     "world": "Suk II"
+    },
+    {
+     "text": "Clan Star Adder takes Midway from the Draconis Combine.",
+     "world": "Midway"
+    }
+   ],
+   "events": [
+    {
+     "date": "3053-03-20",
+     "world": "Suk II",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CW"
+    },
+    {
+     "date": "3053-03-21",
+     "world": "Leoben",
+     "type": "taken",
+     "by": "CNC",
+     "from": "CW"
+    },
+    {
+     "date": "3053-03-21",
+     "world": "Midway",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3053-03-21",
+     "world": "Skallevoll",
+     "type": "taken",
+     "by": "CNC",
+     "from": "CW"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3053-03-20",
+     "world": "Suk II"
+    },
+    {
+     "who": "ulric",
+     "date": "3053-03-21",
+     "world": "Eaglesham"
+    }
+   ]
+  },
+  {
+   "chapter": 71,
+   "date": "3053-04-19",
+   "wave": "Wave 14",
+   "plot": [
+    {
+     "text": "KaTanya at Kelenfold.",
+     "world": "Kelenfold",
+     "tracker": "katanya"
+    }
+   ],
+   "events": [
+    {
+     "date": "3053-04-19",
+     "world": "Kelenfold",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CSV"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3053-04-19",
+     "world": "Kelenfold"
+    }
+   ]
+  },
+  {
+   "chapter": 72,
+   "date": "3053-05-03",
+   "wave": "Wave 14",
+   "plot": [
+    {
+     "text": "Clan Burrock attacks the Outworlds Alliance; the Ice Hellions overrun the Circinus Federation.",
+     "world": "Jordan Wais"
+    },
+    {
+     "text": "Vega is the Ghost Bears' only Wave 14 target.",
+     "world": "Vega"
+    },
+    {
+     "text": "KaTanya takes Blue Diamond.",
+     "world": "Blue Diamond",
+     "tracker": "katanya"
+    },
+    "Clan Ice Hellion takes Andiron, Baltazar III and 2 other worlds.",
+    "Clan Ghost Bear takes Vega and Schuyler.",
+    {
+     "text": "The Federated Commonwealth retakes Blue Diamond from Clan Steel Viper.",
+     "world": "Blue Diamond"
+    }
+   ],
+   "events": [
+    {
+     "date": "3053-04-24",
+     "world": "Vega",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3053-05-02",
+     "world": "Blue Diamond",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CSV"
+    },
+    {
+     "date": "3053-05-03",
+     "world": "Schuyler",
+     "type": "taken",
+     "by": "CGB",
+     "from": "CSJ"
+    },
+    {
+     "date": "3053-05-03",
+     "world": "Andiron (Helbrent 3025-)",
+     "type": "taken",
+     "by": "CIH",
+     "from": "CIR"
+    },
+    {
+     "date": "3053-05-03",
+     "world": "Baltazar III (Himmels 3025-)",
+     "type": "taken",
+     "by": "CIH",
+     "from": "CIR"
+    },
+    {
+     "date": "3053-05-03",
+     "world": "Clayborne II (Green Stone 3025-)",
+     "type": "taken",
+     "by": "CIH",
+     "from": "CIR"
+    },
+    {
+     "date": "3053-05-03",
+     "world": "Diedre's Den (Iolas 3025-)",
+     "type": "taken",
+     "by": "CIH",
+     "from": "CIR"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3053-05-02",
+     "world": "Blue Diamond"
+    }
+   ]
+  },
+  {
+   "chapter": 73,
+   "date": "3053-05-15",
+   "wave": "Wave 14",
+   "plot": [
+    {
+     "text": "KaTanya takes Fatima.",
+     "world": "Fatima",
+     "tracker": "katanya"
+    },
+    {
+     "text": "The Diamond Sharks trade with Clan Coyote.",
+     "world": "Erewhon"
+    }
+   ],
+   "events": [
+    {
+     "date": "3053-05-08",
+     "world": "Fatima",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CSV"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3053-05-11",
+     "world": "Fatima"
+    }
+   ]
+  },
+  {
+   "chapter": 74,
+   "date": "3053-06-06",
+   "wave": "Wave 15",
+   "plot": [
+    "Wave 15 begins.",
+    {
+     "text": "Victor is furious at KaTanya's risks.",
+     "world": "Loxley",
+     "tracker": "victor"
+    },
+    {
+     "text": "The Nova Cats come to Fort Loudon.",
+     "world": "Fort Loudon",
+     "tracker": "ragnar"
+    },
+    "Clan Ghost Bear takes Eltanin, Kaus Borealis and New Wessex.",
+    "Clan Coyote takes Maxie's Planet, Persistence and Winfield.",
+    "Clan Hell's Horses takes Hyner and Meinacos.",
+    "Clan Star Adder takes Isesaki and Nakaojo.",
+    {
+     "text": "Clan Smoke Jaguar takes Aix-la-Chapelle from the Draconis Combine.",
+     "world": "Aix-la-Chapelle"
+    }
+   ],
+   "events": [
+    {
+     "date": "3053-05-31",
+     "world": "Fort Loudon",
+     "type": "contested",
+     "by": "CNC",
+     "from": "FC"
+    },
+    {
+     "date": "3053-06-06",
+     "world": "Aix-la-Chapelle",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3053-06-06",
+     "world": "Eltanin",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3053-06-06",
+     "world": "Hyner",
+     "type": "taken",
+     "by": "CHH",
+     "from": "CSJ"
+    },
+    {
+     "date": "3053-06-06",
+     "world": "Isesaki",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3053-06-06",
+     "world": "Kaus Borealis",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3053-06-06",
+     "world": "Maxie's Planet",
+     "type": "taken",
+     "by": "CCO",
+     "from": "CJF"
+    },
+    {
+     "date": "3053-06-06",
+     "world": "Meinacos",
+     "type": "taken",
+     "by": "CHH",
+     "from": "DC"
+    },
+    {
+     "date": "3053-06-06",
+     "world": "Nakaojo",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3053-06-06",
+     "world": "New Wessex",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    },
+    {
+     "date": "3053-06-06",
+     "world": "Persistence",
+     "type": "taken",
+     "by": "CCO",
+     "from": "CJF"
+    },
+    {
+     "date": "3053-06-06",
+     "world": "Winfield (Treeline 2863-)",
+     "type": "taken",
+     "by": "CCO",
+     "from": "FC"
+    }
+   ],
+   "moves": [
+    {
+     "who": "ragnar",
+     "date": "3053-05-31",
+     "world": "Fort Loudon"
+    },
+    {
+     "date": "3053-06-06",
+     "world": "Fort Loudon"
+    }
+   ]
+  },
+  {
+   "chapter": 75,
+   "date": "3053-06-15",
+   "wave": "Wave 15",
+   "plot": [
+    {
+     "text": "KaTanya loses Fort Loudon to the Nova Cats, but Redburn wins a WarShip.",
+     "world": "Fort Loudon",
+     "tracker": "katanya"
+    },
+    {
+     "text": "Ainsworth uncovers Operation LOCKVOGELFALLE.",
+     "world": "Fort Loudon"
+    }
+   ],
+   "events": [
+    {
+     "date": "3053-06-06",
+     "world": "Fort Loudon",
+     "type": "taken",
+     "by": "CNC",
+     "from": "FC"
+    }
+   ]
+  },
+  {
+   "chapter": 76,
+   "date": "3053-07-12",
+   "wave": "Wave 15",
+   "plot": [
+    {
+     "text": "ComStar's Waterly faction takes Haddings.",
+     "world": "Haddings"
+    },
+    {
+     "text": "Wolves, Nova Cats and Star Adders meet.",
+     "world": "Phalan"
+    }
+   ],
+   "events": [],
+   "moves": [
+    {
+     "who": "ulric",
+     "date": "3053-06-29",
+     "world": "Phalan"
+    },
+    {
+     "date": "3053-07-04",
+     "world": "La Grave"
+    }
+   ]
+  },
+  {
+   "chapter": 77,
+   "date": "3053-07-17",
+   "wave": "Wave 15",
+   "plot": [
+    {
+     "text": "The Outworlds Alliance submits to Clan Burrock.",
+     "world": "Jordan Wais"
+    },
+    {
+     "text": "The Steel Vipers agree to a WarShip battle at Biota.",
+     "world": "Biota"
+    },
+    "Clan Burrock takes Alegro, Alpheratz and 34 other worlds."
+   ],
+   "events": [
+    {
+     "date": "3053-07-17",
+     "world": "Alegro",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Alpheratz",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Baliggora",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Banori",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Brasha",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Calish (Calish II, III)",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Cerberus",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Coraines",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Crestoblus",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Dante",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Dindatari",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Dneiper",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Dormandaine",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Ferris (OA)",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Jordan Wais",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Kinkaid II",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Loparri",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Lushann",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Milligan's World",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Mishkadrill",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Mitchella",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Morthac",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Praxton",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Prinis Prime",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Quantraine",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Quatre Belle",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Quiberas",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Raldamax",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Ramora",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Risin",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Rudolpho",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Rushaven",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Sevon",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Tellman IV",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Trimaldix",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    },
+    {
+     "date": "3053-07-17",
+     "world": "Valasha",
+     "type": "taken",
+     "by": "CB",
+     "from": "OA"
+    }
+   ]
+  },
+  {
+   "chapter": 78,
+   "date": "3053-07-17",
+   "wave": "Wave 15",
+   "plot": [
+    {
+     "text": "Naval battle of Biota: KaTanya's fleet beats the Steel Vipers.",
+     "world": "Biota",
+     "tracker": "katanya"
+    }
+   ],
+   "events": [],
+   "moves": [
+    {
+     "date": "3053-07-17",
+     "world": "Biota",
+     "note": "WarShip battle"
+    }
+   ]
+  },
+  {
+   "chapter": 79,
+   "date": "3053-07-24",
+   "interlude": "After REVIVAL",
+   "plot": [
+    "Operation REVIVAL is over.",
+    {
+     "text": "Peter Steiner-Davion studies at the Blackjack School of Conflict.",
+     "world": "Blackjack"
+    }
+   ],
+   "events": [
+    {
+     "date": "3053-07-24",
+     "world": "Cusset",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CSV"
+    }
+   ]
+  },
+  {
+   "chapter": 80,
+   "date": "3053-08-04",
+   "interlude": "After REVIVAL",
+   "plot": [
+    {
+     "text": "KaTanya seizes the Vipers' JumpShips at Shaula.",
+     "world": "Shaula (Perrot 3025-)",
+     "tracker": "katanya"
+    },
+    {
+     "text": "ilKhan Jorgensson drives toward Terra.",
+     "world": "Kaus Media"
+    },
+    {
+     "text": "Clan Ice Hellion takes Cerillos from Free Worlds League.",
+     "world": "Cerillos"
+    },
+    {
+     "text": "The Federated Commonwealth retakes Shaula from Clan Steel Viper.",
+     "world": "Shaula (Perrot 3025-)"
+    },
+    {
+     "text": "Clan Ghost Bear takes Kaus Media from the Draconis Combine.",
+     "world": "Kaus Media"
+    }
+   ],
+   "events": [
+    {
+     "date": "3053-08-01",
+     "world": "Cerillos",
+     "type": "taken",
+     "by": "CIH",
+     "from": "FWL"
+    },
+    {
+     "date": "3053-08-04",
+     "world": "Shaula (Perrot 3025-)",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CSV"
+    },
+    {
+     "date": "3053-08-04",
+     "world": "Kaus Media",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3053-07-25",
+     "world": "Shaula (Perrot 3025-)"
+    }
+   ]
+  },
+  {
+   "chapter": 81,
+   "date": "3053-08-12",
+   "interlude": "After REVIVAL",
+   "plot": [
+    {
+     "text": "Clan Arctic Fox sets up on Blackjack.",
+     "world": "Blackjack"
+    },
+    {
+     "text": "The Ice Hellions are beaten on Griffith.",
+     "world": "Griffith"
+    }
+   ],
+   "events": [
+    {
+     "date": "3053-08-10",
+     "world": "Griffith",
+     "type": "defended",
+     "by": "CIH",
+     "from": "FWL"
+    }
+   ]
+  },
+  {
+   "chapter": 82,
+   "date": "3053-08-31",
+   "interlude": "After REVIVAL",
+   "plot": [
+    {
+     "text": "Clan Burrock takes Hazelhurst and Bastrop.",
+     "world": "Hazelhurst"
+    },
+    {
+     "text": "Phelan fights the Davion Assault Guards on Eaglesham.",
+     "world": "Eaglesham",
+     "tracker": "phelan"
+    },
+    {
+     "text": "The Star Adders take Agematsu and Oshika.",
+     "world": "Togura"
+    },
+    "Clan Star Adder takes Agematsu and Oshika.",
+    "Clan Burrock takes Hazelhurst and Bastrop."
+   ],
+   "events": [
+    {
+     "date": "3053-08-27",
+     "world": "Agematsu",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3053-08-27",
+     "world": "Oshika",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3053-08-31",
+     "world": "Hazelhurst",
+     "type": "taken",
+     "by": "CB",
+     "from": "FC"
+    },
+    {
+     "date": "3053-08-31",
+     "world": "Bastrop",
+     "type": "taken",
+     "by": "CB",
+     "from": "FC"
+    }
+   ],
+   "moves": [
+    {
+     "who": "phelan",
+     "date": "3053-08-22",
+     "world": "Eaglesham"
+    },
+    {
+     "date": "3053-08-31",
+     "world": "Graceland"
+    }
+   ]
+  },
+  {
+   "chapter": 83,
+   "date": "3053-09-18",
+   "interlude": "After REVIVAL",
+   "plot": [
+    {
+     "text": "ComStar's fleet strikes Kathil.",
+     "world": "Kathil"
+    }
+   ],
+   "events": []
+  },
+  {
+   "chapter": 84,
+   "date": "3053-10-28",
+   "interlude": "After REVIVAL",
+   "plot": [
+    {
+     "text": "Eaglesham falls to the Wolves.",
+     "world": "Eaglesham"
+    },
+    {
+     "text": "KaTanya's homecoming parade on Tharkad.",
+     "world": "Tharkad",
+     "tracker": "katanya"
+    },
+    "Clan Star Adder takes Togura, Valmiera and 2 other worlds.",
+    "Clan Ice Hellion takes Galisteo, Epsilon and Nockatunga.",
+    {
+     "text": "Clan Wolf takes Eaglesham from the Federated Commonwealth.",
+     "world": "Eaglesham"
+    }
+   ],
+   "events": [
+    {
+     "date": "3053-09-27",
+     "world": "Galisteo",
+     "type": "taken",
+     "by": "CIH",
+     "from": "FWL"
+    },
+    {
+     "date": "3053-09-27",
+     "world": "Epsilon",
+     "type": "taken",
+     "by": "CIH",
+     "from": "FWL"
+    },
+    {
+     "date": "3053-09-27",
+     "world": "Nockatunga",
+     "type": "taken",
+     "by": "CIH",
+     "from": "FWL"
+    },
+    {
+     "date": "3053-09-27",
+     "world": "Eaglesham",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3053-10-28",
+     "world": "Togura",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3053-10-28",
+     "world": "Valmiera",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3053-10-28",
+     "world": "Annapolis",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3053-10-28",
+     "world": "Saaremaa",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    }
+   ],
+   "moves": [
+    {
+     "who": "ragnar",
+     "date": "3053-10-15",
+     "world": "Rasalhague"
+    },
+    {
+     "date": "3053-10-28",
+     "world": "Tharkad",
+     "note": "Homecoming"
+    }
+   ]
+  },
+  {
+   "chapter": 85,
+   "date": "3053-10-31",
+   "interlude": "After REVIVAL",
+   "plot": [
+    {
+     "text": "Justin Allard learns of KaTanya's secret alliance with the Nova Cats.",
+     "world": "Tharkad",
+     "tracker": "katanya"
+    }
+   ],
+   "events": []
+  },
+  {
+   "chapter": 86,
+   "date": "3053-11-18",
+   "interlude": "After REVIVAL",
+   "plot": [
+    {
+     "text": "The ilKhan's Ghost Bears grind through Lambrecht and Dyev; the November Trials move Courchevel, Dawn and Memmingen.",
+     "world": "Dyev"
+    },
+    {
+     "text": "KaTanya negotiates a Trial with the Snow Ravens for Loxley.",
+     "world": "Saravan",
+     "tracker": "katanya"
+    },
+    "Clan Star Adder takes Hagiwawa, Kitalpha and Waddesdon.",
+    "Clan Wolf takes Corridan IV, Baxter and Yed Posterior.",
+    "Clan Ghost Bear takes Lambrecht and Courchevel.",
+    "Clan Nova Cat takes Dawn and Memmingen."
+   ],
+   "events": [
+    {
+     "date": "3053-11-18",
+     "world": "Hagiwawa",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3053-11-18",
+     "world": "Kitalpha",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3053-11-18",
+     "world": "Waddesdon",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3053-11-18",
+     "world": "Lambrecht",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FC"
+    },
+    {
+     "date": "3053-11-18",
+     "world": "Courchevel",
+     "type": "taken",
+     "by": "CGB",
+     "from": "CSJ"
+    },
+    {
+     "date": "3053-11-18",
+     "world": "Dawn",
+     "type": "taken",
+     "by": "CNC",
+     "from": "CGB"
+    },
+    {
+     "date": "3053-11-18",
+     "world": "Memmingen",
+     "type": "taken",
+     "by": "CNC",
+     "from": "CW"
+    },
+    {
+     "date": "3053-11-18",
+     "world": "Corridan IV",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3053-11-18",
+     "world": "Baxter",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    },
+    {
+     "date": "3053-11-18",
+     "world": "Yed Posterior",
+     "type": "taken",
+     "by": "CW",
+     "from": "FC"
+    }
+   ],
+   "moves": [
+    {
+     "who": "phelan",
+     "date": "3053-11-04",
+     "world": "Corridan IV"
+    },
+    {
+     "who": "ulric",
+     "date": "3053-11-04",
+     "world": "Corridan IV"
+    },
+    {
+     "date": "3053-11-15",
+     "world": "Saravan"
+    }
+   ]
+  },
+  {
+   "chapter": 87,
+   "date": "3053-11-29",
+   "interlude": "After REVIVAL",
+   "plot": [
+    {
+     "text": "The Loxley garrison prepares for the Trial.",
+     "world": "Loxley",
+     "tracker": "kai"
+    }
+   ],
+   "events": [],
+   "moves": [
+    {
+     "date": "3053-11-20",
+     "world": "Tapihue"
+    }
+   ]
+  },
+  {
+   "chapter": 88,
+   "date": "3053-12-11",
+   "interlude": "After REVIVAL",
+   "plot": [
+    {
+     "text": "KaTanya arrives on Loxley.",
+     "world": "Loxley",
+     "tracker": "katanya"
+    },
+    "Clan Star Adder takes Piedmont, Yance I and 3 other worlds.",
+    "Clan Ghost Bear takes Dyev and Asta."
+   ],
+   "events": [
+    {
+     "date": "3053-12-11",
+     "world": "Piedmont",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3053-12-11",
+     "world": "Yance I (Agador)",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3053-12-11",
+     "world": "Al Na'ir",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3053-12-11",
+     "world": "Deneb Algedi",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3053-12-11",
+     "world": "Saffel",
+     "type": "taken",
+     "by": "CSA",
+     "from": "DC"
+    },
+    {
+     "date": "3053-12-11",
+     "world": "Dyev",
+     "type": "taken",
+     "by": "CGB",
+     "from": "FC"
+    },
+    {
+     "date": "3053-12-11",
+     "world": "Asta",
+     "type": "taken",
+     "by": "CGB",
+     "from": "DC"
+    }
+   ],
+   "moves": [
+    {
+     "date": "3053-12-11",
+     "world": "Loxley",
+     "note": "Trial against the Snow Ravens"
+    }
+   ]
+  },
+  {
+   "chapter": 89,
+   "date": "3053-12-15",
+   "interlude": "Race for Terra",
+   "plot": [
+    {
+     "text": "The Star Adders reach Terra; ComStar destroys the Stellar Serpent.",
+     "world": "Terra"
+    },
+    {
+     "text": "The Trial of Loxley begins.",
+     "world": "Loxley",
+     "tracker": "katanya"
+    }
+   ],
+   "events": [
+    {
+     "date": "3053-12-14",
+     "world": "Terra",
+     "type": "contested",
+     "by": "CSA",
+     "from": "CS"
+    }
+   ]
+  },
+  {
+   "chapter": 90,
+   "date": "3053-12-15",
+   "interlude": "Race for Terra",
+   "plot": [
+    {
+     "text": "Kai and Redburn fight their duels.",
+     "world": "Loxley",
+     "tracker": "kai"
+    }
+   ],
+   "events": []
+  },
+  {
+   "chapter": 91,
+   "date": "3053-12-17",
+   "interlude": "Race for Terra",
+   "plot": [
+    {
+     "text": "The ground Trial is won, but the aerospace Trial is lost: Alarion stays Raven for two years.",
+     "world": "Loxley"
+    },
+    "Clan Burrock takes Kilbourne, Sterlington and Pattison."
+   ],
+   "events": [
+    {
+     "date": "3053-12-15",
+     "world": "Loxley",
+     "type": "defended",
+     "by": "CSR",
+     "from": "FC"
+    },
+    {
+     "date": "3053-12-17",
+     "world": "Kilbourne",
+     "type": "taken",
+     "by": "CB",
+     "from": "FC"
+    },
+    {
+     "date": "3053-12-17",
+     "world": "Sterlington",
+     "type": "taken",
+     "by": "CB",
+     "from": "FC"
+    },
+    {
+     "date": "3053-12-17",
+     "world": "Pattison",
+     "type": "taken",
+     "by": "CB",
+     "from": "FC"
+    }
+   ]
+  },
+  {
+   "chapter": 92,
+   "date": "3053-12-19",
+   "interlude": "Race for Terra",
+   "plot": [
+    {
+     "text": "KaTanya is made Marshal of the Donegal March.",
+     "world": "Loxley",
+     "tracker": "katanya"
+    },
+    {
+     "text": "Ulric's slow drive on Terra draws suspicion.",
+     "world": "Konstance",
+     "tracker": "ulric"
+    }
+   ],
+   "events": [
+    {
+     "date": "3053-12-19",
+     "world": "Konstance",
+     "type": "taken",
+     "by": "CW",
+     "from": "DC"
+    }
+   ],
+   "moves": [
+    {
+     "who": "ulric",
+     "date": "3053-12-18",
+     "world": "Konstance",
+     "note": "Aboard the Nicholas Kerensky"
+    }
+   ]
+  },
+  {
+   "chapter": 93,
+   "date": "3053-12-25",
+   "interlude": "Race for Terra",
+   "plot": [
+    {
+     "text": "Christmas on Loxley.",
+     "world": "Loxley",
+     "tracker": "kai"
+    },
+    "The Federated Commonwealth retakes Laurent, Maestu and Paris.",
+    "Clan Smoke Jaguar takes Awano and Kajikazawa.",
+    "Clan Hell's Horses takes Kagoshima and Unity.",
+    {
+     "text": "The Draconis Combine takes Le Blanc from the Federated Commonwealth.",
+     "world": "Le Blanc"
+    },
+    {
+     "text": "Clan Ice Hellion takes Alula Borealis from Free Worlds League.",
+     "world": "Alula Borealis"
+    }
+   ],
+   "events": [
+    {
+     "date": "3053-12-25",
+     "world": "Laurent",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CSV"
+    },
+    {
+     "date": "3053-12-25",
+     "world": "Maestu",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CSV"
+    },
+    {
+     "date": "3053-12-25",
+     "world": "Paris",
+     "type": "taken",
+     "by": "FC",
+     "from": "DC"
+    },
+    {
+     "date": "3053-12-25",
+     "world": "Le Blanc",
+     "type": "taken",
+     "by": "DC",
+     "from": "FC"
+    },
+    {
+     "date": "3053-12-25",
+     "world": "Awano",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3053-12-25",
+     "world": "Kajikazawa",
+     "type": "taken",
+     "by": "CSJ",
+     "from": "DC"
+    },
+    {
+     "date": "3053-12-25",
+     "world": "Kagoshima",
+     "type": "taken",
+     "by": "CHH",
+     "from": "DC"
+    },
+    {
+     "date": "3053-12-25",
+     "world": "Unity",
+     "type": "taken",
+     "by": "CHH",
+     "from": "DC"
+    },
+    {
+     "date": "3053-12-25",
+     "world": "Alula Borealis",
+     "type": "taken",
+     "by": "CIH",
+     "from": "FWL"
+    }
+   ]
+  },
+  {
+   "chapter": 94,
+   "date": "3054-01-15",
+   "interlude": "Race for Terra",
+   "plot": [
+    {
+     "text": "KaTanya takes up her command on Coventry.",
+     "world": "Coventry",
+     "tracker": "katanya"
+    },
+    {
+     "text": "Ulric plans to strike ComStar; the Snow Ravens get Australia.",
+     "world": "Dyev",
+     "tracker": "ulric"
+    }
+   ],
+   "events": [],
+   "moves": [
+    {
+     "who": "ulric",
+     "date": "3054-01-09",
+     "world": "Dyev",
+     "note": "ulric"
+    },
+    {
+     "date": "3054-01-15",
+     "world": "Coventry",
+     "note": "Marshal of the Donegal March"
+    }
+   ]
+  },
+  {
+   "chapter": 95,
+   "date": "3054-02-20",
+   "interlude": "Race for Terra",
+   "plot": [
+    {
+     "text": "Victor, now Hauptmann-General, leads a task force.",
+     "world": "Timehri",
+     "tracker": "victor"
+    },
+    {
+     "text": "The Clans bombard Terra.",
+     "world": "Terra"
+    }
+   ],
+   "events": [],
+   "moves": [
+    {
+     "who": "victor",
+     "date": "3054-01-30",
+     "world": "Timehri",
+     "note": "Commands a task force"
+    },
+    {
+     "who": "kai",
+     "date": "3054-01-30",
+     "world": "Timehri",
+     "note": "With Victor's task force"
+    }
+   ]
+  },
+  {
+   "chapter": 96,
+   "date": "3054-03-04",
+   "interlude": "Race for Terra",
+   "plot": [
+    {
+     "text": "Natasha joins Victor's task force.",
+     "world": "Leskovik",
+     "tracker": "natasha"
+    }
+   ],
+   "events": [],
+   "moves": [
+    {
+     "who": "victor",
+     "date": "3054-03-02",
+     "world": "Leskovik"
+    },
+    {
+     "who": "natasha",
+     "date": "3054-03-02",
+     "world": "Leskovik",
+     "note": "Joins Victor's task force"
+    },
+    {
+     "who": "kai",
+     "date": "3054-03-02",
+     "world": "Leskovik"
+    }
+   ]
+  },
+  {
+   "chapter": 97,
+   "date": "3054-03-14",
+   "interlude": "Race for Terra",
+   "plot": [
+    {
+     "text": "Victor's task force retakes Dell.",
+     "world": "Dell",
+     "tracker": "victor"
+    }
+   ],
+   "events": [
+    {
+     "date": "3054-03-14",
+     "world": "Dell",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CW"
+    }
+   ],
+   "moves": [
+    {
+     "who": "victor",
+     "date": "3054-03-08",
+     "world": "Dell"
+    },
+    {
+     "who": "kai",
+     "date": "3054-03-08",
+     "world": "Dell"
+    },
+    {
+     "who": "ulric",
+     "date": "3054-03-10",
+     "world": "Terra"
+    }
+   ]
+  },
+  {
+   "chapter": 98,
+   "date": "3054-03-23",
+   "interlude": "Race for Terra",
+   "plot": [
+    {
+     "text": "KaTanya, on Coventry, hears that Victor's task force has retaken four worlds.",
+     "world": "Coventry",
+     "tracker": "katanya"
+    },
+    "The Federated Commonwealth retakes Vulcan, Svarstaad and Vantaa."
+   ],
+   "events": [
+    {
+     "date": "3054-03-18",
+     "world": "Vulcan",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CW"
+    },
+    {
+     "date": "3054-03-18",
+     "world": "Svarstaad",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CW"
+    },
+    {
+     "date": "3054-03-18",
+     "world": "Vantaa",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CW"
+    }
+   ]
+  },
+  {
+   "chapter": 99,
+   "date": "3054-04-05",
+   "interlude": "Race for Terra",
+   "plot": [
+    {
+     "text": "Redburn retakes Skokie.",
+     "world": "Skokie"
+    },
+    {
+     "text": "The Grand Council votes for ilClan Trials.",
+     "world": "Terra",
+     "tracker": "ragnar"
+    }
+   ],
+   "events": [
+    {
+     "date": "3054-03-29",
+     "world": "Skokie",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CW"
+    }
+   ],
+   "moves": [
+    {
+     "who": "phelan",
+     "date": "3054-04-02",
+     "world": "Tamar"
+    },
+    {
+     "who": "ragnar",
+     "date": "3054-04-05",
+     "world": "Terra",
+     "note": "Nova Cat base, Espoo"
+    }
+   ]
+  },
+  {
+   "chapter": 100,
+   "date": "3054-04-16",
+   "interlude": "Race for Terra",
+   "plot": [
+    {
+     "text": "Victor attacks Tamar; the Wolves bait him into a Trial.",
+     "world": "Tamar",
+     "tracker": "victor"
+    }
+   ],
+   "events": [
+    {
+     "date": "3054-04-14",
+     "world": "Tamar",
+     "type": "contested",
+     "by": "FC",
+     "from": "CW"
+    }
+   ],
+   "moves": [
+    {
+     "who": "victor",
+     "date": "3054-04-14",
+     "world": "Tamar"
+    },
+    {
+     "who": "natasha",
+     "date": "3054-04-14",
+     "world": "Tamar"
+    },
+    {
+     "who": "kai",
+     "date": "3054-04-14",
+     "world": "Tamar"
+    }
+   ]
+  },
+  {
+   "chapter": 101,
+   "date": "3054-04-18",
+   "interlude": "Race for Terra",
+   "plot": [
+    {
+     "text": "Victor loses to Phelan in the Circle of Equals.",
+     "world": "Tamar",
+     "tracker": "victor"
+    }
+   ],
+   "events": [
+    {
+     "date": "3054-04-18",
+     "world": "Tamar",
+     "type": "defended",
+     "by": "FC",
+     "from": "CW"
+    }
+   ]
+  },
+  {
+   "chapter": 102,
+   "date": "3054-04-22",
+   "interlude": "Race for Terra",
+   "plot": [
+    {
+     "text": "Victor is a prisoner of Clan Wolf.",
+     "world": "Tamar",
+     "tracker": "victor"
+    }
+   ],
+   "events": []
+  },
+  {
+   "chapter": 103,
+   "date": "3054-04-29",
+   "interlude": "Race for Terra",
+   "plot": [
+    {
+     "text": "The FedCom hints at a deal to get Victor back; Ulric weighs it.",
+     "world": "Terra",
+     "tracker": "ulric"
+    },
+    {
+     "text": "Clan Coyote gives up its hunt on Wotan.",
+     "world": "Wotan"
+    }
+   ],
+   "events": []
+  }
+ ]
+}

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clan Invasion Timeline · A Young Woman's Defense of the Inner Sphere</title>
+<meta name="description" content="An interactive map of the Clan invasion in the fanfic A Young Woman's Defense of the Inner Sphere, chapter by chapter.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- Link previews (Discord, forums, social sites). After publishing, change og:image
+     and og:url to full addresses, e.g. https://NAME.github.io/REPO/og.png: most sites
+     ignore a relative picture address. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Clan Invasion Map · A Young Woman's Defense of the Inner Sphere">
+<meta property="og:description" content="Watch the Clan invasion unfold chapter by chapter: worlds taken, waves, and where KaTanya is.">
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Map of the Inner Sphere with Clan territory spreading inward">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/chakra-petch-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css?v=13">
+<script>
+  // Loading screen helpers. app.js removes #loading once the map has drawn.
+  window.showLoadError = function (msg) {
+    var l = document.getElementById("loading");
+    if (!l || l.classList.contains("err")) return;
+    l.classList.add("err");
+    document.getElementById("loadMsg").textContent = msg;
+    var b = document.getElementById("retryBtn");
+    b.hidden = false;
+    b.onclick = function () { location.reload(); };
+  };
+  window.addEventListener("error", function (e) {
+    if (!window.mapReady) showLoadError("Something went wrong while starting the map" + (e.message ? " (" + e.message + ")." : "."));
+  });
+  window.addEventListener("unhandledrejection", function () {
+    if (!window.mapReady) showLoadError("Something went wrong while starting the map.");
+  });
+  setTimeout(function () {
+    if (!window.mapReady) showLoadError("The map is taking a long time to load. Your browser may be too old, or the connection slow.");
+  }, 20000);
+</script>
+</head>
+<body>
+<div class="loading" id="loading" role="status">
+  <div class="ld-box">
+    <b>Inner Sphere Situation Map</b>
+    <span id="loadMsg">Loading the map…</span>
+    <div class="ld-bar" aria-hidden="true"><i></i></div>
+    <button type="button" class="btn" id="retryBtn" hidden>Try again</button>
+  </div>
+</div>
+<noscript><div class="loading err"><div class="ld-box"><b>Inner Sphere Situation Map</b><span>This map needs JavaScript. Turn it on in your browser and reload the page.</span></div></div></noscript>
+<canvas id="map" role="img" aria-label="Map of the Inner Sphere showing who holds each world at the chosen chapter. The same information is in the order of battle, the sitrep and Find a world."></canvas>
+
+<header class="ui topbar">
+  <div class="brand">
+    <h1 class="brand-t"><span class="long">Inner Sphere </span>Situation Map</h1>
+    <span class="brand-s">A Young Woman's Defense of the Inner Sphere</span>
+  </div>
+  <div class="status" aria-live="polite">
+    <span class="chip ch" id="nowStep">Start</span>
+    <span class="chip wave" id="nowWave"></span>
+    <span class="chip date" id="nowDate"></span>
+    <span class="chip sample" id="demoPill" hidden title="The events on this map are sample data from canon BattleTech, not the story">Sample data</span>
+  </div>
+  <div class="top-actions">
+    <div class="search" id="search" role="search">
+      <input id="searchIn" type="search" placeholder="Find a world  /" aria-label="Find a world" autocomplete="off" spellcheck="false"
+        role="combobox" aria-expanded="false" aria-controls="searchList" aria-autocomplete="list">
+      <ul class="search-list" id="searchList" role="listbox" aria-label="Worlds" hidden></ul>
+    </div>
+    <button type="button" class="btn search-btn" id="searchToggle" aria-controls="search" aria-expanded="false">Find</button>
+    <button type="button" class="btn read-btn" id="readBtn">All chapters</button>
+    <button type="button" class="btn menu-btn" id="oobToggle" aria-controls="oob" aria-expanded="false">Menu</button>
+    <button type="button" class="btn about-btn" id="aboutBtn">About</button>
+  </div>
+</header>
+
+<aside class="ui panel oob" id="oob" aria-label="Order of battle">
+  <div class="panel-head">
+    <h2>Order of battle</h2>
+    <button type="button" class="icon-btn" id="oobCollapse" aria-label="Collapse order of battle" aria-expanded="true">−</button>
+  </div>
+  <div class="panel-body" id="oobBody"></div>
+  <div class="drawer-actions">
+    <button type="button" class="btn" id="frontBtn2" title="Frame the front">Front</button>
+    <button type="button" class="btn" id="allBtn2" title="Whole Inner Sphere">All</button>
+    <button type="button" class="btn" id="readBtn2">All chapters</button>
+    <button type="button" class="btn" id="saveMap2">Save map</button>
+    <button type="button" class="btn" id="saveView2">Save view</button>
+    <button type="button" class="btn" id="aboutBtn2">About</button>
+  </div>
+</aside>
+
+<section class="ui panel sitrep" id="sitrep" aria-label="Situation report">
+  <div class="panel-head">
+    <h2 id="sitrepTitle">Sitrep</h2>
+    <button type="button" class="icon-btn" id="sitrepCollapse" aria-label="Collapse situation report" aria-expanded="true">−</button>
+  </div>
+  <div class="panel-body">
+    <div class="sitrep-sub" id="sitrepSub" hidden></div>
+    <ol class="plot" id="plotList"></ol>
+    <div class="trackers-now" id="nowWhere"></div>
+    <div class="share">
+      <div class="read-links" id="readLinks"></div>
+      <button type="button" class="mini-btn" id="copyLink" title="Copy a link that opens the map at this chapter">Copy link</button>
+    </div>
+    <div class="log">
+      <button type="button" class="log-toggle" id="logToggle" aria-expanded="true" aria-controls="logBody">
+        <span id="feedTitle">Contact log</span><span class="caret" aria-hidden="true">▾</span>
+      </button>
+      <div class="log-body" id="logBody">
+        <div class="log-ctrls">
+          <div class="seg" role="group" aria-label="Which worlds">
+            <button type="button" data-scope="step" class="on">Chapter</button>
+            <button type="button" data-scope="wave">Wave</button>
+            <button type="button" data-scope="all">All</button>
+          </div>
+          <div class="seg" role="group" aria-label="Order">
+            <button type="button" data-sort="date" class="on">Date</button>
+            <button type="button" data-sort="clan">Clan</button>
+          </div>
+        </div>
+        <table class="log-table" aria-label="Worlds that changed hands"><tbody id="feedList"></tbody></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ui panel worldcard" id="worldCard" aria-label="World details" hidden>
+  <div class="panel-head">
+    <h2 id="wcName">World</h2>
+    <button type="button" class="icon-btn" id="wcClose" aria-label="Close world details">×</button>
+  </div>
+  <div class="panel-body" id="wcBody"></div>
+</section>
+
+<div class="ui mapctl">
+  <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in (+)">+</button>
+  <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out (−)">−</button>
+  <button type="button" id="zoomFront" title="Frame the front">Front</button>
+  <button type="button" id="zoomAll" title="Whole Inner Sphere">All</button>
+  <div class="png-wrap">
+    <button type="button" id="savePng" aria-haspopup="true" aria-expanded="false" aria-controls="pngMenu" title="Save a picture">PNG</button>
+    <div class="png-menu" id="pngMenu" hidden>
+      <button type="button" data-png="whole" title="The whole Inner Sphere, with every world named">Whole map</button>
+      <button type="button" data-png="view" title="Just what's on screen now">This view</button>
+    </div>
+  </div>
+</div>
+
+<footer class="ui tape">
+  <div class="transport">
+    <button type="button" class="tbtn" id="prevWaveBtn" aria-label="Previous wave" title="Previous wave (Shift+←)">«</button>
+    <button type="button" class="tbtn" id="prevBtn" aria-label="Previous chapter" title="Previous chapter (←)">‹</button>
+    <button type="button" class="tbtn play" id="playBtn" title="Play (space)">Play</button>
+    <button type="button" class="tbtn" id="nextBtn" aria-label="Next chapter" title="Next chapter (→)">›</button>
+    <button type="button" class="tbtn" id="nextWaveBtn" aria-label="Next wave" title="Next wave (Shift+→)">»</button>
+  </div>
+  <div class="tape-track" id="track" role="slider" aria-label="Chapter" tabindex="0">
+    <div class="bands" id="bands"></div>
+    <div class="cells" id="cells"></div>
+    <div class="track-hover" id="trackHover" hidden></div>
+  </div>
+</footer>
+
+<div class="tip" id="tip" hidden></div>
+
+<dialog id="about" aria-labelledby="aboutHead">
+  <h2 id="aboutHead">About this map</h2>
+  <p>An interactive map of the Clan invasion as it plays out in <em>A Young Woman's Defense of the Inner Sphere</em> by Failninja
+    (<a href="https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/" target="_blank" rel="noopener">SpaceBattles</a>,
+    <a href="https://archiveofourown.org/works/62278963" target="_blank" rel="noopener">AO3</a>).
+    Inspired by the wave maps posted in the thread's Informational threadmarks.</p>
+  <p id="aboutSample"></p>
+  <p>Use the arrow keys or drag along the timeline to move chapter by chapter; Shift+arrow jumps a whole wave. Drag to pan, scroll or pinch to zoom. Hover a world for a summary, click or tap it for its full history, or press / to find one by name.</p>
+  <p>Chapters past where you've read stay locked. Change that with the Read button.</p>
+  <h3>Credits</h3>
+  <ul>
+    <li>Star positions and pre-invasion borders: <a href="https://github.com/MegaMek/mm-data" target="_blank" rel="noopener">MegaMek Data</a> © The MegaMek Team, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. This site's data is shared under the same license.</li>
+    <li>Important worlds: the thread's Keystone Worlds post.</li>
+    <li>Fonts: Chakra Petch and JetBrains Mono, <a href="fonts/OFL.txt" target="_blank" rel="noopener">SIL Open Font License</a>.</li>
+    <li>BattleTech, BattleMech and MechWarrior are trademarks of The Topps Company, Inc. This is an unofficial, non-commercial fan project.</li>
+  </ul>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<dialog id="spoiler" aria-labelledby="spoilerHead">
+  <h2 id="spoilerHead">How far have you read?</h2>
+  <p id="spoilerMsg"></p>
+  <label class="field">Show the map up to
+    <select id="spoilerSel"></select>
+  </label>
+  <div class="dlg-actions">
+    <button type="button" class="primary" id="spoilerSet">Show up to this chapter</button>
+    <button type="button" id="spoilerAll">Show everything</button>
+  </div>
+</dialog>
+
+<script type="module" src="app.js?v=24"></script>
+</body>
+</html>

@@ -1,0 +1,417 @@
+{
+ "note": "Where to read each chapter, by chapter number. ao3 from the AO3 chapter index; sb from the SpaceBattles threadmarks (Story category). Collected 2026-12-03.",
+ "chapters": {
+  "1": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/159337081",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-108197126"
+  },
+  "2": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/160377763",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-108615377"
+  },
+  "3": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/160685401",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-108723065"
+  },
+  "4": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/160768450",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-108745664"
+  },
+  "5": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/160972834",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-108763517"
+  },
+  "6": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/161104270",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-108785699"
+  },
+  "7": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/161351788",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-108814349"
+  },
+  "8": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/161741776",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-108844604"
+  },
+  "9": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/161875501",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-108874766"
+  },
+  "10": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/161956192",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-108923519"
+  },
+  "11": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/162055171",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-108949574"
+  },
+  "12": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/162448717",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-108994577"
+  },
+  "13": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/162511474",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-109032779"
+  },
+  "14": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/162989935",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-109094687"
+  },
+  "15": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/163155070",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-109152827"
+  },
+  "16": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/163605808",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-109184960"
+  },
+  "17": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/163725769",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-109234148"
+  },
+  "18": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/163941016",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-109284239"
+  },
+  "19": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/164236684",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-109338980"
+  },
+  "20": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/164390281",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-109364420"
+  },
+  "21": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/164723146",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-109430741"
+  },
+  "22": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/164884477",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-109461857"
+  },
+  "23": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/165126190",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-109553357"
+  },
+  "24": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/165370447",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-109580249"
+  },
+  "25": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/165608779",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-109617209"
+  },
+  "26": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/165694999",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-109663529"
+  },
+  "27": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/165852589",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-109705820"
+  },
+  "28": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/165975412",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-109774262"
+  },
+  "29": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/166182403",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-109812056"
+  },
+  "30": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/166548073",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-109865201"
+  },
+  "31": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/166695031",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-109935548"
+  },
+  "32": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/167750626",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-109983068"
+  },
+  "33": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/168317998",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-110003636"
+  },
+  "34": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/168718189",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-110061014"
+  },
+  "35": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/168943660",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-110091785"
+  },
+  "36": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/169242352",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-110149175"
+  },
+  "37": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/170199421",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-110206796"
+  },
+  "38": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/170545000",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-110266955"
+  },
+  "39": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/171228292",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-110299763"
+  },
+  "40": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/171939199",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-110366273"
+  },
+  "41": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/172575214",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-110426294"
+  },
+  "42": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/173307913",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-110497136"
+  },
+  "43": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/174428976",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-110616095"
+  },
+  "44": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/175558706",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-111020183"
+  },
+  "45": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/203543861",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-118541159"
+  },
+  "46": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/203992731",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-118617134"
+  },
+  "47": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/204525741",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-118709441"
+  },
+  "48": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/205045111",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-118795880"
+  },
+  "49": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/206118941",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-118990490"
+  },
+  "50": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/206860241",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-119115083"
+  },
+  "51": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/207127706",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-119165213"
+  },
+  "52": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/207445186",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-119220800"
+  },
+  "53": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/207800301",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-119263325"
+  },
+  "54": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/207904161",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-119291504"
+  },
+  "55": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/208173971",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-119336204"
+  },
+  "56": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/208513396",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-119398157"
+  },
+  "57": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/208804066",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-119431418"
+  },
+  "58": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/209095851",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-119476886"
+  },
+  "59": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/209478106",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-119542337"
+  },
+  "60": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/209688881",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-119576708"
+  },
+  "61": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/209874451",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-119613569"
+  },
+  "62": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/210153781",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-119656490"
+  },
+  "63": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/210352756",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-119689310"
+  },
+  "64": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/210581586",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-119723822"
+  },
+  "65": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/210827121",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-119770157"
+  },
+  "66": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/211024911",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-119806133"
+  },
+  "67": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/211225501",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-119836935"
+  },
+  "68": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/211427486",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-119865402"
+  },
+  "69": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/211573461",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-119915421"
+  },
+  "70": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/211963046",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-119985906"
+  },
+  "71": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/212576006",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-120074079"
+  },
+  "72": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/212795841",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-120117999"
+  },
+  "73": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/213015911",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-120152421"
+  },
+  "74": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/213182696",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-120188202"
+  },
+  "75": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/213471151",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-120232464"
+  },
+  "76": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/213822891",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-120286569"
+  },
+  "77": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/214139201",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-120333294"
+  },
+  "78": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/214297001",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-120365121"
+  },
+  "79": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/214525376",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-120408750"
+  },
+  "80": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/214886841",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-120450054"
+  },
+  "81": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/215151906",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-120505287"
+  },
+  "82": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/215370136",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-120544692"
+  },
+  "83": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/215687181",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-120602562"
+  },
+  "84": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/216177376",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-120678870"
+  },
+  "85": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/216367416",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-120713049"
+  },
+  "86": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/216606491",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-120754173"
+  },
+  "87": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/216911136",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-120807072"
+  },
+  "88": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/217874761",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-120951405"
+  },
+  "89": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/218080436",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-120990186"
+  },
+  "90": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/218631726",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-121068318"
+  },
+  "91": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/219469286",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-121139688"
+  },
+  "92": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/219469356",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-121198653"
+  },
+  "93": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/219575451",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-121233525"
+  },
+  "94": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/220146241",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-121353294"
+  },
+  "95": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/220750341",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-121463358"
+  },
+  "96": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/222287721",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-121731171"
+  },
+  "97": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/252252691",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-126214385"
+  },
+  "98": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/252533441",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-126251639"
+  },
+  "99": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/252739686",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-126279230"
+  },
+  "100": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/254076171",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-126455997"
+  },
+  "101": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/255973146",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-126703557"
+  },
+  "102": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/257154726",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-127270776"
+  },
+  "103": {
+   "ao3": "https://archiveofourown.org/works/62278963/chapters/258826506",
+   "sb": "https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/post-127473348"
+  }
+ }
+}

@@ -1,0 +1,108 @@
+# Clan Invasion Timeline
+
+An interactive, wave-by-wave map of the Clan invasion in *A Young Woman's Defense of the Inner Sphere* (SpaceBattles / AO3).
+
+The timeline runs from chapter 10 (Clan Wolf lands on Icar, 20 March 3050) to chapter 103. Chapters 1–9 come before the invasion and are summed up in the "Before the invasion" step.
+
+## Layout
+
+- `site/` – the static website (what GitHub Pages serves)
+  - `data/systems.json` – every star system on the map (the Inner Sphere, the near Periphery and all Clan worlds, homeworlds included): name, x/y position, owner at the start. Clan worlds over 560 ly from Terra are drawn but left out of the worlds-held counts and the All view.
+  - `data/factions.json` – faction names and tags
+  - `data/timeline.json` – the chapters (with their waves and plot points), the worlds that changed hands in each, and KaTanya's moves
+  - `data/keystones.json` – important worlds and their tier
+  - `data/chapter-links.json` – where to read each chapter, by chapter number (`{"chapters": {"14": {"ao3": "...", "sb": "..."}}}`), taken from the AO3 chapter index and SpaceBattles threadmarks
+- `tools/build-data.mjs` – rebuilds `systems.json` / `factions.json` from MegaMek data
+- `site/fonts/` – the two fonts (Chakra Petch, JetBrains Mono), hosted with the site; licence in `OFL.txt`
+- `site/og.png` – the picture shown when the link is shared (made with the map's own Save image)
+- `tools/story-import/` – the one-off import of the story into `timeline.json` (see "Where the data comes from")
+- `tools/make-sample.mjs` – the old demo timeline from canon history; it won't overwrite the real data unless run with `--force`
+- `tools/check-data.mjs` – checks `timeline.json` for mistakes: `node tools/check-data.mjs` (run it after every edit)
+- `tools/serve.mjs` – local preview server: `node tools/serve.mjs` then open http://localhost:8642
+- `vendor/mm-data/` – sparse copy of MegaMek's data repo (not committed)
+
+## timeline.json format
+
+Each step is one chapter. Chapters that share a `wave` are drawn as one band on the timeline; a chapter with no `wave` sits between waves. A run of between-wave chapters can carry the same `"interlude": "Truce"` to get a labelled band of its own.
+
+```json
+{
+  "trackers": [
+    { "id": "katanya", "name": "KaTanya", "color": "#e3262b" },
+    { "id": "victor", "name": "Victor Steiner-Davion", "short": "Victor", "color": "#3d9bff" }
+  ],
+  "links": { "ao3": "https://archiveofourown.org/works/62278963", "sb": "https://forums.spacebattles.com/threads/..." },
+  "start": { "label": "Before the invasion", "date": "3050-02-28", "plot": ["..."] },
+  "steps": [
+    {
+      "chapter": 6, "title": "Optional chapter title", "wave": "Wave 2", "date": "3050-04-09",
+      "links": { "ao3": "https://archiveofourown.org/works/62278963/chapters/...", "sb": "https://forums.spacebattles.com/threads/.../post-..." },
+      "plot": [
+        "Wave 2 begins.",
+        { "text": "Clan Wolf takes Rasalhague.", "world": "Rasalhague" },
+        { "text": "KaTanya arrives on Coventry.", "world": "Coventry", "tracker": "katanya" }
+      ],
+      "events": [
+        { "date": "3050-04-01", "world": "Rasalhague", "type": "taken", "by": "CW", "from": "FRR" }
+      ],
+      "moves": [
+        { "date": "3050-04-05", "world": "Coventry", "note": "Arrives with the relief force" },
+        { "who": "victor", "date": "3050-04-07", "world": "Tharkad" }
+      ]
+    }
+  ]
+}
+```
+
+- `trackers` – the characters followed on the map. `id` is what moves and plot points use to name them, `short` is the name on the map tag (defaults to `name`), `color` is their marker and route colour (optional; a set of distinct colours is used otherwise). Only the first tracker (KaTanya) is shown at first; readers can show or hide each one with the checkboxes under Tracking in the right panel, and the site remembers their choice. A character only appears once the chapter of their first move is reached.
+- `plot` – the chapter's major plot points, shown at the top of the right panel. Plain strings, or objects with `world` (click to fly there) and `tracker` (a tracker id; shows that character's marker beside the text; `true` means the first tracker).
+- `events` – `type` is `taken` (a Clan captures it), `retaken` (an Inner Sphere power takes it back), `contested` (fighting has started but the world hasn't fallen: it shows striped in the attacker's colour until a later `taken`, `retaken` or `defended` event on the same world) or `defended` (attack failed, no change). `from` is always the faction holding the world at that moment; the checker flags it if not. `by` / `from` are faction codes from `factions.json` (e.g. `CW` Clan Wolf, `CJF` Jade Falcon, `CGB` Ghost Bear, `CSJ` Smoke Jaguar, `CNC` Nova Cat, `CSV` Steel Viper, `FRR`, `DC`, `FC`). World names must match `systems.json` (the short form without a bracketed alias also works, e.g. `Star's End`).
+- `moves` – where the characters go. `who` is a tracker id; leave it out for the first tracker (KaTanya). The map shows each character's latest position with a dashed trail in their colour through earlier ones (each row under Tracking has a trail button to switch that character's route on or off, and only the first tracker, KaTanya, has one at first; the Trail length setting shows only the last 3 moves (the default) or the whole route; the markers stay either way). The number at the end of each row under Tracking opens a list of every place that character has been so far, with links to each world and chapter; name tags of characters on the same world stack. The Tracking header folds the list away (remembered between visits). `start` can carry moves too.
+- `corridors` (top level, optional) – ribbons in a Clan's colour joining its worlds in order, for territory that runs as a narrow line through someone else's, like the Star Adders' drive on Terra: `{"by": "CSA", "worlds": ["Oshika", "Togura", ...]}`. Each link shows once the Clan holds both ends, and the ribbon bends around other worlds so their dots stay outside it.
+
+- `links` – where to read. Chapter links normally come from `data/chapter-links.json`; a chapter's own `links` here overrides them. The top-level `links` is the fallback: before chapter 1 it shows as "Read the story", and for a site with no link for that chapter it shows as e.g. "SpaceBattles thread". Known keys: `ao3`, `sb`, `sv`, `qq`, `ff`; any other key shows as written.
+
+Links use the chapter number: `…/#12` opens chapter 12. The "Copy link" button in the sitrep copies it.
+
+## Where the data comes from
+
+`tools/story-import/build-timeline.mjs` wrote the first version of `timeline.json`:
+
+- **Who holds each world** after each wave was read off the fan maps in `references/1.png` … `15.png` (Waves 1–15) by sampling the colour around every world dot; the results are in `tools/story-import/wave-map-readings.json`. The retaken (X) and held (shield) marks on those maps became `retaken` and `defended` events.
+- **Which chapter** a change falls in: the chapter whose scene is set on that world, or else the first chapter from the wave's start that names it; worlds the story never places go in the chapter where the wave starts.
+- **Character moves** come from the scene headers (place and date). Katherine narrates in the first person, so her scenes give her location; the others were placed from the scenes they appear in.
+- **Plot points** were written from each chapter's scenes, plus a line per Clan summing up the captures in a chapter.
+- Changes the maps don't show (after Wave 15, and fights that didn't change the owner) were added by hand from the text.
+- Owners were also checked against the post-REVIVAL map (1 Jan 3054): Burrock's conquest of the Outworlds Alliance and five Davion worlds, the Ice Hellions in the Circinus Federation, the Ghost Bears' and Star Adders' drives on Terra, the November Trials, Liao's gains near Sarna, and KaTanya freeing Cusset and Shaula. Each event sits in the chapter where the story says it happened; changes only the map shows (Laurent, Maestu, Paris, Le Blanc, Awano, Kajikazawa, Kagoshima, Unity, Alula Borealis) sit in chapter 93. See the comments in `build-timeline.mjs`.
+- The Clans' Periphery worlds taken before the invasion (Oberon VI, Botany Bay, Elissa, Santander V and the rest) start Clan-held, as MegaMek and the story have them; the wave maps leave the Periphery uncoloured. On the map their territory stops short of their neighbours' (`HOLDING_GAP` in `app.js`) so they read as separate holdings. Erewhon and Lackhove pass from the Jade Falcons to the Diamond Sharks in chapter 32.
+
+Running the script again overwrites `timeline.json`, so once you've edited the timeline by hand, edit `timeline.json` directly.
+
+## Spoilers
+
+On a first visit the map asks how far the reader has got and remembers it in the browser. Chapters past that are locked on the timeline, Next and Play stop there, and a link to a later chapter asks before showing it. The Read button in the top bar (in the Menu on phones) changes it.
+
+## Publishing checklist
+
+1. `node tools/check-data.mjs` shows no errors.
+2. If `app.js` or `style.css` changed, raise the `?v=` number on their links in `site/index.html`, so visitors' browsers fetch the new copies instead of mixing old and new files.
+3. In `site/index.html`, change `og:image` to the full address of `og.png` once the site has one (e.g. `https://NAME.github.io/REPO/og.png`) and add `<meta property="og:url" content="https://NAME.github.io/REPO/">`. Most sites ignore a relative picture address in link previews.
+4. Remake `og.png`: open the map at 1200×572, pick an early chapter (the preview is seen by everyone, so avoid spoilers), and use Save image; the result is 1200×630.
+
+## keystones.json (important worlds)
+
+Copied from the post-revival map in the thread's Keystone Worlds post. Each entry has a world plus either or both of:
+
+- `tier` – industry: `rare` (8-point star), `critical` (6-point) or `useful` (5-point)
+- `capital` – `major` (gold sunburst), `minor` (state capital: star on a dark disc with a gold rim) or `regional` (thin gold ring around the star)
+
+```json
+{ "world": "Twycross", "tier": "rare", "note": "Harjel deposit" }
+{ "world": "Dieron", "tier": "critical", "capital": "regional" }
+```
+
+`note` is optional and shows in the hover tooltip. Major capitals show at every zoom level, other capitals once you zoom in a little, and industry-only worlds once you zoom in further.
+
+## Credits
+
+Star positions and pre-invasion borders: [MegaMek Data](https://github.com/MegaMek/mm-data) © The MegaMek Team, CC BY-NC-SA 4.0. This project's data is shared under the same license. BattleTech is a trademark of The Topps Company, Inc.; this is an unofficial, non-commercial fan project.
