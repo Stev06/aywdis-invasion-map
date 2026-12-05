@@ -14,7 +14,7 @@ The timeline runs from chapter 10 (Clan Wolf lands on Icar, 20 March 3050) to ch
   - `data/chapter-links.json` – where to read each chapter, by chapter number (`{"chapters": {"14": {"ao3": "...", "sb": "..."}}}`), taken from the AO3 chapter index and SpaceBattles threadmarks
 - `tools/build-data.mjs` – rebuilds `systems.json` / `factions.json` from MegaMek data
 - `site/fonts/` – the two fonts (Chakra Petch, JetBrains Mono), hosted with the site; licence in `OFL.txt`
-- `site/og.png` – the picture shown when the link is shared (made with the map's own Save image)
+- `site/og.jpg` – the picture shown when the link is shared (made with the map's own Save image, then saved as a JPEG at about 85% quality to keep it under 100 KB)
 - `tools/story-import/` – the one-off import of the story into `timeline.json` (see "Where the data comes from")
 - `tools/make-sample.mjs` – the old demo timeline from canon history; it won't overwrite the real data unless run with `--force`
 - `tools/check-data.mjs` – checks `timeline.json` for mistakes: `node tools/check-data.mjs` (run it after every edit)
@@ -91,7 +91,7 @@ The Help button (in the Menu on phones) opens a short tutorial, the `#help` dial
 1. `node tools/check-data.mjs` shows no errors.
 2. If `app.js` or `style.css` changed, raise the `?v=` number on their links in `site/index.html`, so visitors' browsers fetch the new copies instead of mixing old and new files.
 3. `og:image` and `og:url` in `site/index.html` point at https://stev06.github.io/aywdis-invasion-map/. If the site moves to a custom domain, change both (link previews ignore a relative picture address).
-4. Remake `og.png`: open the map at 1200×572, pick an early chapter (the preview is seen by everyone, so avoid spoilers), and use Save image; the result is 1200×630.
+4. Remake `og.jpg`: open the map at 1200×572, pick an early chapter (the preview is seen by everyone, so avoid spoilers), and use Save image; the result is 1200×630. Convert it to JPEG (about 85% quality).
 
 ## keystones.json (important worlds)
 

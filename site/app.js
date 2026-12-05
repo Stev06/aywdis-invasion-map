@@ -23,6 +23,7 @@ const IS_RADIUS = 1000; // counts only worlds this close to Terra (skips Clan ho
 
 // ---------- Load data ----------
 // index.html shows a loading screen; window.showLoadError (also in index.html) swaps it for an error box.
+// index.html preloads these; keep its list in step.
 const DATA_FILES = ["data/systems.json", "data/factions.json", "data/timeline.json", "data/keystones.json", "data/chapter-links.json"];
 const [systems, factions, timeline, keystones, chapterLinks] = await Promise.all(
   DATA_FILES.map((u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null))
@@ -429,11 +430,13 @@ const toWorld = (sx, sy) => [(sx - W / 2) / view.k + view.cx, view.cy - (sy - H 
 // Phone layout: narrow windows, and short ones (phones held sideways are often wider than 820px).
 // Keep in step with the "(max-width: 820px), (max-height: 500px)" media queries in style.css.
 const narrow = () => W <= 820 || H <= 500;
+// Sideways phones: the top bar moves into the bottom row (the "(max-height: 500px)" block in style.css).
+const shortScreen = () => innerHeight <= 500;
 
 function visibleArea() {
   // Screen box not covered by the bars and panels, for framing.
   const box = (id) => { const el = $(id); return el && el.getClientRects().length && !el.classList.contains("collapsed") ? el.getBoundingClientRect() : null; };
-  const top = document.querySelector(".topbar").getBoundingClientRect().bottom;
+  const top = shortScreen() ? 0 : document.querySelector(".topbar").getBoundingClientRect().bottom;
   const tape = document.querySelector(".tape").getBoundingClientRect().top;
   const oob = box("oob"), sit = box("sitrep"), card = $("worldCard").hidden ? null : box("worldCard");
   if (narrow()) {
@@ -979,8 +982,15 @@ function diamond(c, x, y, s, color = "#e3262b") {
   c.beginPath(); c.arc(x, y, s * 0.38, 0, Math.PI * 2); c.fillStyle = color; c.fill();
 }
 
-let wasBusy = false;
+let wasBusy = false, lastFrame = 0;
 function frameLoop(now) {
+  // With nobody touching the map only the trail dashes and marker pulses move: draw those about
+  // 30 times a second to save battery. Dragging, zooming, flights, chapter changes and Play get every frame.
+  if (!(flight || anim || baseDirty || wasBusy || playTimer || busy()) && now - lastFrame < 30) {
+    requestAnimationFrame(frameLoop);
+    return;
+  }
+  lastFrame = now;
   if (flight) {
     const t = Math.min(1, (now - flight.t0) / flight.dur);
     const e = 1 - Math.pow(1 - t, 3);
@@ -1188,6 +1198,16 @@ function renderPanels() {
   for (let si = cur; si >= Math.max(0, firstSi); si--) steps[si].events.forEach((ev) => rows.push([ev, si]));
   const row = (ev) =>
     `<tr data-i="${ev.i ?? ""}"><td>${fmtDay(ev.date)}</td><td><button type="button" class="w" data-i="${ev.i ?? ""}">${esc(disp(ev.world))}</button></td><td title="${evText(ev)}"><span class="sq" style="background:${evColor(ev)}"></span>${esc(evShort(ev))}</td></tr>`;
+  // Date view: dates keep their order, and worlds hit on the same day are grouped by Clan
+  // (the Clan with most worlds that day first), its takes before the worlds won back from it, then by name.
+  const TYPE_ORDER = { taken: 0, contested: 1, defended: 2, retaken: 3 };
+  const byDate = (evs) => {
+    const dayAt = new Map(), n = new Map(), key = (ev) => `${ev.date}|${evClan(ev) ?? ""}`;
+    evs.forEach((ev, k) => { if (!dayAt.has(ev.date)) dayAt.set(ev.date, k); n.set(key(ev), (n.get(key(ev)) || 0) + 1); });
+    return [...evs].sort((a, b) => dayAt.get(a.date) - dayAt.get(b.date) || n.get(key(b)) - n.get(key(a))
+      || String(evClan(a) ?? "").localeCompare(String(evClan(b) ?? "")) || (TYPE_ORDER[a.type] ?? 9) - (TYPE_ORDER[b.type] ?? 9)
+      || disp(a.world).localeCompare(disp(b.world)));
+  };
   let html = "";
   if (feedSort === "clan") {
     const groups = new Map();
@@ -1201,12 +1221,12 @@ function renderPanels() {
       html += list.map(([ev]) => row(ev)).join("");
     }
   } else if (scope === "step") {
-    html = rows.map(([ev]) => row(ev)).join("");
+    html = byDate(rows.map(([ev]) => ev)).map(row).join("");
   } else {
     for (let si = cur; si >= Math.max(0, firstSi); si--) {
       if (!steps[si].events.length) continue;
       html += `<tr class="sep"><td colspan="3">${esc(steps[si].label)} · ${fmtDate(steps[si].date)}</td></tr>`;
-      html += steps[si].events.map(row).join("");
+      html += byDate(steps[si].events).map((ev) => row(ev)).join("");
     }
   }
   $("feedTitle").textContent = `Contact log · ${scope === "step" ? "chapter" : scope === "wave" ? w.label : "all"} · ${rows.length}`;
@@ -1841,19 +1861,26 @@ $("nowWhere").addEventListener("change", (e) => {
   if (e.target.dataset.t) setTrackerShown(e.target.dataset.t, e.target.checked);
 });
 
-// Panels fold away; the map's labels then use the space.
-function collapser(btnId, panelId, name) {
-  const btn = $(btnId), panel = $(panelId);
-  btn.onclick = () => {
-    const shut = panel.classList.toggle("collapsed");
-    btn.textContent = shut ? "+" : "−";
+// Panels slide off their edge when hidden, leaving a small tab (nub) there to bring them back;
+// the map's labels then use the space.
+function collapser(btnId, panelId, nubId) {
+  const btn = $(btnId), panel = $(panelId), nub = $(nubId);
+  const set = (shut, focus) => {
+    panel.classList.toggle("collapsed", shut);
+    nub.hidden = !shut;
     btn.setAttribute("aria-expanded", !shut);
-    btn.setAttribute("aria-label", `${shut ? "Expand" : "Collapse"} ${name}`);
+    nub.setAttribute("aria-expanded", !shut);
     baseDirty = true;
+    if (focus) (shut ? nub : btn).focus({ preventScroll: true });
   };
+  btn.onclick = (e) => set(!panel.classList.contains("collapsed"), !!e);
+  nub.onclick = () => set(false, true);
+  panel.addEventListener("transitionend", (e) => {
+    if (e.target === panel && e.propertyName === "transform") { refreshUiRects(); baseDirty = true; }
+  });
 }
-collapser("oobCollapse", "oob", "order of battle");
-collapser("sitrepCollapse", "sitrep", "situation report");
+collapser("oobCollapse", "oob", "oobNub");
+collapser("sitrepCollapse", "sitrep", "sitrepNub");
 function setLog(open) {
   $("logBody").hidden = !open;
   $("logToggle").setAttribute("aria-expanded", open);
@@ -1893,13 +1920,15 @@ window.addEventListener("keydown", (e) => {
 
 // Bars change height with the window (they wrap on phones); panels size from them.
 function syncLayout() {
-  const root = document.documentElement.style;
-  root.setProperty("--top-h", `${document.querySelector(".topbar").offsetHeight}px`);
+  const root = document.documentElement.style, bar = document.querySelector(".topbar");
+  root.setProperty("--top-h", `${shortScreen() ? 0 : bar.offsetHeight}px`);
+  // Room the timeline leaves for the bar on short screens (not while an open search stretches it).
+  if (!$("search").classList.contains("open")) root.setProperty("--top-w", `${bar.offsetWidth}px`);
   root.setProperty("--tape-h", `${document.querySelector(".tape").offsetHeight}px`);
 }
 window.addEventListener("resize", () => { resize(); syncLayout(); fitWaveLabels(); refreshUiRects(); });
 // Panels change size when they open, fold or get new content; keep label obstacles current.
-const panelWatch = new ResizeObserver(() => refreshUiRects());
+const panelWatch = new ResizeObserver(() => { syncLayout(); refreshUiRects(); });
 document.querySelectorAll(".ui").forEach((el) => panelWatch.observe(el));
 
 // ---------- Start ----------
@@ -1936,6 +1965,8 @@ if (narrow()) $("sitrepCollapse").onclick();
 else if (W < 1200) $("oobCollapse").onclick();
 Object.assign(view, frame(...frontBounds()));
 refreshUiRects();
+// Panels that start hidden shouldn't be seen sliding away; animate only from here on.
+requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("ready")));
 // Web fonts arrive after the first draw: measure and draw names again then.
 document.fonts?.ready.then(() => { widthCache.clear(); syncLayout(); fitWaveLabels(); refreshUiRects(); });
 requestAnimationFrame((t) => {
