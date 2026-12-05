@@ -109,6 +109,8 @@ Later hand edits, from readers' notes in the thread:
 
 - Zertarum, the Diamond Sharks' hidden base (ch40, settled in ch51), isn't in MegaMek, so `tools/build-data.mjs` adds it (`STORY_SYSTEMS`). It starts hidden (`UND`) and a ch51 transfer hands it to the Sharks. The story gives no position; it sits in empty space beyond Erewhon.
 - Chapter 96: Candace Liao's deal with Sun-Tzu. The Capellan worlds below the Shiba–Mitchel line pass to `CCS` (Sun-Tzu's Capellan Confederation, also added by `build-data.mjs`), and Keid, New Home and Bryant go back to the Federated Commonwealth. Sarmaxa, Campertown and Tsinghai, taken with them in ch46, go back too; the text doesn't name them, so their note says it's assumed.
+- Chapter 72: Circinus falls to the Ice Hellions with Andiron, Baltazar III, Clayborne II and Diedre's Den. The story says the Hellions swallow the whole Federation; the post-REVIVAL map colours those four, but its label hides the Circinus dot.
+- Star's End starts as Clan Wolf (`OWNER_FIXES` in `tools/build-data.mjs`). MegaMek has the canon Wolf conquest of 3049-09-24, then a SUCS snapshot dated 3049-12-31 that marks it independent, and the script would take the later one.
 - Hohiro Kurita, Peter Steiner-Davion and Thoman Clarke were added as trackers, placed from the scenes they appear in. Hohiro's arrival on Dieron (ch76) is an estimate: he is ordered there in ch69, and the route via Benjamin and Algedi is about 13 jumps, so about four months.
 
 Running the script again overwrites `timeline.json`, so once you've edited the timeline by hand, edit `timeline.json` directly.

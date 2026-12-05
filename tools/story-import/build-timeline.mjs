@@ -170,8 +170,9 @@ for (const w of ["Keid", "New Home", "Bryant", "Campertown", "Tsinghai", "Sarmax
 for (const w of ["Marduk", "Tripoli", "Harrow's Sun"]) E(44, "3052-01-25", w, "taken", "FC", "DC");
 // The Combine's "ronin" take Dobson (ch 54); the map also shows Le Blanc as Combine.
 E(54, "3052-07-23", "Dobson", "taken", "DC", "FC");
-// The Ice Hellions swallow most of the Circinus Federation (ch 51 plan, ch 72 news).
-for (const w of ["Andiron", "Baltazar III", "Clayborne II", "Diedre's Den"]) E(72, "3053-05-03", w, "taken", "CIH", "CIR");
+// The Ice Hellions swallow the Circinus Federation (ch 51 plan, ch 72 news). Circinus itself was
+// added by hand later: its dot on the post-REVIVAL map is hidden under its label.
+for (const w of ["Andiron", "Baltazar III", "Clayborne II", "Diedre's Den", "Circinus"]) E(72, "3053-05-03", w, "taken", "CIH", "CIR");
 // Clan Burrock conquers the Outworlds Alliance (attack in ch 72, "Outworlds Alliance, Clan Burrock OZ" in ch 77).
 const OA = ["Alegro","Alpheratz","Baliggora","Banori","Brasha","Calish","Cerberus","Coraines","Crestoblus","Dante","Dindatari","Dneiper","Dormandaine","Ferris (OA)","Jordan Wais","Kinkaid II","Loparri","Lushann","Milligan's World","Mishkadrill","Mitchella","Morthac","Praxton","Prinis Prime","Quantraine","Quatre Belle","Quiberas","Raldamax","Ramora","Risin","Rudolpho","Rushaven","Sevon","Tellman IV","Trimaldix","Valasha"];
 for (const w of OA) E(77, "3053-07-17", w, "taken", "CB", "OA");

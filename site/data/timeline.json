@@ -5041,7 +5041,7 @@
      "world": "Blue Diamond",
      "tracker": "katanya"
     },
-    "Clan Ice Hellion takes Andiron, Baltazar III and 2 other worlds.",
+    "Clan Ice Hellion takes Andiron, Baltazar III and 3 other worlds.",
     "Clan Ghost Bear takes Vega and Schuyler.",
     {
      "text": "The Federated Commonwealth retakes Blue Diamond from Clan Steel Viper.",
@@ -5094,6 +5094,13 @@
     {
      "date": "3053-05-03",
      "world": "Diedre's Den (Iolas 3025-)",
+     "type": "taken",
+     "by": "CIH",
+     "from": "CIR"
+    },
+    {
+     "date": "3053-05-03",
+     "world": "Circinus",
      "type": "taken",
      "by": "CIH",
      "from": "CIR"

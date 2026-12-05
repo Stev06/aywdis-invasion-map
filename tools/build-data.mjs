@@ -14,6 +14,9 @@ fs.mkdirSync(OUT, { recursive: true });
 const START_DATE = "3050-02-28";
 // Canon ownership changes in this window are kept for the demo timeline.
 const CANON_END = "3052-06-01";
+// Start owners where MegaMek's data is wrong. A SUCS snapshot dated 3049-12-31 marks
+// Star's End independent, overriding the canon Wolf conquest of 3049-09-24.
+const OWNER_FIXES = { "Star's End (Novo Cressidas)": "CW" };
 
 const unquote = (s) => s.trim().replace(/^['"]|['"]$/g, "");
 
@@ -133,7 +136,7 @@ for (const f of fs.readdirSync(dir)) {
     ? primary.events.filter((e) => e.codes).sort((a, b) => (a.date < b.date ? -1 : 1))
     : [];
   const start = ownerOn(history, START_DATE);
-  const startCode = start && start.length ? start[0] : "UND";
+  const startCode = OWNER_FIXES[sys.id] || (start && start.length ? start[0] : "UND");
   systems.push({ n: sys.id, x: +sys.x.toFixed(2), y: +sys.y.toFixed(2), o: startCode });
 
   // MegaMek mixes dated canon events with quarterly SUCS snapshots that can
