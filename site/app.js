@@ -447,8 +447,8 @@ function rebuildTerritory(skip) {
 // ---------- Canvas & view ----------
 const canvas = $("map");
 const ctx = canvas.getContext("2d");
-const base = document.createElement("canvas");
-const bctx = base.getContext("2d");
+let base = document.createElement("canvas"); // swapped for a private canvas while a timelapse draws
+let bctx = base.getContext("2d");
 let W = 0, H = 0, dpr = 1;
 const view = { cx: 0, cy: 300, k: 2 };
 let baseDirty = true;
@@ -501,7 +501,16 @@ function frontBounds(s = cur) {
   const w = waveAt(s), from = w ? w.a : s;
   for (let k = from; k <= s; k++) take(k);
   for (let k = from - 1; k >= 0 && pts.length < 4; k--) take(k);
-  if (!pts.length) return [-200, 100, 250, 520];
+  return boxAround(pts) || [-200, 100, 250, 520];
+}
+// Inner Sphere worlds hit in chapters a..b.
+function hitsIn(a, b) {
+  const pts = [];
+  for (let k = Math.max(0, a); k <= b; k++) steps[k].events.forEach((e) => { if (e.i !== undefined && SX[e.i] ** 2 + SY[e.i] ** 2 < 700 ** 2) pts.push(e.i); });
+  return pts;
+}
+function boxAround(pts) {
+  if (!pts.length) return null;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const i of pts) { x0 = Math.min(x0, SX[i]); x1 = Math.max(x1, SX[i]); y0 = Math.min(y0, SY[i]); y1 = Math.max(y1, SY[i]); }
   // Not closer than about 260 by 180 light years, so a single world keeps its surroundings.
@@ -1885,9 +1894,25 @@ function fitBox(x0, y0, x1, y1, w, h) {
   const k = Math.min(w / (x1 - x0), h / (y1 - y0));
   return { k, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
 }
+// Front for a timelapse: one frame for a whole wave (or a named band between waves), so the
+// camera holds still while the wave plays out instead of re-framing every chapter. Chapters
+// past the end of the GIF are left out, so it can't hint at fighting the reader hasn't reached.
+function gifFrontBox(s, to) {
+  if (s < 0) return frontBounds(0);
+  const w = waveAt(s);
+  if (w) return boxAround(hitsIn(w.a, Math.min(w.b, to))) || frontBounds(s);
+  const band = steps[s].interlude;
+  if (band) {
+    let a = s, b = s;
+    while (a > 0 && steps[a - 1].interlude === band && !steps[a - 1].wave) a--;
+    while (b < to && steps[b + 1].interlude === band && !steps[b + 1].wave) b++;
+    return boxAround(hitsIn(a, b)) || frontBounds(s);
+  }
+  return frontBounds(s);
+}
 // Where the camera points for chapter s.
-function gifCamera(camera, who, s, w, h) {
-  if (camera === "front") return fitBox(...frontBounds(s), w, h);
+function gifCamera(camera, who, s, w, h, to = s) {
+  if (camera === "front") return fitBox(...gifFrontBox(s, to), w, h);
   if (camera === "follow") {
     // Before they appear, wait where they first turn up.
     const route = routes.get(who) || [];
@@ -1905,47 +1930,82 @@ function quietStep(s) {
   anim = null;
   rebuildTerritory();
 }
+// The camera for every frame. Front keeps its view when the next one would fit inside it
+// without zooming in much, so small shifts between chapters don't jolt the picture.
+function gifViews(camera, who, from, to, w, h) {
+  const views = [];
+  for (let s = from; s <= to; s++) views.push(gifCamera(camera, who, s, w, h, to));
+  if (camera === "front") for (let n = 1; n < views.length; n++) {
+    const a = views[n - 1], b = views[n];
+    const hw = w / 2 / b.k, hh = h / 2 / b.k, aw = w / 2 / a.k, ah = h / 2 / a.k;
+    const inside = b.cx - hw >= a.cx - aw && b.cx + hw <= a.cx + aw && b.cy - hh >= a.cy - ah && b.cy + hh <= a.cy + ah;
+    if (inside && b.k / a.k < 1.6) views[n] = a;
+  }
+  return views;
+}
+const GIF_GLIDE = 5;      // in-between frames when the Front camera moves
+const GIF_GLIDE_MS = 80;  // each
+const sameView = (a, b) => a.k === b.k && a.cx === b.cx && a.cy === b.cy;
 async function makeTimelapse({ from, to, camera, who, size, delay, onProgress, signal }) {
   await document.fonts?.ready;
   const { GIFEncoder, quantize, applyPalette } = await import("./lib/gifenc.esm.js");
   const [w, h] = GIF_SIZES[size] || GIF_SIZES.m;
-  const saved = { W, H, dpr, view: { ...view }, bw: base.width, bh: base.height, cur };
+  const saved = { W, H, dpr, view: { ...view }, base, bctx, cur };
+  const views = gifViews(camera, who, from, to, w, h);
+  // Frames draw on a canvas of their own. willReadFrequently keeps it off the GPU: Firefox on
+  // Android sometimes dropped the largest territory (the Federated Commonwealth) from the first
+  // frame drawn on a fresh accelerated canvas. The live map's canvas is left alone.
+  base = document.createElement("canvas");
+  base.width = w;
+  base.height = h;
+  bctx = base.getContext("2d", { willReadFrequently: true });
   const out = document.createElement("canvas");
   out.width = w;
   out.height = h + CAPTION_H;
   const c = out.getContext("2d", { willReadFrequently: true });
   const gif = GIFEncoder();
+  const frame = (v, ms) => {
+    Object.assign(view, v);
+    const now = performance.now();
+    exporting = true;
+    drawBase(now);
+    exporting = false;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.drawImage(base, 0, 0);
+    drawMarkers(now, c);
+    drawTrackers(now, c);
+    c.setTransform(1, 0, 0, 1, 0, h);
+    drawCaption(c, w);
+    if (ms == null) return; // warm-up draw
+    const { data } = c.getImageData(0, 0, out.width, out.height);
+    const palette = quantize(data, 256);
+    gif.writeFrame(applyPalette(data, palette), out.width, out.height, { palette, delay: ms });
+  };
   frozen = true;
+  W = w; H = h; dpr = 1;
   try {
-    for (let s = from; s <= to; s++) {
+    quietStep(from);
+    frame(views[0]); // drawn once and thrown away, so the first real frame isn't the canvas's first draw
+    for (let s = from, n = 0; s <= to; s++, n++) {
       if (signal?.aborted) return null;
-      W = w; H = h; dpr = 1;
-      base.width = w; base.height = h;
       quietStep(s);
-      Object.assign(view, gifCamera(camera, who, s, w, h));
-      const now = performance.now();
-      exporting = true;
-      drawBase(now);
-      exporting = false;
-      c.setTransform(1, 0, 0, 1, 0, 0);
-      c.drawImage(base, 0, 0);
-      drawMarkers(now, c);
-      drawTrackers(now, c);
-      c.setTransform(1, 0, 0, 1, 0, h);
-      drawCaption(c, w);
-      const { data } = c.getImageData(0, 0, out.width, out.height);
-      const palette = quantize(data, 256);
-      gif.writeFrame(applyPalette(data, palette), out.width, out.height, { palette, delay: s === to ? delay + GIF_HOLD : delay });
-      onProgress?.(s - from + 1, to - from + 1);
+      // Front: glide to the new view over a few frames (with this chapter's map) instead of cutting.
+      if (camera === "front" && n > 0 && !sameView(views[n - 1], views[n])) {
+        const a = views[n - 1], b = views[n];
+        for (let j = 1; j <= GIF_GLIDE; j++) {
+          const t = j / (GIF_GLIDE + 1), e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+          frame({ k: Math.exp(Math.log(a.k) + (Math.log(b.k) - Math.log(a.k)) * e), cx: a.cx + (b.cx - a.cx) * e, cy: a.cy + (b.cy - a.cy) * e }, GIF_GLIDE_MS);
+        }
+      }
+      frame(views[n], s === to ? delay + GIF_HOLD : delay);
+      onProgress?.(n + 1, to - from + 1);
       await new Promise((res) => setTimeout(res, 0)); // let the progress bar and Cancel through
     }
     gif.finish();
     return new Blob([gif.bytes()], { type: "image/gif" });
   } finally {
     exporting = false;
-    ({ W, H, dpr } = saved);
-    base.width = saved.bw;
-    base.height = saved.bh;
+    ({ W, H, dpr, base, bctx } = saved);
     Object.assign(view, saved.view);
     frozen = false;
     setStep(saved.cur, { animate: false });
