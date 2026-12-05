@@ -130,6 +130,23 @@ const openHist = new Set();
 const TRACK_OPEN_KEY = "aywdis.trackOpen";
 let trackOpen = true;
 try { trackOpen = localStorage.getItem(TRACK_OPEN_KEY) !== "0"; } catch { /* open */ }
+// The sitrep's events fold the same way, under a "Chapter N" header.
+const PLOT_OPEN_KEY = "aywdis.plotOpen";
+let plotOpen = true;
+try { plotOpen = localStorage.getItem(PLOT_OPEN_KEY) !== "0"; } catch { /* open */ }
+function setPlotOpen(open) {
+  plotOpen = open;
+  $("plotBody").hidden = !open;
+  $("plotFoldCount").hidden = open;
+  const b = $("plotFold");
+  b.setAttribute("aria-expanded", open);
+  b.title = `${open ? "Hide" : "Show"} this chapter's events`;
+  b.querySelector(".caret").textContent = open ? "▾" : "▸";
+}
+$("plotFold").addEventListener("click", () => {
+  setPlotOpen(!plotOpen);
+  try { localStorage.setItem(PLOT_OPEN_KEY, plotOpen ? "1" : "0"); } catch { /* keep for this visit */ }
+});
 
 const isClan = (c) => (factions[c]?.tags || []).includes("CLAN");
 const isPeriphery = (c) => (factions[c]?.tags || []).some((t) => t === "PERIPHERY" || t === "DEEP_PERIPHERY");
@@ -409,7 +426,9 @@ function resize() {
 }
 const toScreen = (x, y) => [(x - view.cx) * view.k + W / 2, (view.cy - y) * view.k + H / 2];
 const toWorld = (sx, sy) => [(sx - W / 2) / view.k + view.cx, view.cy - (sy - H / 2) / view.k];
-const narrow = () => W <= 820;
+// Phone layout: narrow windows, and short ones (phones held sideways are often wider than 820px).
+// Keep in step with the "(max-width: 820px), (max-height: 500px)" media queries in style.css.
+const narrow = () => W <= 820 || H <= 500;
 
 function visibleArea() {
   // Screen box not covered by the bars and panels, for framing.
@@ -417,7 +436,12 @@ function visibleArea() {
   const top = document.querySelector(".topbar").getBoundingClientRect().bottom;
   const tape = document.querySelector(".tape").getBoundingClientRect().top;
   const oob = box("oob"), sit = box("sitrep"), card = $("worldCard").hidden ? null : box("worldCard");
-  if (narrow()) return { l: 8, r: W - 8, t: top + 8, b: Math.min(tape, sit ? sit.top : tape, card ? card.top : tape) - 8 };
+  if (narrow()) {
+    // Upright phones put the sitrep and world card along the bottom; sideways ones put them on the right.
+    let r = W - 8, b = tape - 8;
+    for (const p of [sit, card]) if (p) { if (p.left > W * 0.4) r = Math.min(r, p.left - 8); else b = Math.min(b, p.top - 8); }
+    return { l: 8, r, t: top + 8, b };
+  }
   return { l: (oob ? oob.right : 0) + 12, r: (sit ? sit.left : W) - 12, t: top + 12, b: tape - 12 };
 }
 function frame(x0, y0, x1, y1) {
@@ -546,7 +570,7 @@ function drawBase(now) {
 
   // Worlds and labels, in screen space
   bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const r = Math.max(0.9, Math.min(3.2, k * 0.75));
+  const r = Math.max(0.9, Math.min(3.2, k * 0.75)) * mapScale();
   const dots = new Path2D();
   const vis = [];
   for (let i = 0; i < N; i++) {
@@ -597,7 +621,9 @@ function stripeTile(color) {
 // Text grows a little as you zoom in (it never shrinks when more names appear),
 // each label tries right, left, above and below its world and is skipped if it
 // would cover another label, a marker or a world dot.
-const keyScale = (k) => Math.min(1.25, Math.max(0.8, k / 2));
+// Monitors are seen from further away than phones, so world dots, stars and names are drawn larger there.
+const mapScale = () => (narrow() ? 1 : 1.2);
+const keyScale = (k) => Math.min(1.25, Math.max(0.8, k / 2)) * mapScale();
 function keyVisible(kw, k) {
   if (kw.capital === "major") return true;
   return k >= (kw.capital ? 0.7 : 1.0);
@@ -610,7 +636,7 @@ function keyRadius(kw, sc) {
 }
 // When each kind of world gets a name (zoom level k)
 const LABEL_FROM = { tracker: 0.5, major: 0.5, event: 1.0, minor: 0.8, regional: 1.0, rare: 1.25, critical: 1.4, useful: 1.55, other: 1.7 };
-const labelFont = (k) => Math.round(Math.max(11, Math.min(15, 10 + k * 0.6)));
+const labelFont = (k) => Math.round(Math.max(11, Math.min(15, 10 + k * 0.6)) * mapScale());
 
 // Where each shown character is now, with the box of their name tag. Tags that would
 // overlap (two characters on one world, or close by) are stacked upwards.
@@ -1108,6 +1134,10 @@ function renderPanels() {
         return `<li${i !== undefined ? ` data-i="${i}" class="go"` : ""}><span class="no">${pad2(n + 1)}</span>${o.tracker ? iconDiamond(whoOf(o.tracker).color) : ""}${text}</li>`;
       }).join("")
     : `<li class="none">No plot points for this chapter yet.</li>`;
+  // The events fold under a header naming the chapter (count shown while folded).
+  $("plotFoldLabel").textContent = st ? `Chapter ${st.chapter ?? cur + 1}` : "Before the invasion";
+  $("plotFoldCount").textContent = `${pl.length} event${pl.length === 1 ? "" : "s"}`;
+  setPlotOpen(plotOpen);
 
   // Characters: where each one is now, with a box to show or hide them on the map.
   // Characters who haven't appeared by this chapter are left out (no spoilers).

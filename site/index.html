@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Clan Invasion Timeline · A Young Woman's Defense of the Inner Sphere</title>
 <meta name="description" content="An interactive map of the Clan invasion in the fanfic A Young Woman's Defense of the Inner Sphere, chapter by chapter.">
 <meta name="theme-color" content="#0b0e13">
@@ -21,8 +21,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/chakra-petch-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=17">
 <script>
+  // The map has its own pinch zoom; stop the browser zooming the whole page (iOS Safari ignores user-scalable=no).
+  ["gesturestart", "gesturechange"].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
   // Loading screen helpers. app.js removes #loading once the map has drawn.
   window.showLoadError = function (msg) {
     var l = document.getElementById("loading");
@@ -104,8 +106,15 @@
     <button type="button" class="icon-btn" id="sitrepCollapse" aria-label="Collapse situation report" aria-expanded="true">−</button>
   </div>
   <div class="panel-body">
-    <div class="sitrep-sub" id="sitrepSub" hidden></div>
-    <ol class="plot" id="plotList"></ol>
+    <div class="track-head plot-head">
+      <button type="button" class="track-fold" id="plotFold" aria-expanded="true" aria-controls="plotBody" title="Hide this chapter's events">
+        <span class="caret" aria-hidden="true">▾</span><span id="plotFoldLabel">Chapter</span><em id="plotFoldCount" hidden></em>
+      </button>
+    </div>
+    <div id="plotBody">
+      <div class="sitrep-sub" id="sitrepSub" hidden></div>
+      <ol class="plot" id="plotList"></ol>
+    </div>
     <div class="trackers-now" id="nowWhere"></div>
     <div class="share">
       <div class="read-links" id="readLinks"></div>
@@ -229,6 +238,6 @@
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=26"></script>
+<script type="module" src="app.js?v=28"></script>
 </body>
 </html>
