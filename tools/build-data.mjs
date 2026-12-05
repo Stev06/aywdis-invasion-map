@@ -197,10 +197,6 @@ const STORY_SYSTEMS = [
   { n: "Zertarum", x: -245.85, y: 485.86, o: "UND" },
 ];
 for (const s of STORY_SYSTEMS) if (!mapSystems.some((m) => m.n === s.n)) mapSystems.push(s);
-// Owners corrected against the thread's maps. Farstar: MegaMek's SUCS layer makes it FedCom
-// from 3040, a lone world beyond the Combine; the fan maps leave it unclaimed.
-const OWNER_FIXES = { Farstar: "IND" };
-for (const s of mapSystems) if (OWNER_FIXES[s.n]) s.o = OWNER_FIXES[s.n];
 mapSystems.sort((a, b) => a.n.localeCompare(b.n));
 // States the story creates.
 factions.CCS = { name: "Capellan Confederation (Sun-Tzu)", tags: ["MAJOR", "IS", "STORY"], mm: "rgb(111,143,31)" };

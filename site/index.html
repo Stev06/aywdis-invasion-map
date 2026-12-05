@@ -30,7 +30,7 @@
 <link rel="preload" href="fonts/chakra-petch-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=28">
 <script>
   // The map has its own pinch zoom; stop the browser zooming the whole page (iOS Safari ignores user-scalable=no).
   ["gesturestart", "gesturechange"].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
@@ -85,7 +85,7 @@
       <ul class="search-list" id="searchList" role="listbox" aria-label="Worlds" hidden></ul>
     </div>
     <button type="button" class="btn search-btn" id="searchToggle" aria-controls="search" aria-expanded="false">Find</button>
-    <button type="button" class="btn read-btn" id="readBtn">All chapters</button>
+    <button type="button" class="btn read-btn" id="readBtn">Spoiler guard (off)</button>
     <button type="button" class="btn menu-btn" id="oobToggle" aria-controls="oob" aria-expanded="false">Menu</button>
     <button type="button" class="btn about-btn" id="helpBtn" aria-haspopup="dialog">Help</button>
     <button type="button" class="btn about-btn" id="aboutBtn">About</button>
@@ -101,11 +101,11 @@
   <div class="drawer-actions">
     <button type="button" class="btn" id="frontBtn2" title="Frame the front">Front</button>
     <button type="button" class="btn" id="allBtn2" title="Whole Inner Sphere">All</button>
-    <button type="button" class="btn" id="readBtn2">All chapters</button>
-    <button type="button" class="btn" id="saveMap2">Save map</button>
-    <button type="button" class="btn" id="saveView2">Save view</button>
     <button type="button" class="btn" id="helpBtn2" aria-haspopup="dialog">Help</button>
     <button type="button" class="btn" id="aboutBtn2">About</button>
+    <button type="button" class="btn" id="saveMap2">Save map</button>
+    <button type="button" class="btn" id="saveView2">Save view</button>
+    <button type="button" class="btn" id="readBtn2">Spoiler guard (off)</button>
   </div>
 </aside>
 
@@ -202,7 +202,7 @@
     Inspired by the maps memoryofglory and Stanley44 posted in the thread's Informational threadmarks.</p>
   <p id="aboutSample"></p>
   <p>Use the arrow keys or drag along the timeline to move chapter by chapter; Shift+arrow jumps a whole wave. Drag to pan, scroll or pinch to zoom. Hover a world for a summary, click or tap it for its full history, or press / to find one by name.</p>
-  <p>Chapters past where you've read stay locked. Change that with the Read button.</p>
+  <p>Chapters past where you've read stay locked. Change that with the Spoiler guard button.</p>
   <h3>Credits</h3>
   <ul>
     <li>Star positions and pre-invasion borders: <a href="https://github.com/MegaMek/mm-data" target="_blank" rel="noopener">MegaMek Data</a> © The MegaMek Team, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. This site's data is shared under the same license.</li>
@@ -231,7 +231,7 @@
     <dt>Order of battle</dt>
     <dd>How many worlds each power holds, and a key to the map's markers<span class="help-phone"> (on phones, in the Menu)</span>.</dd>
     <dt>Spoilers</dt>
-    <dd>Chapters past where you've read stay locked. Change that with the <b>Read</b> button (it shows "All chapters" or "Read to Ch …").</dd>
+    <dd>Chapters past where you've read stay locked. Change that with the <b>Spoiler guard</b> button (it shows the last chapter you've read, or "off").</dd>
     <dt>Share</dt>
     <dd><b>Copy link</b> gives a link to the chapter you're on; <b>PNG</b> saves a picture of the map<span class="help-phone"> (Save map and Save view in the Menu on phones)</span>.</dd>
   </dl>
@@ -251,6 +251,6 @@
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=39"></script>
+<script type="module" src="app.js?v=41"></script>
 </body>
 </html>

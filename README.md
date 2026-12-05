@@ -2,23 +2,48 @@
 
 An interactive, wave-by-wave map of the Clan invasion in *A Young Woman's Defense of the Inner Sphere* (SpaceBattles / AO3).
 
-The timeline runs from chapter 10 (Clan Wolf lands on Icar, 20 March 3050) to chapter 103. Chapters 1–9 come before the invasion and are summed up in the "Before the invasion" step.
+Live at https://stev06.github.io/aywdis-invasion-map/
+
+The timeline runs from chapter 10 (Clan Wolf lands on Icar, 20 March 3050) to chapter 103 (29 April 3054), through Waves 1–15 and the bands after them (Outreach summit, After REVIVAL, Race for Terra). Chapters 1–9 come before the invasion and are summed up in the "Before the invasion" step.
+
+## Using the map
+
+- **Timeline** (bottom bar): Play, ‹ › for a chapter, « » for a wave, or drag along the track. Keys: ← → chapters, Shift+← → (or Page Up / Page Down) waves, Home / End, Space to play, + − to zoom, / to find a world.
+- **Map**: drag to pan, scroll or pinch to zoom. Front frames the current fighting, All shows the whole Inner Sphere. Hover a world for a summary; click or tap it for its world card (owner, keystone notes, full history).
+- **Order of battle** (left): worlds held by each power, with the change since the invasion began, and the key to the important-world markers (the Important worlds box hides them).
+- **Sitrep** (right): the chapter's plot points (click one to fly to the world), where each tracked character is (Tracking), links to read the chapter, Copy link, and the Contact log of worlds that changed hands (this chapter, this wave or all, by date or by Clan).
+- Either side panel hides with the arrow in its corner; a small tab on that screen edge brings it back.
+- **PNG** saves a picture: Whole map (every world named) or This view (what's on screen), both with a caption strip.
+- **Help** opens a short tutorial; **About** has the credits.
+
+### Phones and small screens
+
+The layout switches at 820 px wide or 500 px tall (`@media (max-width: 820px), (max-height: 500px)` in `style.css`).
+
+- **Phones held upright**: the top bar keeps the chapter chips plus Find and Menu. Menu opens the order of battle as an overlay with the buttons that don't fit elsewhere, on a fixed grid: Front, All, Help, About / Save map, Save view / Spoiler guard across the bottom. A narrow menu or large text drops it to two columns (a container query in `em`, so it follows the reader's text size). The sitrep starts hidden and opens from its tab above the timeline; the world card replaces it while open.
+- **Phones held sideways** (under 500 px tall): there's one bar, at the bottom. The chapter chip, Find and Menu move to the right end of the timeline; the sitrep and world card sit on the right of the map, and the menu scrolls as one piece with its buttons first.
+- **Small laptops and tablets** (under 1200 px wide): the order of battle starts hidden so the map isn't a thin strip.
+- The page itself never scrolls. Panels stop at their ends instead of passing the scroll on (`overscroll-behavior`), and if a phone still shifts the page (the keyboard opening for Find, say) `app.js` puts it straight back. The browser's own page zoom is turned off so pinching only zooms the map.
 
 ## Layout
 
 - `site/` – the static website (what GitHub Pages serves)
+  - `index.html`, `app.js`, `style.css` – the page, the map (one plain ES module, no build step) and its look
   - `data/systems.json` – every star system on the map (the Inner Sphere, the near Periphery and all Clan worlds, homeworlds included): name, x/y position, owner at the start. Clan worlds over 560 ly from Terra are drawn but left out of the worlds-held counts and the All view.
   - `data/factions.json` – faction names and tags
   - `data/timeline.json` – the chapters (with their waves and plot points), the worlds that changed hands in each, and KaTanya's moves
   - `data/keystones.json` – important worlds and their tier
   - `data/chapter-links.json` – where to read each chapter, by chapter number (`{"chapters": {"14": {"ao3": "...", "sb": "..."}}}`), taken from the AO3 chapter index and SpaceBattles threadmarks
-- `tools/build-data.mjs` – rebuilds `systems.json` / `factions.json` from MegaMek data
+  - `data/canon-events.json` – canon BattleTech ownership changes from MegaMek, written by `build-data.mjs`; only `make-sample.mjs` uses it, the site doesn't load it
+- `tools/build-data.mjs` – rebuilds `systems.json` / `factions.json` / `canon-events.json` from MegaMek data, then adds the story's own worlds and states
 - `site/fonts/` – the two fonts (Chakra Petch, JetBrains Mono), hosted with the site; licence in `OFL.txt`
 - `site/og.jpg` – the picture shown when the link is shared (made with the map's own Save image, then saved as a JPEG at about 85% quality to keep it under 100 KB)
 - `tools/story-import/` – the one-off import of the story into `timeline.json` (see "Where the data comes from")
 - `tools/make-sample.mjs` – the old demo timeline from canon history; it won't overwrite the real data unless run with `--force`
 - `tools/check-data.mjs` – checks `timeline.json` for mistakes: `node tools/check-data.mjs` (run it after every edit)
 - `tools/serve.mjs` – local preview server: `node tools/serve.mjs` then open http://localhost:8642
+- `tools/refview.html`, `tools/refdetect.js` – dev tools for reading the reference maps: `serve.mjs` serves them at `/__tools/refview.html?img=post_revival.jpeg&x=0&y=0&w=2000`, which draws a crop of a picture in `references/`; `refdetect.js` finds the star glyphs on the Keystone Worlds map
+- `references/` – the fan maps and the story text the data was read from (not committed)
 - `vendor/mm-data/` – sparse copy of MegaMek's data repo (not committed)
 
 ## timeline.json format
@@ -87,7 +112,7 @@ Running the script again overwrites `timeline.json`, so once you've edited the t
 
 ## Spoilers
 
-On a first visit the map asks how far the reader has got and remembers it in the browser. Chapters past that are locked on the timeline, Next and Play stop there, and a link to a later chapter asks before showing it. The Read button in the top bar (in the Menu on phones) changes it.
+On a first visit the map asks how far the reader has got and remembers it in the browser. Chapters past that are locked on the timeline, Next and Play stop there, and a link to a later chapter asks before showing it. The Spoiler guard button in the top bar (in the Menu on phones) changes it; it shows "Spoiler guard (Ch 42)", or "(off)" when every chapter is shown.
 
 ## Help
 
@@ -98,7 +123,8 @@ The Help button (in the Menu on phones) opens a short tutorial, the `#help` dial
 1. `node tools/check-data.mjs` shows no errors.
 2. If `app.js` or `style.css` changed, raise the `?v=` number on their links in `site/index.html`, so visitors' browsers fetch the new copies instead of mixing old and new files.
 3. `og:image` and `og:url` in `site/index.html` point at https://stev06.github.io/aywdis-invasion-map/. If the site moves to a custom domain, change both (link previews ignore a relative picture address).
-4. Remake `og.jpg`: open the map at 1200×572, pick an early chapter (the preview is seen by everyone, so avoid spoilers), and use Save image; the result is 1200×630. Convert it to JPEG (about 85% quality).
+4. Remake `og.jpg` if the map's look changed: open the map at 1200×572, pick an early chapter (the preview is seen by everyone, so avoid spoilers), and use PNG → This view; the caption makes it 1200×630. Convert it to JPEG (about 85% quality).
+5. Check a phone layout too (upright and sideways), e.g. with the browser's device toolbar: open the Menu and make sure the buttons sit on their grid.
 
 ## keystones.json (important worlds)
 

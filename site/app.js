@@ -1493,7 +1493,10 @@ canvas.addEventListener("wheel", (e) => {
 const pointers = new Map();
 let drag = null, pinch = null, moved = false;
 canvas.addEventListener("pointerdown", (e) => {
-  canvas.setPointerCapture(e.pointerId);
+  // The first finger of a new touch: forget any pointer whose end the browser never reported,
+  // or it would turn every later drag into a pinch and the map would stop moving.
+  if (e.isPrimary) { pointers.clear(); pinch = null; }
+  try { canvas.setPointerCapture(e.pointerId); } catch {}
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   flight = null; moved = false;
   if (pointers.size === 1) drag = { x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy };
@@ -1524,8 +1527,13 @@ canvas.addEventListener("pointermove", (e) => {
   if (e.pointerType === "mouse") updateHover(e.clientX, e.clientY);
 });
 const endPointer = (e) => {
-  pointers.delete(e.pointerId);
-  if (pointers.size < 2) pinch = null;
+  if (!pointers.delete(e.pointerId)) return;
+  if (pointers.size < 2 && pinch) {
+    // Lifting one finger of a pinch carries on as a drag with the other.
+    pinch = null;
+    const [p] = [...pointers.values()];
+    if (p) drag = { x: p.x, y: p.y, cx: view.cx, cy: view.cy };
+  }
   if (pointers.size === 0) {
     // A click or tap on a world pins its card; on empty space it closes the card.
     if (!moved && e.type === "pointerup") {
@@ -1538,6 +1546,7 @@ const endPointer = (e) => {
 };
 canvas.addEventListener("pointerup", endPointer);
 canvas.addEventListener("pointercancel", endPointer);
+canvas.addEventListener("lostpointercapture", endPointer);
 canvas.addEventListener("pointerleave", () => { if (!drag) hideTip(); });
 
 function nearestWorld(sx, sy, maxPx) {
@@ -1835,7 +1844,7 @@ function openSpoiler({ want = null, first = false } = {}) {
   pick.value = target < 0 ? "0" : String(chNum(target));
   const lim = limit < 0 ? "the start" : steps[limit].label;
   $("spoilerMsg").textContent = first
-    ? `${want != null ? `This link goes to ${steps[want].label}. ` : ""}The map can hide chapters you haven't read yet. Pick the last chapter you've read; you can change it later with the Read button.`
+    ? `${want != null ? `This link goes to ${steps[want].label}. ` : ""}The map can hide chapters you haven't read yet. Pick the last chapter you've read; you can change it later with the Spoiler guard button.`
     : want != null
       ? `${steps[want].label} is past where you've read (${lim}). Show it?`
       : "Pick the last chapter you've read. Later chapters stay hidden.";
@@ -1866,7 +1875,7 @@ $("spoilerSet").onclick = () => { setReadTo($("spoilerSel").value); spoiler.clos
 $("spoilerAll").onclick = () => { setReadTo("all"); spoiler.close(); };
 spoiler.addEventListener("close", finishSpoiler);
 function updateReadBtn() {
-  const t = readTo === null || readTo === "all" ? "All chapters" : readTo === "0" ? "Not started" : `Read to Ch ${readTo}`;
+  const t = readTo === null || readTo === "all" ? "Spoiler guard (off)" : readTo === "0" ? "Spoiler guard (start)" : `Spoiler guard (Ch ${readTo})`;
   for (const id of ["readBtn", "readBtn2"]) { $(id).textContent = t; $(id).title = "Spoiler setting: how far you've read"; }
 }
 $("readBtn").onclick = () => openSpoiler();
@@ -2005,6 +2014,13 @@ function syncLayout() {
   root.setProperty("--tape-h", `${document.querySelector(".tape").offsetHeight}px`);
 }
 window.addEventListener("resize", () => { resize(); syncLayout(); fitWaveLabels(); refreshUiRects(); });
+// The page itself never scrolls; everything is fixed to the screen. Phones can still nudge it
+// (the keyboard opening for Find, a scroll running past the end of a panel), which leaves the
+// bars off screen with no way to scroll back. Put it straight back.
+const unscroll = () => { if (window.scrollX || window.scrollY) window.scrollTo(0, 0); };
+window.addEventListener("scroll", unscroll, { passive: true });
+window.visualViewport?.addEventListener("resize", unscroll);
+document.addEventListener("focusout", () => setTimeout(unscroll, 100));
 // Panels change size when they open, fold or get new content; keep label obstacles current.
 const panelWatch = new ResizeObserver(() => { syncLayout(); refreshUiRects(); });
 document.querySelectorAll(".ui").forEach((el) => panelWatch.observe(el));
