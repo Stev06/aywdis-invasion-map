@@ -616,6 +616,7 @@ function drawBase(now) {
 
   // Worlds and labels, in screen space
   bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (showGrid) drawGrid(bctx, k);
   const r = Math.max(0.9, Math.min(3.2, k * 0.75)) * mapScale();
   const dots = new Path2D();
   const vis = [];
@@ -645,6 +646,56 @@ function drawBase(now) {
     }
   }
   drawLabels(vis, r, markR);
+}
+
+// ---------- Scale grid ----------
+// Squares of one jump (30 ly), lines through Terra, a stronger line every 5 jumps (150 ly).
+// Off at first; the Grid box in the Order of Battle turns it on, and it's remembered.
+const JUMP_LY = 30;
+const GRID_KEY = "aywdis.grid";
+let showGrid = false;
+try { showGrid = localStorage.getItem(GRID_KEY) === "1"; } catch { /* off */ }
+function drawGrid(g, k) {
+  const x0 = view.cx - W / 2 / k, x1 = view.cx + W / 2 / k;
+  const y0 = view.cy - H / 2 / k, y1 = view.cy + H / 2 / k;
+  // Each line is a dark pixel beside a light one, so it shows on bright territory and on the
+  // dark background alike. Lines closer than a few pixels apart are skipped.
+  const lines = (step, alpha) => {
+    if (step * k < 7) return;
+    for (const [off, col] of [[0.5, `rgba(0,0,0,${alpha * 1.6})`], [1.5, `rgba(255,255,255,${alpha})`]]) {
+      g.beginPath();
+      for (let x = Math.ceil(x0 / step) * step; x <= x1; x += step) { const sx = Math.round((x - view.cx) * k + W / 2) + off; g.moveTo(sx, 0); g.lineTo(sx, H); }
+      for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) { const sy = Math.round((view.cy - y) * k + H / 2) + off; g.moveTo(0, sy); g.lineTo(W, sy); }
+      g.strokeStyle = col;
+      g.lineWidth = 1;
+      g.stroke();
+    }
+  };
+  lines(JUMP_LY, 0.14);
+  lines(JUMP_LY * 5, 0.3);
+}
+
+// One jump around the picked world: a red dashed circle 30 ly across in radius, named once it's big enough.
+const JUMP_RED = "#ff4040";
+function jumpRing(c, i) {
+  const [x, y] = toScreen(SX[i], SY[i]);
+  const r = JUMP_LY * view.k;
+  c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
+  c.fillStyle = "rgba(255,64,64,0.08)"; c.fill();
+  c.setLineDash([]); c.strokeStyle = "rgba(0,0,0,.65)"; c.lineWidth = 4; c.stroke();
+  c.setLineDash([7, 5]); c.strokeStyle = JUMP_RED; c.lineWidth = 2; c.stroke();
+  c.setLineDash([]);
+  if (r < 34) return;
+  const text = "1 JUMP · 30 LY";
+  c.font = `700 10px ${MAP_FONT}`;
+  const w = c.measureText(text).width + 10, ty = y - r;
+  c.fillStyle = "rgba(8,11,16,.9)";
+  c.fillRect(x - w / 2, ty - 8, w, 16);
+  c.strokeStyle = JUMP_RED; c.lineWidth = 1;
+  c.strokeRect(x - w / 2 + 0.5, ty - 7.5, w - 1, 15);
+  c.fillStyle = "#ffb3b3"; c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillText(text, x, ty + 0.5);
+  c.textAlign = "start"; c.textBaseline = "alphabetic";
 }
 
 const stripeCache = new Map();
@@ -1057,7 +1108,7 @@ function frameLoop(now) {
   drawMarkers(now);
   drawTrackers(now);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (pinned >= 0) ring(ctx, pinned, "#f5c518", 12);
+  if (pinned >= 0) { jumpRing(ctx, pinned); ring(ctx, pinned, "#f5c518", 12); }
   if (hot >= 0 && now < hotUntil) ring(ctx, hot, "#ffffff", 11 + (still ? 0 : 2 * Math.sin(now / 150)));
   if (hover >= 0) ring(ctx, hover, "#ffffff", 8);
   requestAnimationFrame(frameLoop);
@@ -1345,6 +1396,9 @@ function renderPanels() {
     ob += CAPITAL_ORDER.map((c) => `<div class="keyrow">${KEY_ICON({ capital: c })}${esc(keystones.capitals?.[c] || c)}</div>`).join("");
     ob += TIER_ORDER.map((t) => `<div class="keyrow">${KEY_ICON({ tier: t })}${esc(keystones.tiers?.[t] || t)}</div>`).join("");
   }
+  ob += `<h3>Grid and jumps</h3>`;
+  ob += `<div class="keyrow"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1H13V13H1ZM7 1V13M1 7H13" fill="none" stroke="#aab2bd" stroke-width="1"/></svg>1 square = 30 ly, one jump</div>`;
+  ob += `<div class="keyrow"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="rgba(255,64,64,.15)" stroke="${JUMP_RED}" stroke-width="1.6" stroke-dasharray="3 2"/></svg>Click a world: its one-jump range</div>`;
   $("oobBody").innerHTML = ob;
 
   renderCard();
@@ -1875,6 +1929,18 @@ function setPngMenu(open) {
   $("savePng").setAttribute("aria-expanded", open);
 }
 $("savePng").onclick = () => setPngMenu($("pngMenu").hidden);
+// The Grid button beside Save (and in the phone Menu) turns the one-jump grid on and off.
+function setGrid(on) {
+  showGrid = on;
+  try { localStorage.setItem(GRID_KEY, on ? "1" : "0"); } catch { /* keep for this visit */ }
+  $("gridBtn").setAttribute("aria-pressed", on);
+  $("gridBtn2").setAttribute("aria-pressed", on);
+  $("gridBtn2").textContent = `Grid: ${on ? "on" : "off"}`;
+  baseDirty = true;
+}
+setGrid(showGrid);
+$("gridBtn").onclick = () => setGrid(!showGrid);
+$("gridBtn2").onclick = () => { setMenu(false); setGrid(!showGrid); };
 $("pngMenu").addEventListener("click", (e) => {
   const b = e.target.closest("[data-png]");
   if (b) saveImage(b.dataset.png === "whole");
@@ -2175,6 +2241,7 @@ document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("clic
 }));
 $("oobBody").addEventListener("change", (e) => {
   if (e.target.id === "keysToggle") { showKeys = e.target.checked; baseDirty = true; }
+
 });
 $("nowWhere").addEventListener("click", (e) => {
   if (e.target.closest(".track-fold")) {
@@ -2263,6 +2330,8 @@ function setMenu(open) {
 $("oobToggle").onclick = () => setMenu(!$("oob").classList.contains("open"));
 $("aboutBtn").onclick = () => $("about").showModal();
 $("aboutBtn2").onclick = () => { setMenu(false); $("about").showModal(); };
+// The changelog opens from the About dialog.
+$("changelogBtn").onclick = () => { $("about").close(); $("changelog").showModal(); };
 $("helpBtn").onclick = () => openHelp();
 $("helpBtn2").onclick = () => { setMenu(false); openHelp(); };
 // Phones have no map buttons, so the menu carries the two framing ones.

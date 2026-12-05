@@ -30,7 +30,7 @@
 <link rel="preload" href="fonts/chakra-petch-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=33">
 <script>
   // The map has its own pinch zoom; stop the browser zooming the whole page (iOS Safari ignores user-scalable=no).
   ["gesturestart", "gesturechange"].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
@@ -106,6 +106,7 @@
     <button type="button" class="btn" id="saveMap2">Save map</button>
     <button type="button" class="btn" id="saveView2">Save view</button>
     <button type="button" class="btn" id="gifBtn2" aria-haspopup="dialog">Timelapse</button>
+    <button type="button" class="btn" id="gridBtn2" aria-pressed="false">Grid: off</button>
     <button type="button" class="btn" id="readBtn2">Spoiler guard (off)</button>
   </div>
 </aside>
@@ -183,6 +184,7 @@
       <button type="button" id="gifBtn" aria-haspopup="dialog" title="An animated GIF over a range of chapters">Timelapse · GIF</button>
     </div>
   </div>
+  <button type="button" id="gridBtn" aria-pressed="false" title="Show a grid of 30 light-year squares (one jump each)">Grid</button>
 </div>
 
 <footer class="ui tape">
@@ -211,6 +213,7 @@
   <p id="aboutSample"></p>
   <p>Use the arrow keys or drag along the timeline to move chapter by chapter; Shift+arrow jumps a whole wave. Drag to pan, scroll or pinch to zoom. Hover a world for a summary, click or tap it for its full history, or press / to find one by name.</p>
   <p>Chapters past where you've read stay locked. Change that with the Spoiler guard button.</p>
+  <p><button type="button" class="btn" id="changelogBtn" aria-haspopup="dialog">Changelog</button> What has changed since the map went up.</p>
   <h3>Credits</h3>
   <ul>
     <li>Star positions and pre-invasion borders: <a href="https://github.com/MegaMek/mm-data" target="_blank" rel="noopener">MegaMek Data</a> © The MegaMek Team, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. This site's data is shared under the same license.</li>
@@ -219,6 +222,55 @@
     <li>Timelapse GIFs: <a href="https://github.com/mattdesl/gifenc" target="_blank" rel="noopener">gifenc</a> by Matt DesLauriers, <a href="lib/gifenc-LICENSE.md" target="_blank" rel="noopener">MIT License</a>.</li>
     <li>Fonts: Chakra Petch and JetBrains Mono, <a href="fonts/OFL.txt" target="_blank" rel="noopener">SIL Open Font License</a>.</li>
     <li>BattleTech, BattleMech and MechWarrior are trademarks of The Topps Company, Inc. This is an unofficial, non-commercial fan project.</li>
+  </ul>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<dialog id="changelog" class="changelog" aria-labelledby="changelogHead">
+  <h2 id="changelogHead" tabindex="-1" autofocus>Changelog</h2>
+  <p class="help-lead">What has changed since the map went up, newest first.</p>
+
+  <h3>5 December 2026</h3>
+  <ul>
+    <li><b>Grid and jumps.</b> A Grid button beside Save (in the Menu on phones) lays 30 light-year squares over the map, one jump each. Clicking a world draws a red dashed circle showing how far one jump reaches.</li>
+    <li><b>Hohiro</b>'s route gains an estimated stop, worked out from his orders and the jump count. Thanks, jacktheripper137.</li>
+    <li><b>Follow a character.</b> The crosshair on a Tracking row keeps the camera on them from chapter to chapter.</li>
+    <li><b>Timelapse GIFs.</b> Save → Timelapse makes an animated GIF over the chapters you pick, framed on the whole map, the front or a character you follow. Front timelapses move the camera less often, and a missing-territory glitch in the first frame (Firefox on Android) is fixed.</li>
+    <li><b>Story corrections</b> from memoryofglory and memoryofchaos in the thread.
+      <details class="spoil"><summary>Show them (spoilers up to chapter 99)</summary>
+      <ul>
+        <li>Important-world markers can now change by chapter. Jarett is a 'Mech-production world throughout (it still builds Phoenix Hawks). Kathil has a shipyard marker until the strike in chapter 83. Tikonov goes up a tier from chapter 88, and Blackjack starts a tier lower and goes up in chapter 85.</li>
+        <li>Zertarum, the Diamond Sharks' hidden base, appears in chapter 51. The story doesn't say where it is, so its position is a guess.</li>
+        <li>Chapter 96: Sun-Tzu's Capellan worlds below the Shiba–Mitchel line are shown apart from Candace's. Keid, New Home and Bryant go back to the Federated Commonwealth, and presumably Sarmaxa, Campertown and Tsinghai too.</li>
+        <li>Chapter 86: Apostica and Hyperion pass to the Federated Commonwealth once the Steel Vipers are driven out.</li>
+        <li>Chapter 98: the Hell's Horses take Ebensburg and Clan Burrock takes Farnsworth.</li>
+        <li>Chapter 99: the Free Worlds League strikes back at the Ice Hellions on their five League worlds.</li>
+        <li>Farstar was briefly shown as independent, then put back: canon has the Federated Commonwealth holding it from the Fourth Succession War until 3063.</li>
+      </ul>
+      </details>
+    </li>
+    <li><b>New characters:</b> Hohiro Kurita, Peter Steiner-Davion and Thoman Clarke. Tracking lists the first three characters, and "Show more" lists the rest.</li>
+    <li>Find a world no longer shows worlds the story hasn't introduced yet.</li>
+    <li>Phones: the Menu buttons sit on a tidy grid, the page no longer scrolls away from the map, and a pinch can no longer get stuck. The Spoiler guard button shows the chapter it's set to.</li>
+  </ul>
+
+  <h3>4 December 2026</h3>
+  <ul>
+    <li><b>Trails per character.</b> Each character's trail button switches between Off, Recent (their last few moves) and Full (the whole route), and All trails sets everyone at once.</li>
+    <li>Every character is listed under Tracking from the start, as "not yet" until they appear. Hiding someone no longer comes undone later in the story.</li>
+    <li>The sitrep's events fold under a chapter header.</li>
+    <li>Hidden panels slide off the screen and leave a small tab on the edge to bring them back.</li>
+    <li>The contact log groups worlds hit on the same day by Clan.</li>
+    <li>Phones held sideways get one bottom bar, so the map has more room. Pinching no longer zooms the whole page, only the map.</li>
+    <li>World dots and names are larger on desktop.</li>
+    <li>The map loads and redraws faster.</li>
+  </ul>
+
+  <h3>3 December 2026</h3>
+  <ul>
+    <li><b>The map goes up:</b> the Clan invasion chapter by chapter, with the waves on the timeline, a sitrep of each chapter's events, a contact log, tracked characters, important worlds and a spoiler guard.</li>
+    <li>Every character is shown at first. The maps by memoryofglory and Stanley44 are credited.</li>
+    <li>Help button, and a short tour on your first visit.</li>
   </ul>
   <form method="dialog"><button>Close</button></form>
 </dialog>
@@ -232,7 +284,7 @@
     <dt>Look around</dt>
     <dd>Drag to move the map; scroll, pinch or use <b>+ −</b> to zoom. <b>Front</b> frames the current fighting and <b>All</b> shows the whole Inner Sphere<span class="help-phone"> (on phones, both are in the Menu)</span>.</dd>
     <dt>Worlds</dt>
-    <dd>Hover a world for a summary; click or tap it for its full history. <b>Find a world</b> searches by name (or press <kbd>/</kbd>).</dd>
+    <dd>Hover a world for a summary; click or tap it for its full history and a red dashed circle showing how far one jump (30 light years) reaches. <b>Find a world</b> searches by name (or press <kbd>/</kbd>).</dd>
     <dt>Sitrep</dt>
     <dd>What happens this chapter: click a line to fly to that world. Hide it (or the order of battle) with the arrow in its corner to clear the map; the small tab left on the screen edge brings it back. The <b>Contact log</b> below lists every world that changed hands, for this chapter, this wave or the whole story.</dd>
     <dt>Characters</dt>
@@ -242,7 +294,7 @@
     <dt>Spoilers</dt>
     <dd>Chapters past where you've read stay locked. Change that with the <b>Spoiler guard</b> button (it shows the last chapter you've read, or "off").</dd>
     <dt>Share</dt>
-    <dd><b>Copy link</b> gives a link to the chapter you're on. <b>Save</b> makes a picture of the map, or a <b>Timelapse</b>: an animated GIF over the chapters you pick, framed on the whole map, the front or a character you follow<span class="help-phone"> (Save map, Save view and Timelapse in the Menu on phones)</span>.</dd>
+    <dd><b>Copy link</b> gives a link to the chapter you're on. <b>Grid</b> lays 30 light-year squares (one jump each) over the map to judge distances<span class="help-phone"> (Grid in the Menu on phones)</span>. <b>Save</b> makes a picture of the map, or a <b>Timelapse</b>: an animated GIF over the chapters you pick, framed on the whole map, the front or a character you follow<span class="help-phone"> (Save map, Save view and Timelapse in the Menu on phones)</span>.</dd>
   </dl>
   <p class="help-foot">Open this again any time with the <b>Help</b> button.</p>
   <form method="dialog"><button>Got it</button></form>
@@ -296,6 +348,6 @@
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=43"></script>
+<script type="module" src="app.js?v=46"></script>
 </body>
 </html>

@@ -219,6 +219,7 @@ button.hist-ch:hover { color: var(--accent); text-decoration: underline; }
 .png-menu[hidden] { display: none; }
 .mapctl .png-menu button { white-space: nowrap; font-size: 12px; padding: 0 14px; text-align: left; background: var(--bar); }
 .mapctl button:disabled { opacity: .6; cursor: progress; }
+.mapctl button[aria-pressed="true"], .btn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
 
 /* ---------- Tape timeline ---------- */
 .tape { left: 0; right: 0; bottom: 0; min-height: 104px; padding: 12px 20px; display: flex; align-items: center; gap: 14px; background: var(--bar); border-top: 1px solid var(--line); }
@@ -283,6 +284,14 @@ dialog .field { display: flex; flex-direction: column; gap: 6px; margin: 14px 0 
 dialog select { height: 40px; padding: 0 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 14px var(--mono); }
 /* Help: a short tutorial */
 dialog.help { max-width: 640px; }
+dialog.changelog { max-width: 640px; }
+.changelog h3 { margin: 18px 0 6px; color: var(--accent); }
+.changelog ul { margin: 0; padding-left: 18px; }
+.changelog li { margin: 0 0 6px; }
+.changelog li ul { margin-top: 6px; }
+.changelog .help-lead { color: var(--muted); }
+.changelog details.spoil { margin-top: 6px; }
+.changelog details.spoil summary { cursor: pointer; color: var(--accent); }
 /* Timelapse dialog */
 .gif-lead { margin-top: 0; color: var(--muted); }
 .gif-range { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
@@ -366,10 +375,11 @@ dialog.gif-dlg .field[hidden] { display: none; }
   .drawer-actions { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--line2); }
   .drawer-actions .btn { grid-column: span 3; min-width: 0; min-height: 40px; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #saveMap2, #saveView2, #gifBtn2 { grid-column: span 4; }
-  #readBtn2 { grid-column: 1 / -1; }
+  #gridBtn2 { grid-column: span 4; }
+  #readBtn2 { grid-column: span 8; }
   @container (max-width: 22.5em) {
-    .drawer-actions .btn { grid-column: span 6; }
-    #gifBtn2, #readBtn2 { grid-column: 1 / -1; }
+    .drawer-actions .btn, #gifBtn2, #gridBtn2 { grid-column: span 6; }
+    #readBtn2 { grid-column: 1 / -1; }
   }
   .card-open .sitrep { display: none; }
   .worldcard { z-index: 4; left: var(--gap); right: var(--gap); width: auto; bottom: calc(var(--tape-h) + var(--gap)); max-height: 50dvh; }
