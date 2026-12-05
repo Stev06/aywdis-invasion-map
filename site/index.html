@@ -30,7 +30,7 @@
 <link rel="preload" href="fonts/chakra-petch-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="style.css?v=28">
+<link rel="stylesheet" href="style.css?v=29">
 <script>
   // The map has its own pinch zoom; stop the browser zooming the whole page (iOS Safari ignores user-scalable=no).
   ["gesturestart", "gesturechange"].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
@@ -105,6 +105,7 @@
     <button type="button" class="btn" id="aboutBtn2">About</button>
     <button type="button" class="btn" id="saveMap2">Save map</button>
     <button type="button" class="btn" id="saveView2">Save view</button>
+    <button type="button" class="btn" id="gifBtn2" aria-haspopup="dialog">Timelapse</button>
     <button type="button" class="btn" id="readBtn2">Spoiler guard (off)</button>
   </div>
 </aside>
@@ -155,6 +156,12 @@
 <button type="button" class="ui nub nub-l" id="oobNub" aria-controls="oob" aria-expanded="false" aria-label="Show order of battle" title="Show order of battle" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
 <button type="button" class="ui nub nub-r" id="sitrepNub" aria-controls="sitrep" aria-expanded="false" aria-label="Show situation report" title="Show situation report" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></button>
 
+<!-- Shown while the camera follows a character -->
+<div class="ui follow-pill" id="followPill" role="status" hidden>
+  <span class="fp-dot" aria-hidden="true"></span><span id="followText">Following</span>
+  <button type="button" id="followStop" aria-label="Stop following" title="Stop following">×</button>
+</div>
+
 <section class="ui panel worldcard" id="worldCard" aria-label="World details" hidden>
   <div class="panel-head">
     <h2 id="wcName">World</h2>
@@ -169,10 +176,11 @@
   <button type="button" id="zoomFront" title="Frame the front">Front</button>
   <button type="button" id="zoomAll" title="Whole Inner Sphere">All</button>
   <div class="png-wrap">
-    <button type="button" id="savePng" aria-haspopup="true" aria-expanded="false" aria-controls="pngMenu" title="Save a picture">PNG</button>
+    <button type="button" id="savePng" aria-haspopup="true" aria-expanded="false" aria-controls="pngMenu" title="Save a picture or a timelapse">Save</button>
     <div class="png-menu" id="pngMenu" hidden>
-      <button type="button" data-png="whole" title="The whole Inner Sphere, with every world named">Whole map</button>
-      <button type="button" data-png="view" title="Just what's on screen now">This view</button>
+      <button type="button" data-png="whole" title="The whole Inner Sphere, with every world named">Whole map · PNG</button>
+      <button type="button" data-png="view" title="Just what's on screen now">This view · PNG</button>
+      <button type="button" id="gifBtn" aria-haspopup="dialog" title="An animated GIF over a range of chapters">Timelapse · GIF</button>
     </div>
   </div>
 </div>
@@ -208,6 +216,7 @@
     <li>Star positions and pre-invasion borders: <a href="https://github.com/MegaMek/mm-data" target="_blank" rel="noopener">MegaMek Data</a> © The MegaMek Team, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. This site's data is shared under the same license.</li>
     <li>Who holds each world, wave by wave, and the post-REVIVAL map: read from the maps by memoryofglory and Stanley44 in the SpaceBattles thread.</li>
     <li>Important worlds: the thread's Keystone Worlds post.</li>
+    <li>Timelapse GIFs: <a href="https://github.com/mattdesl/gifenc" target="_blank" rel="noopener">gifenc</a> by Matt DesLauriers, <a href="lib/gifenc-LICENSE.md" target="_blank" rel="noopener">MIT License</a>.</li>
     <li>Fonts: Chakra Petch and JetBrains Mono, <a href="fonts/OFL.txt" target="_blank" rel="noopener">SIL Open Font License</a>.</li>
     <li>BattleTech, BattleMech and MechWarrior are trademarks of The Topps Company, Inc. This is an unofficial, non-commercial fan project.</li>
   </ul>
@@ -227,16 +236,52 @@
     <dt>Sitrep</dt>
     <dd>What happens this chapter: click a line to fly to that world. Hide it (or the order of battle) with the arrow in its corner to clear the map; the small tab left on the screen edge brings it back. The <b>Contact log</b> below lists every world that changed hands, for this chapter, this wave or the whole story.</dd>
     <dt>Characters</dt>
-    <dd>Under <b>Tracking</b>, tick a box to show or hide someone, tap their trail button to switch between <b>Off</b>, <b>Recent</b> (their last few moves) and <b>Full</b> (the whole route), or use <b>All trails</b> to set everyone at once. Open the number to see every place they've been. Everyone is listed from the start; people who haven't appeared yet show as "not yet", and their settings apply once they turn up. The first three are listed; "Show more" lists the rest.</dd>
+    <dd>Under <b>Tracking</b>, tick a box to show or hide someone, press the crosshair to <b>follow</b> them (the camera stays on them from chapter to chapter until you drag the map or press it again), tap their trail button to switch between <b>Off</b>, <b>Recent</b> (their last few moves) and <b>Full</b> (the whole route), or use <b>All trails</b> to set everyone at once. Open the number to see every place they've been. Everyone is listed from the start; people who haven't appeared yet show as "not yet", and their settings apply once they turn up. The first three are listed; "Show more" lists the rest.</dd>
     <dt>Order of battle</dt>
     <dd>How many worlds each power holds, and a key to the map's markers<span class="help-phone"> (on phones, in the Menu)</span>.</dd>
     <dt>Spoilers</dt>
     <dd>Chapters past where you've read stay locked. Change that with the <b>Spoiler guard</b> button (it shows the last chapter you've read, or "off").</dd>
     <dt>Share</dt>
-    <dd><b>Copy link</b> gives a link to the chapter you're on; <b>PNG</b> saves a picture of the map<span class="help-phone"> (Save map and Save view in the Menu on phones)</span>.</dd>
+    <dd><b>Copy link</b> gives a link to the chapter you're on. <b>Save</b> makes a picture of the map, or a <b>Timelapse</b>: an animated GIF over the chapters you pick, framed on the whole map, the front or a character you follow<span class="help-phone"> (Save map, Save view and Timelapse in the Menu on phones)</span>.</dd>
   </dl>
   <p class="help-foot">Open this again any time with the <b>Help</b> button.</p>
   <form method="dialog"><button>Got it</button></form>
+</dialog>
+
+<dialog id="gif" class="gif-dlg" aria-labelledby="gifHead">
+  <h2 id="gifHead">Save a timelapse</h2>
+  <p class="gif-lead">An animated GIF with one frame per chapter. Characters and their trails are drawn the way you've set them under Tracking.</p>
+  <div class="gif-range">
+    <label class="field">From <select id="gifFrom"></select></label>
+    <label class="field">To <select id="gifTo"></select></label>
+  </div>
+  <div class="field" role="group" aria-labelledby="gifCamLab">
+    <span id="gifCamLab">Camera</span>
+    <div class="seg gif-cam">
+      <button type="button" data-cam="all" title="The whole Inner Sphere">All</button>
+      <button type="button" data-cam="front" title="The fighting in each chapter">Front</button>
+      <button type="button" data-cam="follow" title="Stay on one character">Following</button>
+    </div>
+  </div>
+  <label class="field" id="gifWhoRow">Who <select id="gifWho"></select></label>
+  <div class="gif-range">
+    <label class="field">Size <select id="gifSize">
+      <option value="s">Small · 640 × 480</option>
+      <option value="m" selected>Medium · 960 × 720</option>
+      <option value="l">Large · 1280 × 960</option>
+    </select></label>
+    <label class="field">Speed <select id="gifSpeed">
+      <option value="500">Fast · ½ s a chapter</option>
+      <option value="1000" selected>Normal · 1 s a chapter</option>
+      <option value="2000">Slow · 2 s a chapter</option>
+    </select></label>
+  </div>
+  <progress id="gifBar" max="1" value="0" hidden></progress>
+  <p id="gifStatus" class="gif-status" aria-live="polite"></p>
+  <div class="dlg-actions">
+    <button type="button" class="primary" id="gifGo">Make GIF</button>
+    <button type="button" id="gifClose">Close</button>
+  </div>
 </dialog>
 
 <dialog id="spoiler" aria-labelledby="spoilerHead">
@@ -251,6 +296,6 @@
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=41"></script>
+<script type="module" src="app.js?v=42"></script>
 </body>
 </html>

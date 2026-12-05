@@ -1,6 +1,6 @@
 # Clan Invasion Timeline
 
-An interactive, wave-by-wave map of the Clan invasion in *A Young Woman's Defense of the Inner Sphere* (SpaceBattles / AO3).
+An interactive, wave-by-wave map of the Clan invasion in *A Young Woman's Defense of the Inner Sphere* by Failninja. Read the story on [SpaceBattles](https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/) or [AO3](https://archiveofourown.org/works/62278963).
 
 Live at https://stev06.github.io/aywdis-invasion-map/
 
@@ -11,16 +11,18 @@ The timeline runs from chapter 10 (Clan Wolf lands on Icar, 20 March 3050) to ch
 - **Timeline** (bottom bar): Play, ‹ › for a chapter, « » for a wave, or drag along the track. Keys: ← → chapters, Shift+← → (or Page Up / Page Down) waves, Home / End, Space to play, + − to zoom, / to find a world.
 - **Map**: drag to pan, scroll or pinch to zoom. Front frames the current fighting, All shows the whole Inner Sphere. Hover a world for a summary; click or tap it for its world card (owner, keystone notes, full history).
 - **Order of battle** (left): worlds held by each power, with the change since the invasion began, and the key to the important-world markers (the Important worlds box hides them).
-- **Sitrep** (right): the chapter's plot points (click one to fly to the world), where each tracked character is (Tracking), links to read the chapter, Copy link, and the Contact log of worlds that changed hands (this chapter, this wave or all, by date or by Clan).
+- **Sitrep** (right): the chapter's plot points (click one to fly to the world), where each tracked character is (Tracking: show or hide, follow, trail, places been), links to read the chapter, Copy link, and the Contact log of worlds that changed hands (this chapter, this wave or all, by date or by Clan).
 - Either side panel hides with the arrow in its corner; a small tab on that screen edge brings it back.
-- **PNG** saves a picture: Whole map (every world named) or This view (what's on screen), both with a caption strip.
+- **Follow**: the crosshair on a Tracking row keeps the camera on that character. Each chapter change recentres on them (in the part of the map the panels leave free), zooming keeps them in place, and a "Following …" pill at the top of the map has a × to stop. Dragging the map, Front, All or flying to another world also stops it; hiding the character does too. It isn't remembered between visits.
+- **Save** (bottom-left of the map) saves a picture, Whole map (every world named) or This view (what's on screen), both PNGs with a caption strip, or a **Timelapse**.
+- **Timelapse** makes an animated GIF, one frame per chapter, over a range the reader picks (up to their Spoiler guard). The camera is All, Front (each chapter's fighting, as the Front button frames it) or Following one character (it waits where they first turn up until they appear). Sizes are 640 × 480, 960 × 720 or 1280 × 960 plus the caption; speed is ½, 1 or 2 seconds a chapter, and the last frame holds 1.5 s longer. Characters and trails are drawn as set under Tracking. Frames are drawn off screen (`makeTimelapse` in `app.js`) and encoded with gifenc, which is only loaded when someone makes a GIF. Roughly: 50 chapters at 960 × 720 take a few seconds and come to about 6 MB.
 - **Help** opens a short tutorial; **About** has the credits.
 
 ### Phones and small screens
 
 The layout switches at 820 px wide or 500 px tall (`@media (max-width: 820px), (max-height: 500px)` in `style.css`).
 
-- **Phones held upright**: the top bar keeps the chapter chips plus Find and Menu. Menu opens the order of battle as an overlay with the buttons that don't fit elsewhere, on a fixed grid: Front, All, Help, About / Save map, Save view / Spoiler guard across the bottom. A narrow menu or large text drops it to two columns (a container query in `em`, so it follows the reader's text size). The sitrep starts hidden and opens from its tab above the timeline; the world card replaces it while open.
+- **Phones held upright**: the top bar keeps the chapter chips plus Find and Menu. Menu opens the order of battle as an overlay with the buttons that don't fit elsewhere, on a 12-column grid: Front, All, Help, About / Save map, Save view, Timelapse / Spoiler guard across the bottom. A narrow menu or large text drops it to two columns (a container query in `em`, so it follows the reader's text size). The sitrep starts hidden and opens from its tab above the timeline; the world card replaces it while open.
 - **Phones held sideways** (under 500 px tall): there's one bar, at the bottom. The chapter chip, Find and Menu move to the right end of the timeline; the sitrep and world card sit on the right of the map, and the menu scrolls as one piece with its buttons first.
 - **Small laptops and tablets** (under 1200 px wide): the order of battle starts hidden so the map isn't a thin strip.
 - The page itself never scrolls. Panels stop at their ends instead of passing the scroll on (`overscroll-behavior`), and if a phone still shifts the page (the keyboard opening for Find, say) `app.js` puts it straight back. The browser's own page zoom is turned off so pinching only zooms the map.
@@ -29,6 +31,7 @@ The layout switches at 820 px wide or 500 px tall (`@media (max-width: 820px), (
 
 - `site/` – the static website (what GitHub Pages serves)
   - `index.html`, `app.js`, `style.css` – the page, the map (one plain ES module, no build step) and its look
+  - `lib/gifenc.esm.js` – [gifenc](https://github.com/mattdesl/gifenc) 1.0.3 (MIT, `lib/gifenc-LICENSE.md`), the GIF encoder for timelapses. It sits in `lib/` because `.gitignore` skips every folder named `vendor/`.
   - `data/systems.json` – every star system on the map (the Inner Sphere, the near Periphery and all Clan worlds, homeworlds included): name, x/y position, owner at the start. Clan worlds over 560 ly from Terra are drawn but left out of the worlds-held counts and the All view.
   - `data/factions.json` – faction names and tags
   - `data/timeline.json` – the chapters (with their waves and plot points), the worlds that changed hands in each, and KaTanya's moves
@@ -123,7 +126,7 @@ The Help button (in the Menu on phones) opens a short tutorial, the `#help` dial
 1. `node tools/check-data.mjs` shows no errors.
 2. If `app.js` or `style.css` changed, raise the `?v=` number on their links in `site/index.html`, so visitors' browsers fetch the new copies instead of mixing old and new files.
 3. `og:image` and `og:url` in `site/index.html` point at https://stev06.github.io/aywdis-invasion-map/. If the site moves to a custom domain, change both (link previews ignore a relative picture address).
-4. Remake `og.jpg` if the map's look changed: open the map at 1200×572, pick an early chapter (the preview is seen by everyone, so avoid spoilers), and use PNG → This view; the caption makes it 1200×630. Convert it to JPEG (about 85% quality).
+4. Remake `og.jpg` if the map's look changed: open the map at 1200×572, pick an early chapter (the preview is seen by everyone, so avoid spoilers), and use Save → This view; the caption makes it 1200×630. Convert it to JPEG (about 85% quality).
 5. Check a phone layout too (upright and sideways), e.g. with the browser's device toolbar: open the Menu and make sure the buttons sit on their grid.
 
 ## keystones.json (important worlds)
@@ -148,6 +151,10 @@ Copied from the post-revival map in the thread's Keystone Worlds post. Each entr
 
 ## Credits
 
+The story: *A Young Woman's Defense of the Inner Sphere* by Failninja, on [SpaceBattles](https://forums.spacebattles.com/threads/a-young-womans-defense-of-the-inner-sphere.1210145/) and [AO3](https://archiveofourown.org/works/62278963). Every event, character move and plot point on the map comes from it; this is a fan-made companion, not part of the story.
+
 Who holds each world, wave by wave, and the post-REVIVAL map: read from the maps memoryofglory and Stanley44 posted in the SpaceBattles thread.
 
 Star positions and pre-invasion borders: [MegaMek Data](https://github.com/MegaMek/mm-data) © The MegaMek Team, CC BY-NC-SA 4.0. This project's data is shared under the same license. BattleTech is a trademark of The Topps Company, Inc.; this is an unofficial, non-commercial fan project.
+
+Timelapse GIFs are encoded with [gifenc](https://github.com/mattdesl/gifenc) by Matt DesLauriers (MIT). Fonts: Chakra Petch and JetBrains Mono (SIL Open Font License).

@@ -111,6 +111,7 @@ const isShown = (id) => !hiddenIds.has(id);
 const shownTrackers = () => trackers.filter((t) => isShown(t.id));
 function setTrackerShown(id, on) {
   on ? hiddenIds.delete(id) : hiddenIds.add(id);
+  if (!on && following === id) { following = null; renderFollow(); }
   try { localStorage.setItem(HIDE_KEY, JSON.stringify([...hiddenIds])); localStorage.removeItem(OLD_SHOW_KEY); } catch { /* keep for this visit */ }
   baseDirty = true;
   renderPanels();
@@ -1017,7 +1018,9 @@ function diamond(c, x, y, s, color = "#e3262b") {
 }
 
 let wasBusy = false, lastFrame = 0;
+let frozen = false; // a timelapse is drawing into the shared canvases
 function frameLoop(now) {
+  if (frozen) { requestAnimationFrame(frameLoop); return; }
   // With nobody touching the map only the trail dashes and marker pulses move: draw those about
   // 30 times a second to save battery. Dragging, zooming, flights, chapter changes and Play get every frame.
   if (!(flight || anim || baseDirty || wasBusy || playTimer || busy()) && now - lastFrame < 30) {
@@ -1077,6 +1080,8 @@ function setStep(next, { animate = true } = {}) {
   baseDirty = true;
   history.replaceState(null, "", cur < 0 ? location.pathname : `#${steps[cur].chapter ?? cur + 1}`);
   renderPanels();
+  renderFollow();
+  followCamera();
 }
 
 // ---------- Panels ----------
@@ -1103,6 +1108,7 @@ function visitLines(i, cls) {
   }).join("");
 }
 const iconSwords = (c) => `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 12L12 2M12 12L2 2M1 8.5L5.5 13M13 8.5L8.5 13" stroke="#000" stroke-width="4" stroke-linecap="round"/><path d="M2 12L12 2M12 12L2 2M1 8.5L5.5 13M13 8.5L8.5 13" stroke="${fcolor(c)}" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+const ICON_FOLLOW = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg>`;
 const ICON_STRIPES = `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><defs><pattern id="stp" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#e3262b"/><rect width="2.2" height="5" fill="#f4b6c0"/></pattern></defs><rect x="1" y="1" width="12" height="12" fill="url(#stp)" stroke="#f4b6c0" stroke-width="1.2"/></svg>`;
 function evIcon(ev) {
   return ev.type === "taken" || ev.type === "transfer" ? iconRing(ev.by) : ev.type === "retaken" ? ICON_X : ev.type === "contested" ? iconSwords(ev.by) : ICON_SHIELD;
@@ -1194,6 +1200,11 @@ function renderPanels() {
     const tip = { off: "No trail", recent: `Trail: last ${RECENT_MOVES} moves`, full: "Trail: whole route" }[m];
     return `<button type="button" class="trail-tog ${m}" data-trail="${esc(t.id)}" aria-label="${esc(t.name)}'s trail: ${TRAIL_WORDS[m]}" title="${tip} · tap for ${TRAIL_WORDS[next]}" style="--c:${t.color}"><svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><path d="M2 8 L9 3 L20 5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5" stroke-linecap="round"/><circle cx="2" cy="8" r="1.8" fill="currentColor"/><circle cx="9" cy="3" r="1.8" fill="currentColor"/></svg><span>${TRAIL_WORDS[m]}</span></button>`;
   };
+  // Follow: keeps the camera on this character.
+  const followBtn = (t) => {
+    const on = following === t.id;
+    return `<button type="button" class="follow-btn${on ? " on" : ""}" data-follow="${esc(t.id)}" aria-pressed="${on}" aria-label="Follow ${esc(t.name)}" title="${on ? `Stop following ${esc(t.name)}` : `Follow ${esc(t.name)}: keep the camera on them`}" style="--c:${t.color}">${ICON_FOLLOW}</button>`;
+  };
   // One switch for everyone's trail at once; it lights up when all of them match.
   const trailAll = () => {
     const modes = new Set(trackers.map((t) => trailOf(t.id)));
@@ -1212,7 +1223,7 @@ function renderPanels() {
       return `<div class="track-row later${on ? "" : " off"}">
       <input type="checkbox" data-t="${esc(t.id)}" ${on ? "checked" : ""} aria-label="Show ${esc(t.name)} on the map once they appear" style="accent-color:${t.color}">
       <span class="track-btn" title="${esc(t.name)} hasn't appeared yet">${iconDiamond(t.color)}<b title="${esc(t.name)}">${esc(t.label)}</b><span class="k">not yet</span></span>
-      ${trailBtn(t)}<span class="track-gap" aria-hidden="true"></span>
+      ${followBtn(t)}${trailBtn(t)}<span class="track-gap" aria-hidden="true"></span>
     </div>`;
     }
     const last = path[path.length - 1], on = isShown(t.id), world = disp(systems[last.i].n);
@@ -1226,7 +1237,7 @@ function renderPanels() {
     return `<div class="track-row${on ? "" : " off"}">
       <input type="checkbox" data-t="${esc(t.id)}" ${on ? "checked" : ""} aria-label="Show ${esc(t.name)} on the map" style="accent-color:${t.color}">
       <button type="button" class="track-btn" data-i="${last.i}" title="Show ${esc(world)} on the map${last.note ? ` · ${esc(last.note)}` : ""} · ${fmtDate(last.date)}">${iconDiamond(t.color)}<b title="${esc(t.name)}">${esc(t.label)}</b><span class="k">@</span><b>${esc(world)}</b></button>
-      ${trailBtn(t)}
+      ${followBtn(t)}${trailBtn(t)}
       <button type="button" class="hist-btn${open ? " on" : ""}" data-hist="${esc(t.id)}" aria-expanded="${open}" aria-controls="${hid}" aria-label="Places ${esc(t.name)} has been (${path.length})" title="Places ${esc(t.name)} has been">${path.length}<span aria-hidden="true">${open ? "▴" : "▾"}</span></button>
     </div>${hist}`;
   });
@@ -1473,16 +1484,23 @@ $("nextWaveBtn").onclick = () => jumpWave(1);
 
 function zoomAt(f, sx = W / 2, sy = H / 2) {
   flight = null;
+  const fw = followWorld();
+  if (fw >= 0) [sx, sy] = toScreen(SX[fw], SY[fw]);
   const [wx, wy] = toWorld(sx, sy);
   view.k = Math.max(0.15, Math.min(30, view.k * f));
   view.cx = wx - (sx - W / 2) / view.k;
   view.cy = wy + (sy - H / 2) / view.k;
   baseDirty = true;
 }
-$("zoomIn").onclick = () => flyTo({ ...view, k: view.k * 1.6 }, 250);
-$("zoomOut").onclick = () => flyTo({ ...view, k: view.k / 1.6 }, 250);
-$("zoomFront").onclick = () => flyTo(frame(...frontBounds()));
-$("zoomAll").onclick = () => flyTo(frame(...ALL_IS));
+// While following, the buttons zoom around the character instead of the middle of the screen.
+const zoomBy = (f) => {
+  const fw = followWorld();
+  flyTo(fw >= 0 ? centerView(SX[fw], SY[fw], view.k * f) : { ...view, k: view.k * f }, 250);
+};
+$("zoomIn").onclick = () => zoomBy(1.6);
+$("zoomOut").onclick = () => zoomBy(1 / 1.6);
+$("zoomFront").onclick = () => { stopFollow(); flyTo(frame(...frontBounds())); };
+$("zoomAll").onclick = () => { stopFollow(); flyTo(frame(...ALL_IS)); };
 
 canvas.addEventListener("wheel", (e) => {
   e.preventDefault();
@@ -1517,7 +1535,7 @@ canvas.addEventListener("pointermove", (e) => {
   }
   if (drag) {
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (Math.abs(dx) + Math.abs(dy) > 3) { moved = true; canvas.classList.add("dragging"); }
+    if (Math.abs(dx) + Math.abs(dy) > 3) { moved = true; canvas.classList.add("dragging"); stopFollow(); }
     view.cx = drag.cx - dx / view.k;
     view.cy = drag.cy + dy / view.k;
     baseDirty = true;
@@ -1587,13 +1605,50 @@ function updateHover(sx, sy, tap = false) {
   tip.style.left = `${x}px`; tip.style.top = `${y}px`;
 }
 
-function focusWorld(i) {
-  const k = Math.max(view.k, 4);
+// The view that puts world point (x, y) in the middle of the part of the screen the panels leave free.
+function centerView(x, y, k = view.k) {
   const a = visibleArea();
-  flyTo({ k, cx: SX[i] - ((a.l + a.r) / 2 - W / 2) / k, cy: SY[i] + ((a.t + a.b) / 2 - H / 2) / k });
+  return { k, cx: x - ((a.l + a.r) / 2 - W / 2) / k, cy: y + ((a.t + a.b) / 2 - H / 2) / k };
+}
+function focusWorld(i) {
+  if (i !== followWorld()) stopFollow();
+  flyTo(centerView(SX[i], SY[i], Math.max(view.k, 4)));
   hot = i; hotUntil = performance.now() + 2600;
 }
 const showWorld = (i) => { openCard(i); focusWorld(i); };
+
+// ---------- Follow a character ----------
+// The camera stays on one character: it recentres on them every chapter, and zooming keeps
+// them in place. Dragging the map, Front, All or flying to another world ends it.
+let following = null; // tracker id
+function followWorld() {
+  if (!following) return -1;
+  const path = trackerPath(cur, following);
+  return path.length ? path[path.length - 1].i : -1;
+}
+function followCamera() {
+  const i = followWorld();
+  if (i < 0) return;
+  const t = centerView(SX[i], SY[i]);
+  if (Math.hypot(t.cx - view.cx, t.cy - view.cy) * view.k < 1) return;
+  flyTo(t, 600);
+}
+function renderFollow() {
+  const t = following && trackerById.get(following);
+  $("followPill").hidden = !t;
+  if (!t) return;
+  $("followPill").style.setProperty("--c", t.color);
+  $("followText").textContent = `Following ${t.label}${followWorld() < 0 ? " · not on the map yet" : ""}`;
+}
+function setFollow(id) {
+  following = id;
+  if (id && !isShown(id)) setTrackerShown(id, true); // can't follow someone hidden
+  renderFollow();
+  renderPanels();
+  followCamera();
+}
+function stopFollow() { if (following) setFollow(null); }
+$("followStop").onclick = stopFollow;
 
 // ---------- World card: pinned details for one world ----------
 const worldHistory = (i) => (worldEvents.get(i) || []).filter((h) => h.step <= cur);
@@ -1727,7 +1782,7 @@ async function renderImage({ whole = false } = {}) {
   try {
     // The caption grows with the picture so it stays readable on the big one.
     const cs = whole ? Math.max(1, W / 1600) : 1;
-    const CAP = 58 * cs;
+    const CAP = CAPTION_H * cs;
     const out = document.createElement("canvas");
     out.width = base.width;
     out.height = base.height + Math.round(CAP * dpr);
@@ -1741,28 +1796,8 @@ async function renderImage({ whole = false } = {}) {
     drawTrackers(now, c);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (pinned >= 0 && !whole) ring(c, pinned, "#f5c518", 12);
-    // Caption
-    const cw = W / cs; // caption width in its own units
     c.setTransform(dpr * cs, 0, 0, dpr * cs, 0, base.height);
-    c.fillStyle = "#0b0e13"; c.fillRect(0, 0, cw, 58);
-    c.fillStyle = "#f5c518"; c.fillRect(0, 0, cw, 2);
-    const st = steps[cur], w = st ? waveAt(cur) : null;
-    const head = [st ? st.label : timeline.start?.label || "Before the invasion", st ? (w ? w.label : st.interlude || "") : "", fmtDate(st ? st.date : timeline.start?.date)]
-      .filter(Boolean).join("  ·  ").toUpperCase();
-    c.textBaseline = "alphabetic";
-    c.textAlign = "left";
-    c.font = `700 16px ${MAP_FONT}`;
-    c.fillStyle = "#f5c518";
-    c.fillText(head + (st?.title ? `  ·  ${st.title}` : ""), 16, 26);
-    c.font = `400 11px "JetBrains Mono", ui-monospace, monospace`;
-    c.fillStyle = "#959eab";
-    const story = `A Young Woman's Defense of the Inner Sphere · Clan invasion map${timeline.sample ? " · SAMPLE DATA" : ""}`;
-    const credit = "Map data: MegaMek (CC BY-NC-SA 4.0)";
-    if (cw >= 720) {
-      c.fillText(story, 16, 46);
-      c.textAlign = "right";
-      c.fillText(credit, cw - 16, 46);
-    } else c.fillText(credit, 16, 46);
+    drawCaption(c, W / cs);
     return out;
   } finally {
     exporting = false;
@@ -1774,6 +1809,30 @@ async function renderImage({ whole = false } = {}) {
     }
     baseDirty = true;
   }
+}
+// The strip under a saved picture or timelapse frame: chapter, wave or band, date and title,
+// then the credits. Drawn 58 units tall at the current transform; cw is its width in those units.
+const CAPTION_H = 58;
+function drawCaption(c, cw) {
+  c.fillStyle = "#0b0e13"; c.fillRect(0, 0, cw, CAPTION_H);
+  c.fillStyle = "#f5c518"; c.fillRect(0, 0, cw, 2);
+  const st = steps[cur], w = st ? waveAt(cur) : null;
+  const head = [st ? st.label : timeline.start?.label || "Before the invasion", st ? (w ? w.label : st.interlude || "") : "", fmtDate(st ? st.date : timeline.start?.date)]
+    .filter(Boolean).join("  ·  ").toUpperCase();
+  c.textBaseline = "alphabetic";
+  c.textAlign = "left";
+  c.font = `700 16px ${MAP_FONT}`;
+  c.fillStyle = "#f5c518";
+  c.fillText(head + (st?.title ? `  ·  ${st.title}` : ""), 16, 26);
+  c.font = `400 11px "JetBrains Mono", ui-monospace, monospace`;
+  c.fillStyle = "#959eab";
+  const story = `A Young Woman's Defense of the Inner Sphere · Clan invasion map${timeline.sample ? " · SAMPLE DATA" : ""}`;
+  const credit = "Map data: MegaMek (CC BY-NC-SA 4.0)";
+  if (cw >= 720) {
+    c.fillText(story, 16, 46);
+    c.textAlign = "right";
+    c.fillText(credit, cw - 16, 46);
+  } else c.fillText(credit, 16, 46);
 }
 let saving = false;
 async function saveImage(whole) {
@@ -1815,6 +1874,160 @@ document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".png-wr
 $("saveMap2").onclick = () => { setMenu(false); saveImage(true); };
 $("saveView2").onclick = () => { setMenu(false); saveImage(false); };
 window.renderMapImage = renderImage; // used by tools to make the link-preview picture
+
+// ---------- Timelapse GIF ----------
+// One frame per chapter over a range, drawn off screen with the reader's Tracking settings
+// (who is shown, each trail), then encoded with gifenc (site/lib, loaded only when needed).
+const GIF_SIZES = { s: [640, 480], m: [960, 720], l: [1280, 960] };
+const GIF_HOLD = 1500; // extra time on the last frame, ms
+// Fit a world box into a w × h picture.
+function fitBox(x0, y0, x1, y1, w, h) {
+  const k = Math.min(w / (x1 - x0), h / (y1 - y0));
+  return { k, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+}
+// Where the camera points for chapter s.
+function gifCamera(camera, who, s, w, h) {
+  if (camera === "front") return fitBox(...frontBounds(s), w, h);
+  if (camera === "follow") {
+    // Before they appear, wait where they first turn up.
+    const route = routes.get(who) || [];
+    const m = route.filter((r) => r.step <= s).pop() || route[0];
+    if (m) return { k: Math.min(w / 380, h / 285), cx: SX[m.i], cy: SY[m.i] };
+  }
+  return fitBox(...ALL_IS, w, h);
+}
+// Show chapter s without touching the panels, the address or the animations.
+function quietStep(s) {
+  owner = ownersByStep[s + 1];
+  contestedNow = contestedByStep[s + 1];
+  cur = s;
+  refreshKeys(curChapter());
+  anim = null;
+  rebuildTerritory();
+}
+async function makeTimelapse({ from, to, camera, who, size, delay, onProgress, signal }) {
+  await document.fonts?.ready;
+  const { GIFEncoder, quantize, applyPalette } = await import("./lib/gifenc.esm.js");
+  const [w, h] = GIF_SIZES[size] || GIF_SIZES.m;
+  const saved = { W, H, dpr, view: { ...view }, bw: base.width, bh: base.height, cur };
+  const out = document.createElement("canvas");
+  out.width = w;
+  out.height = h + CAPTION_H;
+  const c = out.getContext("2d", { willReadFrequently: true });
+  const gif = GIFEncoder();
+  frozen = true;
+  try {
+    for (let s = from; s <= to; s++) {
+      if (signal?.aborted) return null;
+      W = w; H = h; dpr = 1;
+      base.width = w; base.height = h;
+      quietStep(s);
+      Object.assign(view, gifCamera(camera, who, s, w, h));
+      const now = performance.now();
+      exporting = true;
+      drawBase(now);
+      exporting = false;
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.drawImage(base, 0, 0);
+      drawMarkers(now, c);
+      drawTrackers(now, c);
+      c.setTransform(1, 0, 0, 1, 0, h);
+      drawCaption(c, w);
+      const { data } = c.getImageData(0, 0, out.width, out.height);
+      const palette = quantize(data, 256);
+      gif.writeFrame(applyPalette(data, palette), out.width, out.height, { palette, delay: s === to ? delay + GIF_HOLD : delay });
+      onProgress?.(s - from + 1, to - from + 1);
+      await new Promise((res) => setTimeout(res, 0)); // let the progress bar and Cancel through
+    }
+    gif.finish();
+    return new Blob([gif.bytes()], { type: "image/gif" });
+  } finally {
+    exporting = false;
+    ({ W, H, dpr } = saved);
+    base.width = saved.bw;
+    base.height = saved.bh;
+    Object.assign(view, saved.view);
+    frozen = false;
+    setStep(saved.cur, { animate: false });
+  }
+}
+window.makeTimelapse = makeTimelapse; // for tools and testing
+
+const gifDlg = $("gif");
+let gifJob = null; // AbortController while a GIF is being made
+const stepLabel = (si) => (si < 0 ? "Start · before the invasion" : `${chShort(si)} · ${fmtDate(steps[si].date)}`);
+function setGifCamera(cam) {
+  for (const b of gifDlg.querySelectorAll("[data-cam]")) {
+    const on = b.dataset.cam === cam;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
+  }
+  gifDlg.dataset.cam = cam;
+  $("gifWho").disabled = cam !== "follow";
+  $("gifWhoRow").hidden = cam !== "follow";
+}
+function openTimelapse() {
+  stopPlay();
+  setPngMenu(false);
+  const opts = [-1, ...steps.keys()].filter((si) => si <= limit).map((si) => `<option value="${si}">${esc(stepLabel(si))}</option>`).join("");
+  $("gifFrom").innerHTML = opts;
+  $("gifTo").innerHTML = opts;
+  // Default: from the start of this wave (or ten chapters back) to here.
+  const w = cur >= 0 ? waveAt(cur) : null;
+  const to = Math.max(cur, 0), from = w && w.a < to ? w.a : Math.max(-1, to - 10);
+  $("gifFrom").value = from;
+  $("gifTo").value = Math.min(to, limit);
+  $("gifWho").innerHTML = trackers.map((t) => `<option value="${esc(t.id)}">${esc(t.name)}${isShown(t.id) ? "" : " (hidden)"}</option>`).join("");
+  $("gifWho").value = following || shownTrackers()[0]?.id || trackers[0]?.id || "";
+  if (!trackers.length) gifDlg.querySelector('[data-cam="follow"]').hidden = true;
+  setGifCamera(following ? "follow" : "front");
+  $("gifStatus").textContent = "";
+  $("gifBar").hidden = true;
+  gifDlg.showModal();
+}
+gifDlg.addEventListener("click", (e) => { const b = e.target.closest("[data-cam]"); if (b) setGifCamera(b.dataset.cam); });
+$("gifFrom").onchange = () => { if (+$("gifTo").value < +$("gifFrom").value) $("gifTo").value = $("gifFrom").value; };
+$("gifTo").onchange = () => { if (+$("gifFrom").value > +$("gifTo").value) $("gifFrom").value = $("gifTo").value; };
+$("gifClose").onclick = () => gifDlg.close();
+gifDlg.addEventListener("close", () => gifJob?.abort());
+$("gifGo").onclick = async () => {
+  if (gifJob) return;
+  const from = +$("gifFrom").value, to = +$("gifTo").value;
+  const camera = gifDlg.dataset.cam, who = $("gifWho").value;
+  const status = $("gifStatus"), bar = $("gifBar"), go = $("gifGo");
+  gifJob = new AbortController();
+  go.disabled = true;
+  $("gifClose").textContent = "Cancel";
+  bar.hidden = false;
+  bar.value = 0;
+  status.textContent = "Starting…";
+  try {
+    const blob = await makeTimelapse({
+      from, to, camera, who, size: $("gifSize").value, delay: +$("gifSpeed").value, signal: gifJob.signal,
+      onProgress: (n, total) => { bar.value = n / total; status.textContent = `Drawing chapter ${n} of ${total}…`; },
+    });
+    if (!blob) return;
+    const name = (si) => (si < 0 ? "start" : `ch${pad2(chNum(si))}`);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `invasion-${name(from)}-${name(to)}${camera === "follow" ? `-${who}` : camera === "front" ? "-front" : ""}.gif`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    status.textContent = `Saved ${a.download} (${(blob.size / 1048576).toFixed(1)} MB).`;
+  } catch (err) {
+    console.error(err);
+    status.textContent = "Couldn't make the GIF. Try a smaller size or fewer chapters.";
+  } finally {
+    gifJob = null;
+    go.disabled = false;
+    $("gifClose").textContent = "Close";
+    bar.hidden = true;
+  }
+};
+$("gifBtn").onclick = openTimelapse;
+$("gifBtn2").onclick = () => { setMenu(false); openTimelapse(); };
 
 // ---------- Copy a link to this chapter ----------
 $("copyLink").onclick = async () => {
@@ -1918,6 +2131,13 @@ $("nowWhere").addEventListener("click", (e) => {
     document.querySelector("#nowWhere .track-more")?.focus();
     return;
   }
+  const fb = e.target.closest("[data-follow]");
+  if (fb) {
+    const id = fb.dataset.follow;
+    setFollow(following === id ? null : id);
+    document.querySelector(`#nowWhere [data-follow="${CSS.escape(id)}"]`)?.focus();
+    return;
+  }
   const ta = e.target.closest("[data-trail-all]");
   if (ta) {
     setTrailMode("*", ta.dataset.trailAll);
@@ -1986,8 +2206,8 @@ $("aboutBtn2").onclick = () => { setMenu(false); $("about").showModal(); };
 $("helpBtn").onclick = () => openHelp();
 $("helpBtn2").onclick = () => { setMenu(false); openHelp(); };
 // Phones have no map buttons, so the menu carries the two framing ones.
-$("frontBtn2").onclick = () => { setMenu(false); flyTo(frame(...frontBounds())); };
-$("allBtn2").onclick = () => { setMenu(false); flyTo(frame(...ALL_IS)); };
+$("frontBtn2").onclick = () => { setMenu(false); stopFollow(); flyTo(frame(...frontBounds())); };
+$("allBtn2").onclick = () => { setMenu(false); stopFollow(); flyTo(frame(...ALL_IS)); };
 
 window.addEventListener("keydown", (e) => {
   if (e.target.closest("input, textarea, select, dialog")) return;
