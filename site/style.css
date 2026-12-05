@@ -121,20 +121,29 @@ html:not(.ready) .panel { transition: none; }
 .track-fold em { font-style: normal; letter-spacing: .06em; text-transform: none; opacity: .8; }
 .track-fold em::before { content: "· "; }
 .track-fold:hover { color: var(--accent); }
+/* Sets everyone's trail at once. */
+.trail-all { display: inline-flex; align-items: center; gap: 6px; }
+.trail-all .seg button { min-height: 24px; padding: 2px 7px; font-size: 10px; }
+.trail-all .seg button:hover { color: var(--accent); }
 .track-rows { display: flex; flex-direction: column; gap: 4px; }
 .track-rows[hidden] { display: none; }
-.trail-ctl { display: inline-flex; align-items: center; gap: 6px; }
-.trail-ctl .seg button { min-height: 24px; padding: 2px 7px; font-size: 10px; }
-.trail-ctl .seg button:hover { color: var(--accent); }
 .track-row { display: flex; align-items: stretch; gap: 0; }
 .track-row input { flex: none; width: 34px; height: auto; min-height: 34px; margin: 0; border: 1px solid rgba(255,255,255,.16); border-right: 0; background: rgba(255,255,255,.04); cursor: pointer; }
 .track-btn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; min-height: 34px; padding: 5px 10px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); letter-spacing: .06em; text-transform: uppercase; text-align: left; cursor: pointer; }
 .track-btn b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.track-btn b:first-of-type { flex: none; } /* names are short: cut the place instead */
 .track-btn .k { color: #aab2bd; }
 .track-btn:hover { border-color: var(--accent); }
 .track-row.off .track-btn { opacity: .7; }
-.trail-tog { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; padding: 0; border: 1px solid rgba(255,255,255,.16); border-left: 0; background: rgba(255,255,255,.04); color: rgba(255,255,255,.5); cursor: pointer; }
-.trail-tog.on { color: var(--c); background: rgba(255,255,255,.08); }
+/* Characters who haven't appeared yet: no place, trail or history to show. */
+.track-row.later .track-btn { cursor: default; color: var(--muted); }
+.track-row.later .track-btn:hover { border-color: rgba(255,255,255,.16); }
+.track-gap { flex: none; width: 44px; border: 1px solid rgba(255,255,255,.16); border-left: 0; background: rgba(255,255,255,.02); }
+/* Trail button: icon over the setting's word (Off, Recent, Full); each tap moves to the next. */
+.trail-tog { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 56px; padding: 2px 0; border: 1px solid rgba(255,255,255,.16); border-left: 0; background: rgba(255,255,255,.04); color: rgba(255,255,255,.5); cursor: pointer; }
+.trail-tog span { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.trail-tog.recent, .trail-tog.full { color: var(--c); background: rgba(255,255,255,.08); }
+.trail-tog.recent span, .trail-tog.full span { color: var(--text); }
 .trail-tog:hover { border-color: var(--accent); }
 .hist-btn { flex: none; display: flex; align-items: center; gap: 4px; min-width: 44px; justify-content: center; padding: 0 8px; border: 1px solid rgba(255,255,255,.16); border-left: 0; background: rgba(255,255,255,.04); font-size: 11px; color: var(--muted); cursor: pointer; }
 .hist-btn:hover, .hist-btn.on { color: var(--accent); border-color: var(--accent); }
@@ -318,7 +327,8 @@ dialog.help { max-width: 640px; }
   .search-list { left: 0; right: 0; width: auto; }
   .top-actions { display: contents; }
   .drawer-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--line2); }
-  .drawer-actions .btn { flex: 1; min-height: 40px; }
+  /* Each button keeps its label on one line; whole buttons wrap, and each row stretches to fill. */
+  .drawer-actions .btn { flex: 1 1 auto; min-height: 40px; padding: 0 12px; white-space: nowrap; }
   .card-open .sitrep { display: none; }
   .worldcard { z-index: 4; left: var(--gap); right: var(--gap); width: auto; bottom: calc(var(--tape-h) + var(--gap)); max-height: 50dvh; }
   .oob { display: none; z-index: 6; left: var(--gap); right: var(--gap); width: auto; }

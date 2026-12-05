@@ -101,27 +101,27 @@ function setTrackerShown(id, on) {
   baseDirty = true;
   renderPanels();
 }
-// Route trails: each character's can be switched on or off (only the first character,
-// KaTanya, has one at first), and all of them show the whole route or only the last few moves.
-// The markers and name tags stay either way.
-const TRAILS_KEY = "aywdis.trails";
-const TRAIL_MODES = [["full", "Full", "Show each trail's whole route"], ["recent", "Recent", "Show only the last 3 moves of each trail"]];
+// Route trails: each character has their own setting, off, recent (the last few moves) or full
+// (the whole route); the trail button on their row cycles through them. Only the first character,
+// KaTanya, has a trail at first. The markers and name tags stay either way.
+const TRAIL_MODES_KEY = "aywdis.trailModes";
+const TRAIL_CYCLE = { off: "recent", recent: "full", full: "off" };
+const TRAIL_WORDS = { off: "Off", recent: "Recent", full: "Full" };
 const RECENT_MOVES = 3;
-let trailMode = "recent";
-try { if (localStorage.getItem(TRAILS_KEY) === "full") trailMode = "full"; } catch { /* default recent */ }
-function setTrails(mode) {
-  trailMode = mode;
-  try { localStorage.setItem(TRAILS_KEY, mode); } catch { /* keep for this visit */ }
-  baseDirty = true;
-  renderPanels();
-}
-const TRAIL_IDS_KEY = "aywdis.trailIds";
-let trailIds;
-try { const v = localStorage.getItem(TRAIL_IDS_KEY); if (v !== null) trailIds = new Set(JSON.parse(v)); } catch { /* use the default */ }
-if (!trailIds) trailIds = new Set(trackers.slice(0, 1).map((t) => t.id));
-function setTrailFor(id, on) {
-  on ? trailIds.add(id) : trailIds.delete(id);
-  try { localStorage.setItem(TRAIL_IDS_KEY, JSON.stringify([...trailIds])); } catch { /* keep for this visit */ }
+let trailModes = {};
+try {
+  const v = localStorage.getItem(TRAIL_MODES_KEY);
+  if (v !== null) trailModes = JSON.parse(v) || {};
+  else {
+    // Carry over the older settings: one on/off list plus a single length for everyone.
+    const ids = localStorage.getItem("aywdis.trailIds"), len = localStorage.getItem("aywdis.trails") === "full" ? "full" : "recent";
+    trailModes = Object.fromEntries((ids ? JSON.parse(ids) : trackers.slice(0, 1).map((t) => t.id)).map((id) => [id, len]));
+  }
+} catch { trailModes = Object.fromEntries(trackers.slice(0, 1).map((t) => [t.id, "recent"])); }
+const trailOf = (id) => (TRAIL_CYCLE[trailModes[id]] ? trailModes[id] : "off");
+function setTrailMode(id, mode) {
+  for (const k of id === "*" ? trackers.map((t) => t.id) : [id]) trailModes[k] = mode;
+  try { localStorage.setItem(TRAIL_MODES_KEY, JSON.stringify(trailModes)); } catch { /* keep for this visit */ }
   baseDirty = true;
   renderPanels();
 }
@@ -935,9 +935,10 @@ function drawTrackers(now, c = ctx) {
   if (!spots.length) return;
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   for (const { t } of spots) {
-    if (!trailIds.has(t.id)) continue;
+    const mode = trailOf(t.id);
+    if (mode === "off") continue;
     let pts = trackerPath(cur, t.id).map((m) => toScreen(SX[m.i], SY[m.i]));
-    if (trailMode === "recent") pts = pts.slice(-(RECENT_MOVES + 1));
+    if (mode === "recent") pts = pts.slice(-(RECENT_MOVES + 1));
     if (pts.length < 2) continue;
     c.beginPath();
     pts.forEach(([x, y], n) => (n ? c.lineTo(x, y) : c.moveTo(x, y)));
@@ -1149,11 +1150,33 @@ function renderPanels() {
   $("plotFoldCount").textContent = `${pl.length} event${pl.length === 1 ? "" : "s"}`;
   setPlotOpen(plotOpen);
 
+  // A character's trail button: the route icon with the setting's word under it; a tap moves to the next setting.
+  const trailBtn = (t) => {
+    const m = trailOf(t.id), next = TRAIL_CYCLE[m];
+    const tip = { off: "No trail", recent: `Trail: last ${RECENT_MOVES} moves`, full: "Trail: whole route" }[m];
+    return `<button type="button" class="trail-tog ${m}" data-trail="${esc(t.id)}" aria-label="${esc(t.name)}'s trail: ${TRAIL_WORDS[m]}" title="${tip} · tap for ${TRAIL_WORDS[next]}" style="--c:${t.color}"><svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><path d="M2 8 L9 3 L20 5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5" stroke-linecap="round"/><circle cx="2" cy="8" r="1.8" fill="currentColor"/><circle cx="9" cy="3" r="1.8" fill="currentColor"/></svg><span>${TRAIL_WORDS[m]}</span></button>`;
+  };
+  // One switch for everyone's trail at once; it lights up when all of them match.
+  const trailAll = () => {
+    const modes = new Set(trackers.map((t) => trailOf(t.id)));
+    const same = modes.size === 1 ? [...modes][0] : null;
+    return `<span class="trail-all"><span class="trail-all-lab">All trails</span><span class="seg" role="group" aria-label="Every character's trail">${
+      ["off", "recent", "full"].map((m) => `<button type="button" data-trail-all="${m}" class="${same === m ? "on" : ""}" aria-pressed="${same === m}" title="Set every trail to ${TRAIL_WORDS[m]}">${TRAIL_WORDS[m]}</button>`).join("")
+    }</span></span>`;
+  };
   // Characters: where each one is now, with a box to show or hide them on the map.
-  // Characters who haven't appeared by this chapter are left out (no spoilers).
+  // Everyone is listed from the start; those who haven't appeared yet get a dimmed row,
+  // so they can be switched off before they turn up.
   const rowsT = trackers.map((t) => {
     const path = trackerPath(cur, t.id);
-    if (!path.length) return "";
+    if (!path.length) {
+      const on = isShown(t.id);
+      return `<div class="track-row later${on ? "" : " off"}">
+      <input type="checkbox" data-t="${esc(t.id)}" ${on ? "checked" : ""} aria-label="Show ${esc(t.name)} on the map once they appear" style="accent-color:${t.color}">
+      <span class="track-btn" title="${esc(t.name)} hasn't appeared yet">${iconDiamond(t.color)}<b title="${esc(t.name)}">${esc(t.label)}</b><span class="k">not yet</span></span>
+      ${trailBtn(t)}<span class="track-gap" aria-hidden="true"></span>
+    </div>`;
+    }
     const last = path[path.length - 1], on = isShown(t.id), world = disp(systems[last.i].n);
     const open = openHist.has(t.id), hid = `hist-${esc(t.id)}`;
     // Every place so far, newest first; the place links fly there, the chapter links jump to that chapter.
@@ -1165,13 +1188,12 @@ function renderPanels() {
     return `<div class="track-row${on ? "" : " off"}">
       <input type="checkbox" data-t="${esc(t.id)}" ${on ? "checked" : ""} aria-label="Show ${esc(t.name)} on the map" style="accent-color:${t.color}">
       <button type="button" class="track-btn" data-i="${last.i}" title="Show ${esc(world)} on the map${last.note ? ` · ${esc(last.note)}` : ""} · ${fmtDate(last.date)}">${iconDiamond(t.color)}<b title="${esc(t.name)}">${esc(t.label)}</b><span class="k">@</span><b>${esc(world)}</b></button>
-      <button type="button" class="trail-tog${trailIds.has(t.id) ? " on" : ""}" data-trail="${esc(t.id)}" aria-pressed="${trailIds.has(t.id)}" aria-label="${esc(t.name)}'s trail" title="${trailIds.has(t.id) ? "Hide" : "Show"} ${esc(t.name)}'s route" style="--c:${t.color}"><svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><path d="M2 8 L9 3 L20 5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5" stroke-linecap="round"/><circle cx="2" cy="8" r="1.8" fill="currentColor"/><circle cx="9" cy="3" r="1.8" fill="currentColor"/></svg></button>
+      ${trailBtn(t)}
       <button type="button" class="hist-btn${open ? " on" : ""}" data-hist="${esc(t.id)}" aria-expanded="${open}" aria-controls="${hid}" aria-label="Places ${esc(t.name)} has been (${path.length})" title="Places ${esc(t.name)} has been">${path.length}<span aria-hidden="true">${open ? "▴" : "▾"}</span></button>
     </div>${hist}`;
   }).join("");
-  const seg = TRAIL_MODES.map(([m, label, tip]) => `<button type="button" data-trails="${m}" class="${trailMode === m ? "on" : ""}" aria-pressed="${trailMode === m}" title="${tip}">${label}</button>`).join("");
   $("nowWhere").innerHTML = rowsT
-    ? `<div class="track-head"><button type="button" class="track-fold" aria-expanded="${trackOpen}" aria-controls="trackRows" title="${trackOpen ? "Hide" : "Show"} the tracked characters"><span class="caret" aria-hidden="true">${trackOpen ? "▾" : "▸"}</span>Tracking${trackOpen ? "" : `<em>${shownTrackers().length} on the map</em>`}</button>${trackOpen ? `<span class="trail-ctl"><span class="trail-lab">Trail length</span><span class="seg" role="group" aria-label="Trails">${seg}</span></span>` : ""}</div><div id="trackRows" class="track-rows"${trackOpen ? "" : " hidden"}>${rowsT}</div>`
+    ? `<div class="track-head"><button type="button" class="track-fold" aria-expanded="${trackOpen}" aria-controls="trackRows" title="${trackOpen ? "Hide" : "Show"} the tracked characters"><span class="caret" aria-hidden="true">${trackOpen ? "▾" : "▸"}</span>Tracking${trackOpen ? "" : `<em>${shownTrackers().filter((t) => trackerPath(cur, t.id).length).length} on the map</em>`}</button>${trackOpen ? trailAll() : ""}</div><div id="trackRows" class="track-rows"${trackOpen ? "" : " hidden"}>${rowsT}</div>`
     : "";
 
   // Where to read this chapter: the chapter's own links, then data/chapter-links.json,
@@ -1835,12 +1857,16 @@ $("nowWhere").addEventListener("click", (e) => {
     document.querySelector("#nowWhere .track-fold")?.focus();
     return;
   }
-  const tr = e.target.closest("[data-trails]");
-  if (tr) return setTrails(tr.dataset.trails);
+  const ta = e.target.closest("[data-trail-all]");
+  if (ta) {
+    setTrailMode("*", ta.dataset.trailAll);
+    document.querySelector(`#nowWhere [data-trail-all="${ta.dataset.trailAll}"]`)?.focus();
+    return;
+  }
   const tt = e.target.closest("[data-trail]");
   if (tt) {
     const id = tt.dataset.trail;
-    setTrailFor(id, !trailIds.has(id));
+    setTrailMode(id, TRAIL_CYCLE[trailOf(id)]);
     document.querySelector(`#nowWhere [data-trail="${CSS.escape(id)}"]`)?.focus();
     return;
   }
