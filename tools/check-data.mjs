@@ -51,7 +51,18 @@ function checkLinks(where, links) {
 }
 
 // Keystones
-for (const k of keystones.worlds || []) checkWorld(`keystones.json ${k.world}`, k.world);
+// An entry can be limited to some chapters with "from" and/or "until" (chapter numbers,
+// both included); a world can then have several entries, but only one per chapter.
+const keySpans = new Map();
+for (const k of keystones.worlds || []) {
+  const where = `keystones.json ${k.world}`;
+  checkWorld(where, k.world);
+  for (const f of ["from", "until"]) if (k[f] != null && !Number.isInteger(k[f])) err(where, `"${f}" should be a chapter number`);
+  const a = k.from ?? -Infinity, b = k.until ?? Infinity;
+  if (a > b) err(where, `"from" (${k.from}) is after "until" (${k.until})`);
+  for (const [a2, b2] of keySpans.get(k.world) || []) if (a <= b2 && a2 <= b) err(where, "has two entries for the same chapter");
+  (keySpans.get(k.world) || keySpans.set(k.world, []).get(k.world)).push([a, b]);
+}
 
 // Top level
 if (!Array.isArray(tl.steps) || !tl.steps.length) err("timeline.json", "no chapters in \"steps\"");
@@ -170,6 +181,17 @@ checkPlot("start", tl.start?.plot);
       if (e.by === cur) err(w, `${e.by} can't contest its own world`);
       contested.set(e.world, e.by);
     }
+  });
+
+  // Quiet hand-overs (treaties, new states, a hidden base settled): they change who holds a
+  // world without being a fight, so the contact log leaves them out.
+  if (st.transfers != null && !Array.isArray(st.transfers)) return err(where, `"transfers" should be a list`);
+  (st.transfers || []).forEach((t, j) => {
+    const w = `${where} transfer ${j + 1}${t.world ? ` (${t.world})` : ""}`;
+    if (!checkWorld(w, t.world) || !checkFaction(w, t.to, "to")) return;
+    if (owner.get(t.world) === t.to) err(w, `${t.to} already holds it`);
+    owner.set(t.world, t.to);
+    contested.delete(t.world);
   });
 });
 

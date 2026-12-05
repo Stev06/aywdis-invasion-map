@@ -52,6 +52,24 @@
    "name": "Hanse Davion",
    "short": "Hanse",
    "color": "#c8ff4d"
+  },
+  {
+   "id": "hohiro",
+   "name": "Hohiro Kurita",
+   "short": "Hohiro",
+   "color": "#e8e8e8"
+  },
+  {
+   "id": "peter",
+   "name": "Peter Steiner-Davion",
+   "short": "Peter",
+   "color": "#ffc98a"
+  },
+  {
+   "id": "thoman",
+   "name": "Thoman Clarke",
+   "short": "Thoman",
+   "color": "#7f8cff"
   }
  ],
  "start": {
@@ -106,6 +124,12 @@
     "who": "hanse",
     "date": "3050-03-01",
     "world": "New Avalon"
+   },
+   {
+    "who": "hohiro",
+    "date": "3050-02-28",
+    "world": "Turtle Bay",
+    "note": "Stationed on Turtle Bay"
    }
   ]
  },
@@ -1619,6 +1643,12 @@
      "who": "ulric",
      "date": "3050-11-25",
      "world": "Thannhausen"
+    },
+    {
+     "who": "hohiro",
+     "date": "3050-11-25",
+     "world": "Wolcott",
+     "note": "Beats the Smoke Jaguars"
     }
    ]
   },
@@ -1677,6 +1707,11 @@
      "date": "3051-01-03",
      "world": "Outreach",
      "note": "Inner Sphere summit"
+    },
+    {
+     "who": "hohiro",
+     "date": "3051-01-03",
+     "world": "Outreach"
     }
    ]
   },
@@ -2841,6 +2876,12 @@
      "who": "ulric",
      "date": "3051-10-02",
      "world": "Ramsau"
+    },
+    {
+     "who": "hohiro",
+     "date": "3051-10-10",
+     "world": "Luthien",
+     "note": "Hurt after ejecting from his 'Mech"
     }
    ]
   },
@@ -3319,6 +3360,12 @@
      "date": "3052-02-17",
      "world": "Weingarten",
      "note": "Wins the Ward Bloodname"
+    },
+    {
+     "who": "hohiro",
+     "date": "3052-03-09",
+     "world": "Arkab",
+     "note": "Defends Arkab against the Smoke Jaguars"
     }
    ]
   },
@@ -3557,6 +3604,10 @@
     {
      "text": "The Draconis Combine retakes Avon from Clan Smoke Jaguar.",
      "world": "Avon"
+    },
+    {
+     "text": "Clan Diamond Shark starts building a hidden industrial base on Zertarum, an abandoned world missing from ComStar charts (position on the map is a guess).",
+     "world": "Zertarum"
     }
    ],
    "events": [
@@ -3749,6 +3800,13 @@
      "by": "CNC",
      "from": "FRR"
     }
+   ],
+   "transfers": [
+    {
+     "world": "Zertarum",
+     "to": "CDS",
+     "note": "hidden base, off ComStar charts"
+    }
    ]
   },
   {
@@ -3865,6 +3923,12 @@
     {
      "date": "3052-07-22",
      "world": "Apollo"
+    },
+    {
+     "who": "thoman",
+     "date": "3052-07-23",
+     "world": "Blackjack",
+     "note": "Diamond Shark bondsman; KaTanya recruits him"
     }
    ]
   },
@@ -4108,6 +4172,14 @@
      "type": "taken",
      "by": "CNC",
      "from": "CSV"
+    }
+   ],
+   "moves": [
+    {
+     "who": "hohiro",
+     "date": "3052-08-22",
+     "world": "Meilen",
+     "note": "Leads raids into Smoke Jaguar space"
     }
    ]
   },
@@ -4573,6 +4645,12 @@
     {
      "date": "3052-12-25",
      "world": "Graceland"
+    },
+    {
+     "who": "peter",
+     "date": "3052-12-25",
+     "world": "Tharkad",
+     "note": "Cadet at the Nagelring"
     }
    ]
   },
@@ -4789,6 +4867,12 @@
      "who": "phelan",
      "date": "3053-02-22",
      "world": "Phalan"
+    },
+    {
+     "who": "thoman",
+     "date": "3053-02-22",
+     "world": "Biota",
+     "note": "Fights in KaTanya's Star"
     }
    ]
   },
@@ -4825,6 +4909,17 @@
    ],
    "moves": [
     {
+     "date": "3053-03-09",
+     "world": "Rastaban"
+    },
+    {
+     "who": "hohiro",
+     "date": "3053-03-08",
+     "world": "Paracale",
+     "note": "Ordered to fall back to Dieron"
+    },
+    {
+     "who": "thoman",
      "date": "3053-03-09",
      "world": "Rastaban"
     }
@@ -4920,6 +5015,11 @@
     {
      "date": "3053-04-19",
      "world": "Kelenfold"
+    },
+    {
+     "who": "thoman",
+     "date": "3053-04-19",
+     "world": "Kelenfold"
     }
    ]
   },
@@ -5003,6 +5103,11 @@
     {
      "date": "3053-05-02",
      "world": "Blue Diamond"
+    },
+    {
+     "who": "thoman",
+     "date": "3053-05-02",
+     "world": "Blue Diamond"
     }
    ]
   },
@@ -5032,6 +5137,17 @@
    ],
    "moves": [
     {
+     "date": "3053-05-11",
+     "world": "Fatima"
+    },
+    {
+     "who": "peter",
+     "date": "3053-05-15",
+     "world": "Blackjack",
+     "note": "Finishes his schooling at the Blackjack School of Conflict"
+    },
+    {
+     "who": "thoman",
      "date": "3053-05-11",
      "world": "Fatima"
     }
@@ -5157,6 +5273,12 @@
     {
      "date": "3053-06-06",
      "world": "Fort Loudon"
+    },
+    {
+     "who": "thoman",
+     "date": "3053-06-06",
+     "world": "Fort Loudon",
+     "note": "saKhan of Clan Arctic Fox"
     }
    ]
   },
@@ -5577,6 +5699,11 @@
     {
      "date": "3053-07-25",
      "world": "Shaula (Perrot 3025-)"
+    },
+    {
+     "who": "thoman",
+     "date": "3053-07-25",
+     "world": "Shaula (Perrot 3025-)"
     }
    ]
   },
@@ -5601,6 +5728,13 @@
      "type": "defended",
      "by": "CIH",
      "from": "FWL"
+    }
+   ],
+   "moves": [
+    {
+     "who": "thoman",
+     "date": "3053-08-12",
+     "world": "Montmarault"
     }
    ]
   },
@@ -5801,7 +5935,8 @@
     "Clan Star Adder takes Hagiwawa, Kitalpha and Waddesdon.",
     "Clan Wolf takes Corridan IV, Baxter and Yed Posterior.",
     "Clan Ghost Bear takes Lambrecht and Courchevel.",
-    "Clan Nova Cat takes Dawn and Memmingen."
+    "Clan Nova Cat takes Dawn and Memmingen.",
+    "The Steel Vipers are gone from the Inner Sphere, facing a Trial of Absorption; Apostica and Hyperion fall to the Federated Commonwealth by default."
    ],
    "events": [
     {
@@ -5873,6 +6008,18 @@
      "type": "taken",
      "by": "CW",
      "from": "FC"
+    }
+   ],
+   "transfers": [
+    {
+     "world": "Apostica",
+     "to": "FC",
+     "note": "left to the FedCom when the Steel Vipers were driven out"
+    },
+    {
+     "world": "Hyperion",
+     "to": "FC",
+     "note": "left to the FedCom when the Steel Vipers were driven out"
     }
    ],
    "moves": [
@@ -5980,6 +6127,11 @@
      "date": "3053-12-11",
      "world": "Loxley",
      "note": "Trial against the Snow Ravens"
+    },
+    {
+     "who": "thoman",
+     "date": "3053-12-11",
+     "world": "Loxley"
     }
    ]
   },
@@ -6253,12 +6405,184 @@
    "interlude": "Race for Terra",
    "plot": [
     {
+     "text": "Candace Liao takes a deal with Sun-Tzu: she rules a new Capellan Confederation, his loyalists keep the worlds below the Shiba–Mitchel line, and Keid, New Home and Bryant go back to the Federated Commonwealth, along with (presumably) Sarmaxa, Campertown and Tsinghai.",
+     "world": "Sian"
+    },
+    {
      "text": "Natasha joins Victor's task force.",
      "world": "Leskovik",
      "tracker": "natasha"
     }
    ],
    "events": [],
+   "transfers": [
+    {
+     "world": "Andarmax",
+     "to": "CCS"
+    },
+    {
+     "world": "Barras",
+     "to": "CCS"
+    },
+    {
+     "world": "Bellatrix",
+     "to": "CCS"
+    },
+    {
+     "world": "Borden",
+     "to": "CCS"
+    },
+    {
+     "world": "Buenos Aires",
+     "to": "CCS"
+    },
+    {
+     "world": "Cavalor",
+     "to": "CCS"
+    },
+    {
+     "world": "Columbine",
+     "to": "CCS"
+    },
+    {
+     "world": "Corodiz",
+     "to": "CCS"
+    },
+    {
+     "world": "Decatur",
+     "to": "CCS"
+    },
+    {
+     "world": "Drozan",
+     "to": "CCS"
+    },
+    {
+     "world": "Egress",
+     "to": "CCS"
+    },
+    {
+     "world": "Gunthar",
+     "to": "CCS"
+    },
+    {
+     "world": "Hurik",
+     "to": "CCS"
+    },
+    {
+     "world": "Jacomarle",
+     "to": "CCS"
+    },
+    {
+     "world": "Jacson",
+     "to": "CCS"
+    },
+    {
+     "world": "Kurvasa",
+     "to": "CCS"
+    },
+    {
+     "world": "Larsha",
+     "to": "CCS"
+    },
+    {
+     "world": "Menke",
+     "to": "CCS"
+    },
+    {
+     "world": "Muridox",
+     "to": "CCS"
+    },
+    {
+     "world": "New Roland",
+     "to": "CCS"
+    },
+    {
+     "world": "Niomede",
+     "to": "CCS"
+    },
+    {
+     "world": "Pojos",
+     "to": "CCS"
+    },
+    {
+     "world": "Principia",
+     "to": "CCS"
+    },
+    {
+     "world": "Quimberton",
+     "to": "CCS"
+    },
+    {
+     "world": "Renown",
+     "to": "CCS"
+    },
+    {
+     "world": "Repulse",
+     "to": "CCS"
+    },
+    {
+     "world": "Rollis",
+     "to": "CCS"
+    },
+    {
+     "world": "Sax",
+     "to": "CCS"
+    },
+    {
+     "world": "Turin",
+     "to": "CCS"
+    },
+    {
+     "world": "Vard",
+     "to": "CCS"
+    },
+    {
+     "world": "Victoria (CC)",
+     "to": "CCS"
+    },
+    {
+     "world": "Ward",
+     "to": "CCS"
+    },
+    {
+     "world": "Yuris",
+     "to": "CCS"
+    },
+    {
+     "world": "Zanzibar",
+     "to": "CCS"
+    },
+    {
+     "world": "Keid",
+     "to": "FC",
+     "note": "returned under the Capellan deal"
+    },
+    {
+     "world": "New Home",
+     "to": "FC",
+     "note": "returned under the Capellan deal"
+    },
+    {
+     "world": "Bryant",
+     "to": "FC",
+     "note": "returned under the Capellan deal"
+    },
+    {
+     "world": "Sarmaxa",
+     "to": "FC",
+     "note": "returned under the Capellan deal (assumed; the text names only Keid, New Home and Bryant)"
+    },
+    {
+     "world": "Campertown",
+     "to": "FC",
+     "note": "returned under the Capellan deal (assumed; the text names only Keid, New Home and Bryant)"
+    },
+    {
+     "world": "Tsinghai (New Sarna)",
+     "to": "FC",
+     "note": "returned under the Capellan deal (assumed; the text names only Keid, New Home and Bryant)"
+    }
+   ],
    "moves": [
     {
      "who": "victor",
@@ -6326,7 +6650,15 @@
      "world": "Coventry",
      "tracker": "katanya"
     },
-    "The Federated Commonwealth retakes Vulcan, Svarstaad and Vantaa."
+    "The Federated Commonwealth retakes Vulcan, Svarstaad and Vantaa.",
+    {
+     "text": "Clan Hell's Horses takes Ebensburg from the Draconis Combine.",
+     "world": "Ebensburg"
+    },
+    {
+     "text": "Clan Burrock takes Farnsworth and pushes into the Outback.",
+     "world": "Farnsworth"
+    }
    ],
    "events": [
     {
@@ -6349,6 +6681,20 @@
      "type": "retaken",
      "by": "FC",
      "from": "CW"
+    },
+    {
+     "date": "3054-03-22",
+     "world": "Farnsworth",
+     "type": "taken",
+     "by": "CB",
+     "from": "FC"
+    },
+    {
+     "date": "3054-03-23",
+     "world": "Ebensburg",
+     "type": "taken",
+     "by": "CHH",
+     "from": "DC"
     }
    ]
   },
@@ -6365,7 +6711,8 @@
      "text": "The Grand Council votes for ilClan Trials.",
      "world": "Terra",
      "tracker": "ragnar"
-    }
+    },
+    "The Free Worlds League strikes back at Clan Ice Hellion on Alula Borealis, Cerillos, Epsilon, Galisteo and Nockatunga."
    ],
    "events": [
     {
@@ -6374,6 +6721,41 @@
      "type": "retaken",
      "by": "FC",
      "from": "CW"
+    },
+    {
+     "date": "3054-04-04",
+     "world": "Alula Borealis",
+     "type": "contested",
+     "by": "FWL",
+     "from": "CIH"
+    },
+    {
+     "date": "3054-04-04",
+     "world": "Cerillos",
+     "type": "contested",
+     "by": "FWL",
+     "from": "CIH"
+    },
+    {
+     "date": "3054-04-04",
+     "world": "Epsilon",
+     "type": "contested",
+     "by": "FWL",
+     "from": "CIH"
+    },
+    {
+     "date": "3054-04-04",
+     "world": "Galisteo",
+     "type": "contested",
+     "by": "FWL",
+     "from": "CIH"
+    },
+    {
+     "date": "3054-04-04",
+     "world": "Nockatunga",
+     "type": "contested",
+     "by": "FWL",
+     "from": "CIH"
     }
    ],
    "moves": [
@@ -6387,6 +6769,12 @@
      "date": "3054-04-05",
      "world": "Terra",
      "note": "Nova Cat base, Espoo"
+    },
+    {
+     "who": "thoman",
+     "date": "3054-03-29",
+     "world": "Skokie",
+     "note": "With Redburn's Kathil Uhlans"
     }
    ]
   },
@@ -6425,6 +6813,11 @@
      "who": "kai",
      "date": "3054-04-14",
      "world": "Tamar"
+    },
+    {
+     "who": "thoman",
+     "date": "3054-04-15",
+     "world": "Harvest"
     }
    ]
   },
@@ -6477,7 +6870,14 @@
      "world": "Wotan"
     }
    ],
-   "events": []
+   "events": [],
+   "moves": [
+    {
+     "who": "thoman",
+     "date": "3054-04-29",
+     "world": "Wotan"
+    }
+   ]
   }
  ]
 }

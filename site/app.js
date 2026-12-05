@@ -4,16 +4,16 @@ const $ = (id) => document.getElementById(id);
 // ---------- Colours & names (follow the thread's fan maps where possible) ----------
 const COLORS = {
   FC: "#f5c518", LA: "#f5c518", FS: "#f5c518",
-  DC: "#e3262b", FWL: "#9b45b2", CC: "#1f8a3c", SIC: "#b5e0b8", FRR: "#7fe9ee", CS: "#c3cad6",
+  DC: "#e3262b", FWL: "#9b45b2", CC: "#1f8a3c", CCS: "#6f8f1f", SIC: "#b5e0b8", FRR: "#7fe9ee", CS: "#c3cad6",
   CW: "#f4b6c0", CJF: "#9be27c", CGB: "#1597e5", CSJ: "#dedede", CNC: "#fff23a", CSV: "#4ea29f",
   CHH: "#22dcc2", CSR: "#a7c9f5", CSA: "#b52ce8", CDS: "#cfe0c6", CCO: "#8b5a2b", CIH: "#2f2fe8",
   CB: "#9c7752", CBS: "#c9605d", CFM: "#d9773a", CCC: "#5d70e0",
 };
-const NAMES = { CDS: "Clan Diamond Shark", CHH: "Clan Hell's Horses", CS: "ComStar", IND: "Independent" };
+const NAMES = { CCS: "Capellan Confederation (Sun-Tzu)", CDS: "Clan Diamond Shark", CHH: "Clan Hell's Horses", CS: "ComStar", IND: "Independent" };
 const PERIPHERY_COLOR = "#7a7459";
 const MINOR_COLOR = "#59606f";
 const HIDDEN = new Set(["UND", "ABN"]);
-const IS_ORDER = ["FC", "DC", "FRR", "FWL", "CC", "SIC", "CS"];
+const IS_ORDER = ["FC", "DC", "FRR", "FWL", "CC", "CCS", "SIC", "CS"];
 
 const R = 32;        // territory radius around a world on the edge of settled space, light years
 const R_INNER = 75;  // radius for worlds surrounded by others, so empty pockets inside a realm get filled
@@ -59,11 +59,18 @@ systems.forEach((s, i) => { const d = disp(s.n); if (!byName.has(d)) byName.set(
 // Important ("keystone") worlds
 const TIER_ORDER = ["rare", "critical", "useful"];
 const CAPITAL_ORDER = ["major", "minor", "regional"];
-const keyOf = new Map();
+// An entry may hold only for some chapters ("from" / "until", both included), so a world's
+// marker can change as the story goes on; keyOf holds the entries for the current chapter.
+const keyAll = [];
 for (const kw of keystones?.worlds || []) {
   const i = byName.get(kw.world);
   if (i === undefined) { console.warn("Unknown keystone world:", kw.world); continue; }
-  keyOf.set(i, kw);
+  keyAll.push([i, kw]);
+}
+let keyOf = new Map();
+function refreshKeys(ch) {
+  keyOf = new Map();
+  for (const [i, kw] of keyAll) if ((kw.from ?? -Infinity) <= ch && ch <= (kw.until ?? Infinity)) keyOf.set(i, kw);
 }
 let showKeys = true;
 
@@ -89,15 +96,22 @@ const routes = new Map(trackers.map((t) => [t.id, []]));
 }
 // Every character is shown until the reader unticks some; only KaTanya has a trail at first (below).
 // The reader's choice is remembered in the browser.
-const SHOW_KEY = "aywdis.shownTrackers";
-let shownIds;
-try { const v = localStorage.getItem(SHOW_KEY); if (v !== null) shownIds = new Set(JSON.parse(v)); } catch { /* use the default */ }
-if (!shownIds) shownIds = new Set(trackers.map((t) => t.id));
-const isShown = (id) => shownIds.has(id);
+// The characters a reader has unticked are saved, so characters added later show up ticked.
+// (An older version saved the ticked ones; that list only ever held the first eight.)
+const HIDE_KEY = "aywdis.hiddenTrackers";
+const OLD_SHOW_KEY = "aywdis.shownTrackers";
+const FIRST_TRACKERS = ["katanya", "victor", "phelan", "natasha", "ragnar", "kai", "ulric", "hanse"];
+let hiddenIds = new Set();
+try {
+  const v = localStorage.getItem(HIDE_KEY), old = localStorage.getItem(OLD_SHOW_KEY);
+  if (v !== null) hiddenIds = new Set(JSON.parse(v));
+  else if (old !== null) { const shown = new Set(JSON.parse(old)); hiddenIds = new Set(FIRST_TRACKERS.filter((id) => !shown.has(id))); }
+} catch { /* use the default */ }
+const isShown = (id) => !hiddenIds.has(id);
 const shownTrackers = () => trackers.filter((t) => isShown(t.id));
 function setTrackerShown(id, on) {
-  on ? shownIds.add(id) : shownIds.delete(id);
-  try { localStorage.setItem(SHOW_KEY, JSON.stringify([...shownIds])); } catch { /* keep for this visit */ }
+  on ? hiddenIds.delete(id) : hiddenIds.add(id);
+  try { localStorage.setItem(HIDE_KEY, JSON.stringify([...hiddenIds])); localStorage.removeItem(OLD_SHOW_KEY); } catch { /* keep for this visit */ }
   baseDirty = true;
   renderPanels();
 }
@@ -131,6 +145,11 @@ const openHist = new Set();
 const TRACK_OPEN_KEY = "aywdis.trackOpen";
 let trackOpen = true;
 try { trackOpen = localStorage.getItem(TRACK_OPEN_KEY) !== "0"; } catch { /* open */ }
+// Past the first few characters the list ends in a "Show N more" button; remembered between visits.
+const TRACK_FEW = 3;
+const TRACK_MORE_KEY = "aywdis.trackMore";
+let trackMore = false;
+try { trackMore = localStorage.getItem(TRACK_MORE_KEY) === "1"; } catch { /* short list */ }
 // The sitrep's events fold the same way, under a "Chapter N" header.
 const PLOT_OPEN_KEY = "aywdis.plotOpen";
 let plotOpen = true;
@@ -176,6 +195,17 @@ steps.forEach((st, si) => {
     if (ev.type === "taken" || ev.type === "retaken") o[i] = ev.by;
     // "contested" marks a fight still going on; any later event on the world settles it.
     if (ev.type === "contested") fight.set(i, ev.by); else fight.delete(i);
+    if (!worldEvents.has(i)) worldEvents.set(i, []);
+    worldEvents.get(i).push({ step: si, ev });
+  }
+  // Quiet hand-overs (a treaty, a new state, a hidden base settled): owners change, but they
+  // aren't fights, so they stay out of the contact log and only show in the world's history.
+  for (const t of st.transfers || []) {
+    const i = byName.get(t.world);
+    if (i === undefined) { console.warn("Unknown world in timeline:", t.world); continue; }
+    const ev = { type: "transfer", date: st.date, world: t.world, by: t.to, from: o[i], note: t.note, i };
+    o[i] = t.to;
+    fight.delete(i);
     if (!worldEvents.has(i)) worldEvents.set(i, []);
     worldEvents.get(i).push({ step: si, ev });
   }
@@ -297,6 +327,9 @@ for (let i = 0; i < N; i++) {
 
 let cur = -1;          // -1 = before invasion
 let owner = startOwner;
+// The chapter on screen; before the first step it is the chapter before it.
+const curChapter = () => (cur < 0 ? (steps[0]?.chapter ?? 1) - 1 : steps[cur].chapter ?? cur + 1);
+refreshKeys(curChapter());
 let contestedNow = contestedByStep[0];
 
 // ---------- Spoiler guard: readers pick how far they've read; later chapters stay locked ----------
@@ -1033,6 +1066,7 @@ function setStep(next, { animate = true } = {}) {
     });
   }
   cur = next;
+  refreshKeys(curChapter());
   if (animate && !still && changed.length) {
     anim = { t0: performance.now(), dur: 900, cells: changed };
     rebuildTerritory(new Set(changed.map((c) => c.i)));
@@ -1071,16 +1105,20 @@ function visitLines(i, cls) {
 const iconSwords = (c) => `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 12L12 2M12 12L2 2M1 8.5L5.5 13M13 8.5L8.5 13" stroke="#000" stroke-width="4" stroke-linecap="round"/><path d="M2 12L12 2M12 12L2 2M1 8.5L5.5 13M13 8.5L8.5 13" stroke="${fcolor(c)}" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 const ICON_STRIPES = `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><defs><pattern id="stp" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#e3262b"/><rect width="2.2" height="5" fill="#f4b6c0"/></pattern></defs><rect x="1" y="1" width="12" height="12" fill="url(#stp)" stroke="#f4b6c0" stroke-width="1.2"/></svg>`;
 function evIcon(ev) {
-  return ev.type === "taken" ? iconRing(ev.by) : ev.type === "retaken" ? ICON_X : ev.type === "contested" ? iconSwords(ev.by) : ICON_SHIELD;
+  return ev.type === "taken" || ev.type === "transfer" ? iconRing(ev.by) : ev.type === "retaken" ? ICON_X : ev.type === "contested" ? iconSwords(ev.by) : ICON_SHIELD;
 }
 function evText(ev) {
+  if (ev.type === "transfer") {
+    const how = HIDDEN.has(ev.from) ? `Settled by ${esc(fname(ev.by))}` : `Passed to ${esc(fname(ev.by))} from ${esc(fname(ev.from))}`;
+    return how + (ev.note ? ` · ${esc(ev.note)}` : "");
+  }
   if (ev.type === "taken") return `Taken by ${esc(fname(ev.by))} from ${esc(fname(ev.from))}`;
   if (ev.type === "retaken") return `Retaken by ${esc(fname(ev.by))} from ${esc(fname(ev.from))}`;
   if (ev.type === "contested") return `${esc(fname(ev.by))} attacks; ${esc(fname(ev.from))} fights on`;
   return `${esc(fname(ev.by))} attack held off by ${esc(fname(ev.from))}`;
 }
 // Short faction names for the contact log: "WOLF ← FC".
-const SHORT = { CJF: "Falcon", CGB: "Bear", CSJ: "Jaguar", CSV: "Viper", CDS: "Shark", CHH: "Horses", CSR: "Raven", CCO: "Coyote", CIH: "Ice Hellion", CGS: "Goliath" };
+const SHORT = { CCS: "Sun-Tzu", CJF: "Falcon", CGB: "Bear", CSJ: "Jaguar", CSV: "Viper", CDS: "Shark", CHH: "Horses", CSR: "Raven", CCO: "Coyote", CIH: "Ice Hellion", CGS: "Goliath" };
 const short = (c) => (SHORT[c] || (isClan(c) ? fname(c).replace(/^Clan\s+/, "") : c)).toUpperCase();
 function evShort(ev) {
   if (ev.type === "taken") return `${short(ev.by)} ← ${short(ev.from)}`;
@@ -1167,7 +1205,7 @@ function renderPanels() {
   // Characters: where each one is now, with a box to show or hide them on the map.
   // Everyone is listed from the start; those who haven't appeared yet get a dimmed row,
   // so they can be switched off before they turn up.
-  const rowsT = trackers.map((t) => {
+  const rowList = trackers.map((t) => {
     const path = trackerPath(cur, t.id);
     if (!path.length) {
       const on = isShown(t.id);
@@ -1191,7 +1229,13 @@ function renderPanels() {
       ${trailBtn(t)}
       <button type="button" class="hist-btn${open ? " on" : ""}" data-hist="${esc(t.id)}" aria-expanded="${open}" aria-controls="${hid}" aria-label="Places ${esc(t.name)} has been (${path.length})" title="Places ${esc(t.name)} has been">${path.length}<span aria-hidden="true">${open ? "▴" : "▾"}</span></button>
     </div>${hist}`;
-  }).join("");
+  });
+  // Only the first few characters are listed until the reader asks for the rest.
+  const extra = rowList.length - TRACK_FEW;
+  const moreBtn = extra > 0
+    ? `<button type="button" class="track-more" aria-expanded="${trackMore}" title="${trackMore ? "List only the first " + TRACK_FEW : "List every tracked character"}">${trackMore ? "Show fewer ▴" : `Show ${extra} more ▾`}</button>`
+    : "";
+  const rowsT = (trackMore || extra <= 0 ? rowList : rowList.slice(0, TRACK_FEW)).join("") + moreBtn;
   $("nowWhere").innerHTML = rowsT
     ? `<div class="track-head"><button type="button" class="track-fold" aria-expanded="${trackOpen}" aria-controls="trackRows" title="${trackOpen ? "Hide" : "Show"} the tracked characters"><span class="caret" aria-hidden="true">${trackOpen ? "▾" : "▸"}</span>Tracking${trackOpen ? "" : `<em>${shownTrackers().filter((t) => trackerPath(cur, t.id).length).length} on the map</em>`}</button>${trackOpen ? trailAll() : ""}</div><div id="trackRows" class="track-rows"${trackOpen ? "" : " hidden"}>${rowsT}</div>`
     : "";
@@ -1592,7 +1636,8 @@ function searchWorlds(q) {
   q = normS(q).trim();
   if (!q) return [];
   const pre = [], sub = [];
-  for (const [i, a, b] of searchable) (a.startsWith(q) ? pre : b.includes(q) ? sub : null)?.push(i);
+  // Worlds nobody holds yet (Zertarum before the story finds it) stay out, so search can't spoil them.
+  for (const [i, a, b] of searchable) if (!HIDDEN.has(owner[i])) (a.startsWith(q) ? pre : b.includes(q) ? sub : null)?.push(i);
   const order = (x, y) => keyRank(x) - keyRank(y) || systems[x].n.localeCompare(systems[y].n);
   return [...pre.sort(order), ...sub.sort(order)].slice(0, 8);
 }
@@ -1855,6 +1900,13 @@ $("nowWhere").addEventListener("click", (e) => {
     try { localStorage.setItem(TRACK_OPEN_KEY, trackOpen ? "1" : "0"); } catch { /* keep for this visit */ }
     renderPanels();
     document.querySelector("#nowWhere .track-fold")?.focus();
+    return;
+  }
+  if (e.target.closest(".track-more")) {
+    trackMore = !trackMore;
+    try { localStorage.setItem(TRACK_MORE_KEY, trackMore ? "1" : "0"); } catch { /* keep for this visit */ }
+    renderPanels();
+    document.querySelector("#nowWhere .track-more")?.focus();
     return;
   }
   const ta = e.target.closest("[data-trail-all]");

@@ -127,6 +127,8 @@ html:not(.ready) .panel { transition: none; }
 .trail-all .seg button:hover { color: var(--accent); }
 .track-rows { display: flex; flex-direction: column; gap: 4px; }
 .track-rows[hidden] { display: none; }
+.track-more { min-height: 30px; border: 1px dashed rgba(255,255,255,.22); background: none; color: var(--muted); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.track-more:hover, .track-more:focus-visible { border-color: var(--accent); color: var(--accent); }
 .track-row { display: flex; align-items: stretch; gap: 0; }
 .track-row input { flex: none; width: 34px; height: auto; min-height: 34px; margin: 0; border: 1px solid rgba(255,255,255,.16); border-right: 0; background: rgba(255,255,255,.04); cursor: pointer; }
 .track-btn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; min-height: 34px; padding: 5px 10px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); letter-spacing: .06em; text-transform: uppercase; text-align: left; cursor: pointer; }
