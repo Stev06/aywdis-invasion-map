@@ -195,9 +195,10 @@ const mapSystems = systems.filter(keep);
 // Worlds the story adds that MegaMek doesn't have. They start "UND" (hidden) and the
 // timeline hands them over when the story brings them in. The position is a guess.
 const STORY_SYSTEMS = [
-  // Clan Diamond Shark's hidden base (ch40, settled ch51); the story gives no position, so it
-  // sits in empty space beyond Erewhon.
-  { n: "Zertarum", x: -245.85, y: 485.86, o: "UND" },
+  // Clan Diamond Shark's hidden base (ch40, settled ch51). The story gives no position; people
+  // move there from Erewhon, so it sits just beyond Erewhon, inside the Sharks' area on the
+  // post-REVIVAL map (which doesn't show it).
+  { n: "Zertarum", x: -199, y: 450, o: "UND" },
 ];
 for (const s of STORY_SYSTEMS) if (!mapSystems.some((m) => m.n === s.n)) mapSystems.push(s);
 mapSystems.sort((a, b) => a.n.localeCompare(b.n));

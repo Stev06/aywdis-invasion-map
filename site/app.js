@@ -6,7 +6,7 @@ const COLORS = {
   FC: "#f5c518", LA: "#f5c518", FS: "#f5c518",
   DC: "#e3262b", FWL: "#9b45b2", CC: "#1f8a3c", CCS: "#6f8f1f", SIC: "#b5e0b8", FRR: "#7fe9ee", CS: "#c3cad6",
   CW: "#f4b6c0", CJF: "#9be27c", CGB: "#1597e5", CSJ: "#dedede", CNC: "#fff23a", CSV: "#4ea29f",
-  CHH: "#22dcc2", CSR: "#a7c9f5", CSA: "#b52ce8", CDS: "#cfe0c6", CCO: "#8b5a2b", CIH: "#2f2fe8",
+  CHH: "#22dcc2", CSR: "#a7c9f5", CSA: "#b52ce8", CDS: "#2e6f8e", CCO: "#8b5a2b", CIH: "#2f2fe8",
   CB: "#9c7752", CBS: "#c9605d", CFM: "#d9773a", CCC: "#5d70e0",
 };
 const NAMES = { CCS: "Capellan Confederation (Sun-Tzu)", CDS: "Clan Diamond Shark", CHH: "Clan Hell's Horses", CS: "ComStar", IND: "Independent" };
@@ -17,8 +17,10 @@ const IS_ORDER = ["FC", "DC", "FRR", "FWL", "CC", "CCS", "SIC", "CS"];
 
 const R = 32;        // territory radius around a world on the edge of settled space, light years
 const R_INNER = 75;  // radius for worlds surrounded by others, so empty pockets inside a realm get filled
+const R_STORY = 20;  // radius for worlds the story adds that MegaMek doesn't have
 const SEG = 40;      // circle segments
-const HOLDING_GAP = 14; // light years of empty space between the Clans' pre-invasion Periphery worlds and their neighbours
+const HOLDING_GAP = 2.5;  // light years of empty space between the Clans' pre-invasion Periphery worlds and their neighbours...
+const HOLDING_GAP_PX = 7; // ...but never more than this many screen pixels, so it stays narrow when zoomed in
 const IS_RADIUS = 1000; // counts only worlds this close to Terra (skips Clan homeworlds)
 
 // ---------- Load data ----------
@@ -257,7 +259,7 @@ for (let i = 0; i < N; i++) {
   if (!active[i]) continue;
   const angles = [];
   near(SX[i], SY[i], (j) => {
-    if (j === i || !active[j]) return;
+    if (j === i || !active[j] || startOwner[j] === "UND") return; // story-added worlds don't count
     const dx = SX[j] - SX[i], dy = SY[j] - SY[i];
     if (dx * dx + dy * dy < 100 * 100) angles.push(Math.atan2(dy, dx));
   });
@@ -265,12 +267,17 @@ for (let i = 0; i < N; i++) {
   let gap = angles.length ? 2 * Math.PI - (angles[angles.length - 1] - angles[0]) : 2 * Math.PI;
   for (let k = 1; k < angles.length; k++) gap = Math.max(gap, angles[k] - angles[k - 1]);
   RAD[i] = gap < (100 * Math.PI) / 180 ? R_INNER : R;
+  // Worlds the story adds (Zertarum) are placed by guess, so they keep a small area of their own.
+  if (startOwner[i] === "UND") RAD[i] = R_STORY;
 }
 // Worlds a Clan already held when the map starts: the Periphery pockets taken before the
 // invasion. Their territory stops short of other worlds' so they read as separate holdings,
 // not part of the Inner Sphere realms (or of the Clans' later conquests).
 const holding = new Uint8Array(N);
-for (let i = 0; i < N; i++) holding[i] = isClan(startOwner[i]) ? 1 : 0;
+// A world the story brings in later (hidden at the start) counts too if a Clan is its first owner,
+// like Zertarum, so no border is drawn between it and the pocket around it.
+const firstOwner = (i) => ownersByStep.find((o) => !HIDDEN.has(o[i]))?.[i];
+for (let i = 0; i < N; i++) holding[i] = isClan(startOwner[i]) || (HIDDEN.has(startOwner[i]) && isClan(firstOwner(i))) ? 1 : 0;
 // Clan space: Clan worlds more than 560 ly from Terra (the homeworlds and the stations on the
 // way). They are drawn, but left out of the worlds-held counts and of the All view.
 const clanSpace = new Uint8Array(N);
@@ -308,11 +315,11 @@ for (let i = 0; i < N; i++) {
   cellPath[i] = p;
 }
 
-// The gap is painted over the pockets' side of each edge they share with another world:
-// holdingPath is the pockets' area (the paint stays inside it), gapEdges the shared edges
-// with how wide a band to paint on each. Inside a pocket nothing is cut, so it stays solid.
+// The old border: where a pocket meets a world that wasn't Clan-held at the start, a narrow gap
+// of even width is painted on the pocket's side (holdingPath keeps the paint inside the pockets),
+// and a dashed line runs along the edge. Inside a pocket nothing is cut, so it stays solid.
 const holdingPath = new Path2D();
-const gapEdges = [];
+const holdingSegs = [];
 for (let i = 0; i < N; i++) {
   if (!holding[i]) continue;
   holdingPath.addPath(cellPath[i]);
@@ -320,12 +327,64 @@ for (let i = 0; i < N; i++) {
   for (let k = 0; k < px.length; k++) {
     const j = pt[k];
     if (j < 0 || holding[j]) continue;
-    const half = Math.hypot(SX[j] - SX[i], SY[j] - SY[i]) / 2; // the world's distance to this edge
     const k2 = (k + 1) % px.length;
-    gapEdges.push([px[k], -py[k], px[k2], -py[k2], 2 * Math.max(0, Math.min(HOLDING_GAP, half - 5))]);
+    holdingSegs.push([px[k], -py[k], px[k2], -py[k2]]);
   }
 }
-
+// Join the edges end to end into long lines, so the dashes run on without restarting at every corner.
+const holdingEdge = chainSegments(holdingSegs);
+function chainSegments(segs) {
+  const key = (x, y) => `${Math.round(x * 100)},${Math.round(y * 100)}`;
+  const ends = new Map(); // point -> segment indexes touching it
+  segs.forEach(([x1, y1, x2, y2], s) => {
+    for (const p of [key(x1, y1), key(x2, y2)]) { if (!ends.has(p)) ends.set(p, []); ends.get(p).push(s); }
+  });
+  const used = new Uint8Array(segs.length);
+  const path = new Path2D();
+  const walk = (x, y, line) => {
+    for (;;) {
+      const next = (ends.get(key(x, y)) || []).find((s) => !used[s]);
+      if (next === undefined) return;
+      used[next] = 1;
+      const [a, b, c, d] = segs[next];
+      [x, y] = key(a, b) === key(x, y) ? [c, d] : [a, b];
+      line.push([x, y]);
+    }
+  };
+  // Start at loose ends first, so open lines are walked from one end.
+  const order = [...segs.keys()].sort((s, t) => {
+    const loose = (q) => (ends.get(key(segs[q][0], segs[q][1])).length === 1 || ends.get(key(segs[q][2], segs[q][3])).length === 1 ? 0 : 1);
+    return loose(s) - loose(t);
+  });
+  for (const s of order) {
+    if (used[s]) continue;
+    used[s] = 1;
+    let [x1, y1, x2, y2] = segs[s];
+    if (ends.get(key(x1, y1)).length !== 1 && ends.get(key(x2, y2)).length === 1) [x1, y1, x2, y2] = [x2, y2, x1, y1];
+    const line = [[x1, y1], [x2, y2]];
+    walk(x2, y2, line);
+    const back = [];
+    walk(x1, y1, back);
+    const pts = [...back.reverse(), ...line];
+    path.moveTo(pts[0][0], pts[0][1]);
+    for (let n = 1; n < pts.length; n++) path.lineTo(pts[n][0], pts[n][1]);
+  }
+  return path;
+}
+// A world the story adds starts hidden; until it appears, its area takes the colour of the
+// nearest world it borders (Zertarum: Erewhon), so the map looks the same as without it.
+const storyHost = new Int32Array(N).fill(-1);
+for (let i = 0; i < N; i++) {
+  if (!active[i] || startOwner[i] !== "UND") continue;
+  let best = Infinity;
+  for (const j of new Set(cells[i].pt)) {
+    if (j < 0) continue;
+    const d = Math.hypot(SX[j] - SX[i], SY[j] - SY[i]);
+    if (d < best) { best = d; storyHost[i] = j; }
+  }
+}
+// Who a world's area is drawn for: its owner, or while a story world is hidden, its host's owner.
+const areaOwner = (i, o = owner) => (HIDDEN.has(o[i]) && storyHost[i] >= 0 ? o[storyHost[i]] : o[i]);
 let cur = -1;          // -1 = before invasion
 let owner = startOwner;
 // The chapter on screen; before the first step it is the chapter before it.
@@ -424,19 +483,19 @@ function rebuildTerritory(skip) {
   }
   factionPaths = new Map();
   for (let i = 0; i < N; i++) {
-    const c = owner[i];
+    const c = areaOwner(i);
     if (HIDDEN.has(c) || (skip && skip.has(i))) continue;
     if (!factionPaths.has(c)) factionPaths.set(c, new Path2D());
     factionPaths.get(c).addPath(cellPath[i]);
   }
   borderPath = new Path2D();
   for (let i = 0; i < N; i++) {
-    const c = owner[i];
+    const c = areaOwner(i);
     if (HIDDEN.has(c)) continue;
     const { px, py, pt } = cells[i];
     for (let k = 0; k < px.length; k++) {
       const t = pt[k];
-      if (t !== -1 && owner[t] === c) continue;
+      if (t !== -1 && areaOwner(t) === c) continue;
       const k2 = (k + 1) % px.length;
       borderPath.moveTo(px[k], -py[k]);
       borderPath.lineTo(px[k2], -py[k2]);
@@ -562,22 +621,32 @@ function drawBase(now) {
     if (t >= 1) { anim = null; rebuildTerritory(); }
   }
   bctx.globalAlpha = 1;
-  if (gapEdges.length) {
-    bctx.save();
-    bctx.clip(holdingPath);
-    bctx.strokeStyle = "#080b10"; // the map background
-    bctx.lineCap = "round";
-    for (const [x1, y1, x2, y2, w] of gapEdges) {
-      if (!w) continue;
-      bctx.lineWidth = w;
-      bctx.beginPath(); bctx.moveTo(x1, y1); bctx.lineTo(x2, y2); bctx.stroke();
-    }
-    bctx.restore();
-  }
+  // The old border around the Clans' pre-invasion pockets: an even gap on the pocket side,
+  // then (after the ordinary borders) a white dashed line on a dark casing, sized in screen pixels.
+  bctx.save();
+  bctx.lineCap = "round";
+  bctx.lineJoin = "round";
+  bctx.clip(holdingPath);
+  bctx.strokeStyle = "#080b10"; // the map background
+  bctx.lineWidth = (2 * Math.max(1.5, Math.min(HOLDING_GAP_PX, HOLDING_GAP * k))) / k;
+  bctx.stroke(holdingEdge);
+  bctx.restore();
   bctx.strokeStyle = "rgba(3,5,9,0.95)";
   bctx.lineWidth = Math.max(0.9, Math.min(2.2, k * 0.5)) / k;
   bctx.lineJoin = "round";
   bctx.stroke(borderPath);
+  // The dashes go over the ordinary borders, which often run along the same edge.
+  bctx.save();
+  bctx.lineCap = "round";
+  bctx.strokeStyle = "rgba(8,11,16,0.9)";
+  bctx.lineWidth = 5 / k;
+  bctx.stroke(holdingEdge);
+  bctx.setLineDash([8 / k, 5 / k]);
+  bctx.lineCap = "butt";
+  bctx.strokeStyle = "rgba(255,255,255,0.95)";
+  bctx.lineWidth = 2.2 / k;
+  bctx.stroke(holdingEdge);
+  bctx.restore();
   // Corridor ribbons: a dark edge where they cross other territory, then the Clan's colour.
   if (ribbonPaths.size) {
     const edge = bctx.lineWidth;
@@ -1122,11 +1191,8 @@ function setStep(next, { animate = true } = {}) {
   contestedNow = contestedByStep[next + 1];
   const changed = [];
   for (let i = 0; i < N; i++) {
-    if (prevOwner[i] !== owner[i]) changed.push({
-      i,
-      from: HIDDEN.has(prevOwner[i]) ? null : hexRgb(fcolor(prevOwner[i])),
-      to: HIDDEN.has(owner[i]) ? null : hexRgb(fcolor(owner[i])),
-    });
+    const a = areaOwner(i, prevOwner), b = areaOwner(i);
+    if (a !== b) changed.push({ i, from: HIDDEN.has(a) ? null : hexRgb(fcolor(a)), to: HIDDEN.has(b) ? null : hexRgb(fcolor(b)) });
   }
   cur = next;
   refreshKeys(curChapter());
@@ -1396,6 +1462,7 @@ function renderPanels() {
     ob += CAPITAL_ORDER.map((c) => `<div class="keyrow">${KEY_ICON({ capital: c })}${esc(keystones.capitals?.[c] || c)}</div>`).join("");
     ob += TIER_ORDER.map((t) => `<div class="keyrow">${KEY_ICON({ tier: t })}${esc(keystones.tiers?.[t] || t)}</div>`).join("");
   }
+  ob += `<div class="keyrow"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7H13" stroke="#080b10" stroke-width="4"/><path d="M1 7H13" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 2"/></svg>Edge of the Clans' pre-invasion Periphery worlds</div>`;
   ob += `<h3>Grid and jumps</h3>`;
   ob += `<div class="keyrow"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1H13V13H1ZM7 1V13M1 7H13" fill="none" stroke="#aab2bd" stroke-width="1"/></svg>1 square = 30 ly, one jump</div>`;
   ob += `<div class="keyrow"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="rgba(255,64,64,.15)" stroke="${JUMP_RED}" stroke-width="1.6" stroke-dasharray="3 2"/></svg>Click a world: its one-jump range</div>`;
