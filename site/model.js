@@ -1,0 +1,450 @@
+// The map's data and geometry, with no DOM: app.js draws from it, and tests/ check it under Node.
+// Everything here is a plain function of its arguments.
+
+// Owners that aren't drawn: undiscovered (a world the story adds later) and abandoned.
+export const HIDDEN = new Set(["UND", "ABN"]);
+
+// Data names can carry aliases, e.g. "Star's End (Novo Cressidas)"; show the short form.
+export const disp = (n) => n.replace(/\s*\(.*\)\s*$/, "");
+
+// Name -> index, under the full name and the short form (the full name wins a clash).
+export function nameIndex(systems) {
+  const byName = new Map(systems.map((s, i) => [s.n, i]));
+  systems.forEach((s, i) => { const d = disp(s.n); if (!byName.has(d)) byName.set(d, i); });
+  return byName;
+}
+
+// Runs of chapters with the same wave, as {label, a, b} (first and last step index).
+export function buildWaves(steps) {
+  const waves = [];
+  steps.forEach((st, si) => {
+    const w = waves[waves.length - 1];
+    if (st.wave && w && w.label === st.wave && w.b === si - 1) w.b = si;
+    else if (st.wave) waves.push({ label: st.wave, a: si, b: si });
+  });
+  return waves;
+}
+
+// Who holds each world after each chapter, which fights are still going on, and each world's history.
+// ownersByStep[0] is the start; ownersByStep[s + 1] is after step s. Same for contestedByStep
+// (world -> attacker). Sets ev.i on each event it can place. Unknown worlds are passed to warn.
+export function computeTimeline(startOwner, steps, byName, warn = () => {}) {
+  const ownersByStep = [startOwner];
+  const contestedByStep = [new Map()];
+  const worldEvents = new Map(); // world index -> [{step, ev}]
+  const log = (i, si, ev) => { if (!worldEvents.has(i)) worldEvents.set(i, []); worldEvents.get(i).push({ step: si, ev }); };
+  steps.forEach((st, si) => {
+    const o = ownersByStep[si].slice();
+    const fight = new Map(contestedByStep[si]);
+    for (const ev of st.events || []) {
+      const i = byName.get(ev.world);
+      if (i === undefined) { warn(`Unknown world in timeline: ${ev.world}`); continue; }
+      ev.i = i;
+      if (ev.type === "taken" || ev.type === "retaken") o[i] = ev.by;
+      // "contested" marks a fight still going on; any later event on the world settles it.
+      if (ev.type === "contested") fight.set(i, ev.by); else fight.delete(i);
+      log(i, si, ev);
+    }
+    // Quiet hand-overs (a treaty, a new state, a hidden base settled): owners change, but they
+    // aren't fights, so they stay out of the contact log and only show in the world's history.
+    for (const t of st.transfers || []) {
+      const i = byName.get(t.world);
+      if (i === undefined) { warn(`Unknown world in timeline: ${t.world}`); continue; }
+      const ev = { type: "transfer", date: st.date, world: t.world, by: t.to, from: o[i], note: t.note, i };
+      o[i] = t.to;
+      fight.delete(i);
+      log(i, si, ev);
+    }
+    ownersByStep.push(o);
+    contestedByStep.push(fight);
+  });
+  return { ownersByStep, contestedByStep, worldEvents };
+}
+
+// Important-world entries as [index, entry]. An entry may hold only for some chapters
+// ("from" / "until", both included), so a world's marker can change as the story goes on.
+export function keystoneEntries(worlds, byName, warn = () => {}) {
+  const out = [];
+  for (const kw of worlds || []) {
+    const i = byName.get(kw.world);
+    if (i === undefined) { warn(`Unknown keystone world: ${kw.world}`); continue; }
+    out.push([i, kw]);
+  }
+  return out;
+}
+// The entries that hold at chapter ch, by world index.
+export function keysAt(entries, ch) {
+  const m = new Map();
+  for (const [i, kw] of entries) if ((kw.from ?? -Infinity) <= ch && ch <= (kw.until ?? Infinity)) m.set(i, kw);
+  return m;
+}
+
+// A step's chapter number; steps without one count from 1.
+export const chapterNum = (steps, si) => steps[si].chapter ?? si + 1;
+// The chapter on screen at step cur; before the first step it is the chapter before it.
+export const chapterAt = (steps, cur) => (cur < 0 ? (steps[0]?.chapter ?? 1) - 1 : chapterNum(steps, cur));
+// The last step the reader may see: readTo is null (not asked yet), "all", or a chapter number as text.
+export function limitIndex(steps, readTo) {
+  if (readTo === null || readTo === "all") return steps.length - 1;
+  const n = Number(readTo);
+  if (!Number.isFinite(n)) return -1; // something we didn't write: show nothing past the start
+  let last = -1;
+  steps.forEach((st, si) => { if (chapterNum(steps, si) <= n) last = si; });
+  return last;
+}
+// The step a "#42" link asks for: its index, -1 if no step has that chapter, null without a number.
+export function stepForHash(steps, hash) {
+  const n = parseInt(String(hash).replace(/^#/, ""), 10);
+  if (!Number.isFinite(n)) return null;
+  return steps.findIndex((st, si) => chapterNum(steps, si) === n);
+}
+
+// Tracked characters (KaTanya, Victor, ...): [{id, name, label, color}], and each one's moves in
+// order with the step they happen in (-1 = start): routes, id -> [{i, step, ...move}]. Older data
+// with a single "tracker" still works. A move or plot point names its character with "who" (moves)
+// or "tracker" (plot); none, or an id nobody has, means the first.
+export function buildTrackers(timeline, byName, colors, warn = () => {}) {
+  const list = timeline.trackers || (timeline.tracker ? [{ id: "main", ...timeline.tracker }] : []);
+  const trackers = list.map((t, n) => ({ id: t.id || `t${n}`, name: t.name, label: t.short || t.name, color: t.color || colors[n % colors.length] }));
+  const byId = new Map(trackers.map((t) => [t.id, t]));
+  const whoOf = (v) => (typeof v === "string" ? byId.get(v) : null) || trackers[0];
+  const routes = new Map(trackers.map((t) => [t.id, []]));
+  const add = (moves, step) => (moves || []).forEach((m) => {
+    const i = byName.get(m.world);
+    if (i === undefined) { warn(`Unknown tracker world: ${m.world}`); return; }
+    routes.get(whoOf(m.who)?.id)?.push({ i, step, ...m });
+  });
+  add(timeline.start?.moves, -1);
+  (timeline.steps || []).forEach((st, k) => add(st.moves, k));
+  return { trackers, byId, whoOf, routes };
+}
+
+// GIF camera: keep the previous view when the next would fit inside it without zooming in by
+// 1.6 times or more, so small shifts between chapters don't jolt the picture. Views are {k, cx, cy}
+// for a w by h picture; returns a new list.
+export function steadyViews(views, w, h) {
+  const out = views.slice();
+  for (let n = 1; n < out.length; n++) {
+    const a = out[n - 1], b = out[n];
+    const hw = w / 2 / b.k, hh = h / 2 / b.k, aw = w / 2 / a.k, ah = h / 2 / a.k;
+    const inside = b.cx - hw >= a.cx - aw && b.cx + hw <= a.cx + aw && b.cy - hh >= a.cy - ah && b.cy + hh <= a.cy + ah;
+    if (inside && b.k / a.k < 1.6) out[n] = a;
+  }
+  return out;
+}
+
+// ---------- Geometry: each world's territory = circle clipped by bisectors ----------
+
+// Clip polygon (px, py) to the half-plane nx*x + ny*y <= c. pt[k] tags edge k (the neighbour it
+// faces, -1 for none); new edges on the cut line get tagNew.
+export function clip(px, py, pt, nx, ny, c, tagNew) {
+  const ox = [], oy = [], ot = [], n = px.length;
+  for (let k = 0; k < n; k++) {
+    const k2 = (k + 1) % n;
+    const x1 = px[k], y1 = py[k], x2 = px[k2], y2 = py[k2];
+    const d1 = nx * x1 + ny * y1 - c, d2 = nx * x2 + ny * y2 - c;
+    if (d1 <= 0) {
+      ox.push(x1); oy.push(y1); ot.push(pt[k]);
+      if (d2 > 0) { const t = d1 / (d1 - d2); ox.push(x1 + (x2 - x1) * t); oy.push(y1 + (y2 - y1) * t); ot.push(tagNew); }
+    } else if (d2 <= 0) {
+      const t = d1 / (d1 - d2); ox.push(x1 + (x2 - x1) * t); oy.push(y1 + (y2 - y1) * t); ot.push(pt[k]);
+    }
+  }
+  return [ox, oy, ot];
+}
+
+// A grid for "worlds near (x, y)": calls fn(j) for every world in the 3x3 block of cells of size g.
+export function makeNear(SX, SY, g) {
+  const grid = new Map();
+  const key = (gx, gy) => gx * 100003 + gy;
+  for (let i = 0; i < SX.length; i++) {
+    const k = key(Math.floor(SX[i] / g), Math.floor(SY[i] / g));
+    if (!grid.has(k)) grid.set(k, []);
+    grid.get(k).push(i);
+  }
+  return (x, y, fn) => {
+    const gx = Math.floor(x / g), gy = Math.floor(y / g);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+      const list = grid.get(key(gx + a, gy + b));
+      if (list) for (const j of list) fn(j);
+    }
+  };
+}
+
+export const GEOMETRY = {
+  R: 32,        // territory radius around a world on the edge of settled space, light years
+  R_INNER: 75,  // radius for worlds surrounded by others, so empty pockets inside a realm get filled
+  R_STORY: 20,  // radius for worlds the story adds that MegaMek doesn't have
+  SEG: 40,      // circle segments
+  CLAN_SPACE: 560, // Clan worlds held at the start beyond this far from Terra are "Clan space"
+};
+
+// Territory cells and the old Clan border. positions: [{x, y}]; isClan(code) -> bool.
+// Returns, by world index: active (ever drawn), RAD, holding (a Clan pocket world at the start),
+// clanSpace, cells ({px, py, pt}: polygon in map coordinates, pt = neighbour across each edge or -1),
+// storyHost (for a world the story adds: the neighbour whose colour it takes while hidden, else -1);
+// and holdingSegs, the edges between pocket worlds and the rest ([x1, y1, x2, y2], y flipped for the canvas).
+export function buildGeometry(positions, startOwner, ownersByStep, isClan, opts = {}) {
+  const { R, R_INNER, R_STORY, SEG, CLAN_SPACE } = { ...GEOMETRY, ...opts };
+  const N = positions.length;
+  const SX = new Float64Array(N), SY = new Float64Array(N);
+  positions.forEach((s, i) => { SX[i] = s.x; SY[i] = s.y; });
+  const near = makeNear(SX, SY, 2 * R_INNER);
+  // Worlds that are never owned (abandoned/undiscovered) get no territory, so they don't punch holes.
+  const active = new Uint8Array(N);
+  for (let i = 0; i < N; i++) active[i] = ownersByStep.some((o) => !HIDDEN.has(o[i])) ? 1 : 0;
+  const isStory = (i) => startOwner[i] === "UND";
+  // A world counts as "inner" when it has neighbours within 100 ly on every side
+  // (no empty arc wider than 100 degrees). Inner worlds get the larger radius.
+  const RAD = new Float64Array(N);
+  for (let i = 0; i < N; i++) {
+    if (!active[i]) continue;
+    const angles = [];
+    near(SX[i], SY[i], (j) => {
+      if (j === i || !active[j] || isStory(j)) return; // story-added worlds don't count
+      const dx = SX[j] - SX[i], dy = SY[j] - SY[i];
+      if (dx * dx + dy * dy < 100 * 100) angles.push(Math.atan2(dy, dx));
+    });
+    angles.sort((a, b) => a - b);
+    let gap = angles.length ? 2 * Math.PI - (angles[angles.length - 1] - angles[0]) : 2 * Math.PI;
+    for (let k = 1; k < angles.length; k++) gap = Math.max(gap, angles[k] - angles[k - 1]);
+    RAD[i] = gap < (100 * Math.PI) / 180 ? R_INNER : R;
+    // Worlds the story adds (Zertarum) are placed by guess, so they keep a small area of their own.
+    if (isStory(i)) RAD[i] = R_STORY;
+  }
+  // Worlds a Clan already held when the map starts: the Periphery pockets taken before the invasion.
+  // A world the story brings in later counts too if a Clan is its first owner (Zertarum).
+  const firstOwner = (i) => ownersByStep.find((o) => !HIDDEN.has(o[i]))?.[i];
+  const holding = new Uint8Array(N);
+  for (let i = 0; i < N; i++) holding[i] = isClan(startOwner[i]) || (HIDDEN.has(startOwner[i]) && isClan(firstOwner(i))) ? 1 : 0;
+  // Clan space: the homeworlds and the stations on the way. Drawn, but left out of counts and of All.
+  const clanSpace = new Uint8Array(N);
+  for (let i = 0; i < N; i++) clanSpace[i] = holding[i] && SX[i] ** 2 + SY[i] ** 2 > CLAN_SPACE ** 2 ? 1 : 0;
+
+  const cells = new Array(N);
+  for (let i = 0; i < N; i++) {
+    if (!active[i]) { cells[i] = { px: [], py: [], pt: [] }; continue; }
+    let px = [], py = [], pt = [];
+    for (let s = 0; s < SEG; s++) {
+      const a = (s / SEG) * Math.PI * 2;
+      px.push(SX[i] + RAD[i] * Math.cos(a)); py.push(SY[i] + RAD[i] * Math.sin(a)); pt.push(-1);
+    }
+    near(SX[i], SY[i], (j) => {
+      if (j === i || px.length === 0 || !active[j]) return;
+      const dx = SX[j] - SX[i], dy = SY[j] - SY[i];
+      const d2 = dx * dx + dy * dy;
+      if (d2 >= (RAD[i] + RAD[j]) ** 2) return;
+      if (d2 === 0) { if (j < i) px = py = pt = []; return; } // two worlds on one spot: the first keeps it
+      const mx = (SX[i] + SX[j]) / 2, my = (SY[i] + SY[j]) / 2;
+      [px, py, pt] = clip(px, py, pt, dx, dy, dx * mx + dy * my, j);
+    });
+    cells[i] = { px, py, pt };
+  }
+  sharedEdges(cells);
+
+  // The old border: edges between a pocket world and one that wasn't Clan-held at the start.
+  const holdingSegs = [];
+  for (let i = 0; i < N; i++) {
+    if (!holding[i]) continue;
+    const { px, py, pt } = cells[i];
+    for (let k = 0; k < px.length; k++) {
+      const j = pt[k];
+      if (j < 0 || holding[j]) continue;
+      const k2 = (k + 1) % px.length;
+      holdingSegs.push([px[k], -py[k], px[k2], -py[k2]]);
+    }
+  }
+
+  // A world the story adds starts hidden; until it appears, its area takes the colour of the
+  // nearest world it borders (Zertarum: Erewhon), so the map looks the same as without it.
+  const storyHost = new Int32Array(N).fill(-1);
+  for (let i = 0; i < N; i++) {
+    if (!active[i] || !isStory(i)) continue;
+    let best = Infinity;
+    for (const j of new Set(cells[i].pt)) {
+      if (j < 0) continue;
+      const d = Math.hypot(SX[j] - SX[i], SY[j] - SY[i]);
+      if (d < best) { best = d; storyHost[i] = j; }
+    }
+  }
+  return { SX, SY, near, active, RAD, holding, clanSpace, cells, holdingSegs, storyHost };
+}
+
+// The cut along the bisector of worlds i and j is tagged j in i's cell, but j's own area can stop short
+// of it (a smaller circle, or a third world cutting in), and then i faces empty space or that third
+// world there. Keep the tag only on the stretch j's cell also has (tagged i); the rest becomes an outer
+// edge (-1). Both sides then agree, so borders are drawn where owners differ and never inside a realm.
+// Changes cells in place, adding corners where an edge is split.
+export function sharedEdges(cells) {
+  const out = cells.map(({ px, py, pt }, i) => {
+    const ox = [], oy = [], ot = [];
+    for (let k = 0; k < px.length; k++) {
+      const j = pt[k], k2 = (k + 1) % px.length;
+      ox.push(px[k]); oy.push(py[k]);
+      if (j < 0) { ot.push(-1); continue; }
+      const ax = px[k], ay = py[k], dx = px[k2] - ax, dy = py[k2] - ay, L2 = dx * dx + dy * dy;
+      if (!(L2 > 0)) { ot.push(-1); continue; }
+      // Where along this edge (0..1) j's matching edges lie.
+      const spans = [];
+      const c = cells[j];
+      for (let m = 0; m < c.px.length; m++) {
+        if (c.pt[m] !== i) continue;
+        const m2 = (m + 1) % c.px.length;
+        let t1 = ((c.px[m] - ax) * dx + (c.py[m] - ay) * dy) / L2, t2 = ((c.px[m2] - ax) * dx + (c.py[m2] - ay) * dy) / L2;
+        if (t1 > t2) [t1, t2] = [t2, t1];
+        t1 = Math.max(0, t1); t2 = Math.min(1, t2);
+        if (t2 > t1) spans.push([t1, t2]);
+      }
+      spans.sort((a, b) => a[0] - b[0]);
+      const eps = 0.01 / Math.sqrt(L2); // pieces shorter than 0.01 ly are rounding
+      const pieces = []; // [start, tag], the first starting at 0
+      let pos = 0;
+      for (const [a, b] of spans) {
+        if (b <= pos + eps) continue;
+        if (a > pos + eps) pieces.push([pos, -1], [a, j]);
+        else if (pieces[pieces.length - 1]?.[1] !== j) pieces.push([pos, j]);
+        pos = b;
+      }
+      if (1 - pos > eps) pieces.push([pos, -1]);
+      if (!pieces.length) pieces.push([0, spans.length ? j : -1]); // an edge shorter than 0.01 ly
+      ot.push(pieces[0][1]);
+      for (const [t, tag] of pieces.slice(1)) { ox.push(ax + dx * t); oy.push(ay + dy * t); ot.push(tag); }
+    }
+    return { px: ox, py: oy, pt: ot };
+  });
+  out.forEach((c, i) => { cells[i] = c; });
+  return cells;
+}
+
+// Who a world's area is drawn for under owners o: its owner, or while a story world is hidden, its host's.
+export const areaOwnerOf = (storyHost, o, i) => (HIDDEN.has(o[i]) && storyHost[i] >= 0 ? o[storyHost[i]] : o[i]);
+
+// Join segments [x1, y1, x2, y2] that meet end to end into polylines (arrays of [x, y]), so a
+// dashed stroke runs on without restarting at every corner. Open lines are walked from one end.
+export function chainLines(segs) {
+  const key = (x, y) => `${Math.round(x * 100)},${Math.round(y * 100)}`;
+  const ends = new Map(); // point -> segment indexes touching it
+  segs.forEach(([x1, y1, x2, y2], s) => {
+    for (const p of [key(x1, y1), key(x2, y2)]) { if (!ends.has(p)) ends.set(p, []); ends.get(p).push(s); }
+  });
+  const used = new Uint8Array(segs.length);
+  const walk = (x, y, line) => {
+    for (;;) {
+      const here = key(x, y);
+      const next = (ends.get(here) || []).find((s) => !used[s]);
+      if (next === undefined) return;
+      used[next] = 1;
+      const [a, b, c, d] = segs[next];
+      [x, y] = key(a, b) === here ? [c, d] : [a, b];
+      line.push([x, y]);
+    }
+  };
+  const loose = (q) => ends.get(key(segs[q][0], segs[q][1])).length === 1 || ends.get(key(segs[q][2], segs[q][3])).length === 1;
+  const order = [...segs.keys()].sort((s, t) => (loose(s) ? 0 : 1) - (loose(t) ? 0 : 1));
+  const lines = [];
+  for (const s of order) {
+    if (used[s]) continue;
+    used[s] = 1;
+    let [x1, y1, x2, y2] = segs[s];
+    if (ends.get(key(x1, y1)).length !== 1 && ends.get(key(x2, y2)).length === 1) [x1, y1, x2, y2] = [x2, y2, x1, y1];
+    const line = [[x1, y1], [x2, y2]];
+    walk(x2, y2, line);
+    const back = [];
+    walk(x1, y1, back);
+    lines.push([...back.reverse(), ...line]);
+  }
+  return lines;
+}
+
+// Each cell's bounding box in canvas coordinates (y flipped), [x0, y0, x1, y1] per world; empty cells get NaN.
+export function cellBounds(cells) {
+  const b = new Float64Array(cells.length * 4).fill(NaN);
+  cells.forEach(({ px, py }, i) => {
+    if (!px.length) return;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let k = 0; k < px.length; k++) { x0 = Math.min(x0, px[k]); x1 = Math.max(x1, px[k]); y0 = Math.min(y0, -py[k]); y1 = Math.max(y1, -py[k]); }
+    b.set([x0, y0, x1, y1], i * 4);
+  });
+  return b;
+}
+// Whether cell i's box meets the box (x0, y0)-(x1, y1), in the same coordinates. NaN boxes never do.
+export const cellInBox = (b, i, x0, y0, x1, y1) => b[i * 4] <= x1 && b[i * 4 + 2] >= x0 && b[i * 4 + 1] <= y1 && b[i * 4 + 3] >= y0;
+
+// Split worlds into batches of at most size, each from one part of the map (tiles of tile ly,
+// in rows), so each batch can be filled as one small path and skipped when it is off screen.
+// Big paths are what Firefox on Android sometimes failed to draw, leaving a realm black.
+export function batchCells(idx, SX, SY, size = 64, tile = 120) {
+  const t = (i) => [Math.floor(SY[i] / tile), Math.floor(SX[i] / tile)];
+  const sorted = [...idx].sort((a, b) => { const [ra, ca] = t(a), [rb, cb] = t(b); return ra - rb || ca - cb || a - b; });
+  const out = [];
+  for (let n = 0; n < sorted.length; n += size) out.push(sorted.slice(n, n + size));
+  return out;
+}
+// The box around a batch of cells, from cellBounds.
+export function unionBounds(b, idx) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const i of idx) {
+    if (Number.isNaN(b[i * 4])) continue;
+    x0 = Math.min(x0, b[i * 4]); y0 = Math.min(y0, b[i * 4 + 1]); x1 = Math.max(x1, b[i * 4 + 2]); y1 = Math.max(y1, b[i * 4 + 3]);
+  }
+  return [x0, y0, x1, y1];
+}
+// Whether box a ([x0, y0, x1, y1]) meets box b.
+export const boxesMeet = (a, b) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
+
+// Worlds held per faction (inside the Inner Sphere area, outside Clan space), for the order of battle.
+export function heldCounts(own, SX, SY, clanSpace, radius) {
+  const held = new Map();
+  for (let i = 0; i < own.length; i++) {
+    const c = own[i];
+    if (HIDDEN.has(c) || clanSpace[i] || SX[i] * SX[i] + SY[i] * SY[i] > radius * radius) continue;
+    held.set(c, (held.get(c) || 0) + 1);
+  }
+  return held;
+}
+
+// A box around worlds pts, at least about 260 by 180 light years so a single world keeps its surroundings.
+export function boxAround(pts, SX, SY) {
+  if (!pts.length) return null;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const i of pts) { x0 = Math.min(x0, SX[i]); x1 = Math.max(x1, SX[i]); y0 = Math.min(y0, SY[i]); y1 = Math.max(y1, SY[i]); }
+  const grow = (a, b, min) => { const d = Math.max(0, min - (b - a)) / 2; return [a - d, b + d]; };
+  [x0, x1] = grow(x0 - 40, x1 + 40, 260);
+  [y0, y1] = grow(y0 - 40, y1 + 40, 180);
+  return [x0, y0, x1, y1];
+}
+// The view that fits box (x0, y0)-(x1, y1) into w by h pixels.
+export function fitBox(x0, y0, x1, y1, w, h) {
+  const k = Math.min(w / (x1 - x0), h / (y1 - y0));
+  return { k, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+}
+
+// ---------- Text and colour ----------
+export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+// "3052-06-15" -> "15 June 3052"; "" for no date.
+export function fmtDate(d) {
+  if (!d) return "";
+  const [y, m, day] = d.split("-").map(Number);
+  if (!y || !m || !day || !MONTHS[m - 1]) return d;
+  return `${day} ${MONTHS[m - 1]} ${y}`;
+}
+export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// For search: lower case, no accents, letters, digits and spaces only.
+export const normS = (t) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]/g, "");
+// Search: worlds whose short name starts with q come first, then any whose name contains it.
+// entries: [index, normalised short name, normalised full name]; skip(i) leaves a world out;
+// rank(i) orders within each group (lower first), then the name.
+export function matchWorlds(q, entries, names, { skip = () => false, rank = () => 0, max = 8 } = {}) {
+  q = normS(q).trim();
+  if (!q) return [];
+  const pre = [], sub = [];
+  for (const [i, a, b] of entries) if (!skip(i)) (a.startsWith(q) ? pre : b.includes(q) ? sub : null)?.push(i);
+  const order = (x, y) => rank(x) - rank(y) || names[x].localeCompare(names[y]);
+  return [...pre.sort(order), ...sub.sort(order)].slice(0, max);
+}
+export const hexRgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
+// The solid colour hex gives when painted at alpha over bg, as "rgb(r,g,b)".
+export const blendOver = (hex, alpha, bg) => {
+  const a = hexRgb(hex), b = hexRgb(bg);
+  return `rgb(${a.map((v, n) => Math.round(v * alpha + b[n] * (1 - alpha))).join(",")})`;
+};

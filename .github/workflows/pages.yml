@@ -26,9 +26,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Check the data
         run: node tools/check-data.mjs
+      # tests/ (node:test, nothing to install): the map's logic, the real data and how the files fit together.
+      - name: Run the tests
+        run: node --test tests/*.test.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

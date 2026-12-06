@@ -29,6 +29,7 @@
 <link rel="preload" href="fonts/jetbrains-mono-400to700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="model.js?v=48">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="style.css?v=33">
 <script>
@@ -230,6 +231,12 @@
   <h2 id="changelogHead" tabindex="-1" autofocus>Changelog</h2>
   <p class="help-lead">What has changed since the map went up, newest first.</p>
 
+  <h3>6 December 2026</h3>
+  <ul>
+    <li><b>Drawing fixes.</b> Faint lines no longer show between worlds of the same power (seen in Firefox). Parts of the map should no longer turn black for a moment on phones (Firefox on Android). Stray border lines inside a realm, like the one between Nowhere and Korramabad, are gone.</li>
+    <li>A link to a chapter the map doesn't have opens at the last chapter you've read instead of the start.</li>
+  </ul>
+
   <h3>5 December 2026</h3>
   <ul>
     <li><b>Clan pockets</b> look tidier. The thick black band around the Clans' pre-invasion Periphery worlds is now a narrow, even gap with a white dashed line, so it's still clear where the Inner Sphere worlds end. The Diamond Sharks use the dark teal of the thread's post-REVIVAL map.</li>
@@ -351,6 +358,6 @@
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=47"></script>
+<script type="module" src="app.js?v=48"></script>
 </body>
 </html>

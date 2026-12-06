@@ -1,4 +1,11 @@
 // Clan Invasion Timeline: map + wave timeline. No dependencies.
+// The data and geometry logic lives in model.js (no DOM), which tests/ check under Node.
+import {
+  HIDDEN, GEOMETRY, disp, nameIndex, buildWaves, computeTimeline, keystoneEntries, keysAt, chapterNum, chapterAt,
+  limitIndex, stepForHash, buildGeometry, areaOwnerOf, chainLines, cellBounds, batchCells, unionBounds, boxesMeet,
+  heldCounts as countHeld, boxAround as boxAroundIn, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
+  buildTrackers, steadyViews,
+} from "./model.js?v=48";
 const $ = (id) => document.getElementById(id);
 
 // ---------- Colours & names (follow the thread's fan maps where possible) ----------
@@ -12,13 +19,8 @@ const COLORS = {
 const NAMES = { CCS: "Capellan Confederation (Sun-Tzu)", CDS: "Clan Diamond Shark", CHH: "Clan Hell's Horses", CS: "ComStar", IND: "Independent" };
 const PERIPHERY_COLOR = "#7a7459";
 const MINOR_COLOR = "#59606f";
-const HIDDEN = new Set(["UND", "ABN"]);
 const IS_ORDER = ["FC", "DC", "FRR", "FWL", "CC", "CCS", "SIC", "CS"];
 
-const R = 32;        // territory radius around a world on the edge of settled space, light years
-const R_INNER = 75;  // radius for worlds surrounded by others, so empty pockets inside a realm get filled
-const R_STORY = 20;  // radius for worlds the story adds that MegaMek doesn't have
-const SEG = 40;      // circle segments
 const HOLDING_GAP = 2.5;  // light years of empty space between the Clans' pre-invasion Periphery worlds and their neighbours...
 const HOLDING_GAP_PX = 7; // ...but never more than this many screen pixels, so it stays narrow when zoomed in
 const IS_RADIUS = 1000; // counts only worlds this close to Terra (skips Clan homeworlds)
@@ -43,59 +45,28 @@ const [systems, factions, timeline, keystones, chapterLinks] = await Promise.all
 const steps = timeline.steps;
 steps.forEach((st) => { st.events ||= []; });
 steps.forEach((st, si) => { st.label ||= `Chapter ${st.chapter ?? si + 1}`; });
-const waves = [];
-steps.forEach((st, si) => {
-  const w = waves[waves.length - 1];
-  if (st.wave && w && w.label === st.wave && w.b === si - 1) w.b = si;
-  else if (st.wave) waves.push({ label: st.wave, a: si, b: si });
-});
+const waves = buildWaves(steps);
 const waveAt = (si) => waves.find((w) => si >= w.a && si <= w.b) || null;
 const chShort = (si) => (si < 0 ? "Start" : `Ch ${steps[si].chapter ?? si + 1}`);
 const stepName = (si) => (si < 0 ? timeline.start?.label || "Before the invasion" : `${steps[si].label}${steps[si].wave ? ` · ${steps[si].wave}` : ""}`);
 const N = systems.length;
-// Data names can carry aliases, e.g. "Star's End (Novo Cressidas)"; show the short form.
-const disp = (n) => n.replace(/\s*\(.*\)\s*$/, "");
-const byName = new Map(systems.map((s, i) => [s.n, i]));
-systems.forEach((s, i) => { const d = disp(s.n); if (!byName.has(d)) byName.set(d, i); });
+const byName = nameIndex(systems); // full names and short forms ("Star's End (Novo Cressidas)" and "Star's End")
 
 // Important ("keystone") worlds
 const TIER_ORDER = ["rare", "critical", "useful"];
 const CAPITAL_ORDER = ["major", "minor", "regional"];
 // An entry may hold only for some chapters ("from" / "until", both included), so a world's
 // marker can change as the story goes on; keyOf holds the entries for the current chapter.
-const keyAll = [];
-for (const kw of keystones?.worlds || []) {
-  const i = byName.get(kw.world);
-  if (i === undefined) { console.warn("Unknown keystone world:", kw.world); continue; }
-  keyAll.push([i, kw]);
-}
+const keyAll = keystoneEntries(keystones?.worlds, byName, (m) => console.warn(m));
 let keyOf = new Map();
-function refreshKeys(ch) {
-  keyOf = new Map();
-  for (const [i, kw] of keyAll) if ((kw.from ?? -Infinity) <= ch && ch <= (kw.until ?? Infinity)) keyOf.set(i, kw);
-}
+function refreshKeys(ch) { keyOf = keysAt(keyAll, ch); }
 let showKeys = true;
 
 // Tracked characters (KaTanya, Victor, ...). Each has an id, a name, an optional short
 // label for the map and a colour. Older data with a single "tracker" still works.
 const TRACKER_COLORS = ["#e3262b", "#3d9bff", "#ff8c1a", "#2fd38a", "#ff5fd2", "#b38cff", "#00d0e0", "#c8ff4d"];
-const trackers = (timeline.trackers || (timeline.tracker ? [{ id: "main", ...timeline.tracker }] : [])).map((t, n) => ({
-  id: t.id || `t${n}`, name: t.name, label: t.short || t.name, color: t.color || TRACKER_COLORS[n % TRACKER_COLORS.length],
-}));
-const trackerById = new Map(trackers.map((t) => [t.id, t]));
-// A move or plot point names its character with "who" (moves) or "tracker" (plot); none means the first.
-const whoOf = (v) => (typeof v === "string" ? trackerById.get(v) : null) || trackers[0];
 // Each character's moves in order, with the chapter index they happen in (-1 = start).
-const routes = new Map(trackers.map((t) => [t.id, []]));
-{
-  const add = (list, step) => (list || []).forEach((m) => {
-    const i = byName.get(m.world);
-    if (i === undefined) { console.warn("Unknown tracker world:", m.world); return; }
-    routes.get(whoOf(m.who).id)?.push({ i, step, ...m });
-  });
-  add(timeline.start?.moves, -1);
-  steps.forEach((st, k) => add(st.moves, k));
-}
+const { trackers, byId: trackerById, whoOf, routes } = buildTrackers(timeline, byName, TRACKER_COLORS, (m) => console.warn(m));
 // Every character is shown until the reader unticks some; only KaTanya has a trail at first (below).
 // The reader's choice is remembered in the browser.
 // The characters a reader has unticked are saved, so characters added later show up ticked.
@@ -180,233 +151,55 @@ function fcolor(c) {
   if (isPeriphery(c)) return PERIPHERY_COLOR;
   return MINOR_COLOR;
 }
-const hexRgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
 const legendGroup = (c) => (isClan(c) ? "clan" : IS_ORDER.includes(c) ? "is" : isPeriphery(c) ? "periphery" : "other");
 
 // ---------- Timeline state ----------
 const startOwner = systems.map((s) => s.o);
-const ownersByStep = [startOwner]; // index 0 = before invasion; index s+1 = after step s
-const contestedByStep = [new Map()]; // same indexing: world -> attacker, for worlds under attack that haven't fallen
-const worldEvents = new Map();      // world index -> [{step, ev}]
-steps.forEach((st, si) => {
-  const o = ownersByStep[si].slice();
-  const fight = new Map(contestedByStep[si]);
-  for (const ev of st.events) {
-    const i = byName.get(ev.world);
-    if (i === undefined) { console.warn("Unknown world in timeline:", ev.world); continue; }
-    ev.i = i;
-    if (ev.type === "taken" || ev.type === "retaken") o[i] = ev.by;
-    // "contested" marks a fight still going on; any later event on the world settles it.
-    if (ev.type === "contested") fight.set(i, ev.by); else fight.delete(i);
-    if (!worldEvents.has(i)) worldEvents.set(i, []);
-    worldEvents.get(i).push({ step: si, ev });
-  }
-  // Quiet hand-overs (a treaty, a new state, a hidden base settled): owners change, but they
-  // aren't fights, so they stay out of the contact log and only show in the world's history.
-  for (const t of st.transfers || []) {
-    const i = byName.get(t.world);
-    if (i === undefined) { console.warn("Unknown world in timeline:", t.world); continue; }
-    const ev = { type: "transfer", date: st.date, world: t.world, by: t.to, from: o[i], note: t.note, i };
-    o[i] = t.to;
-    fight.delete(i);
-    if (!worldEvents.has(i)) worldEvents.set(i, []);
-    worldEvents.get(i).push({ step: si, ev });
-  }
-  ownersByStep.push(o);
-  contestedByStep.push(fight);
-});
+// ownersByStep[0] = before the invasion, [s + 1] = after step s; contestedByStep the same, world ->
+// attacker for worlds under attack that haven't fallen; worldEvents: world -> [{step, ev}].
+const { ownersByStep, contestedByStep, worldEvents } = computeTimeline(startOwner, steps, byName, (m) => console.warn(m));
 
-// ---------- Geometry: each world's territory = circle clipped by bisectors ----------
-const SX = new Float64Array(N), SY = new Float64Array(N);
-systems.forEach((s, i) => { SX[i] = s.x; SY[i] = s.y; });
-const G = 2 * R_INNER;
-const grid = new Map();
-const gkey = (gx, gy) => gx * 100003 + gy;
-for (let i = 0; i < N; i++) {
-  const k = gkey(Math.floor(SX[i] / G), Math.floor(SY[i] / G));
-  if (!grid.has(k)) grid.set(k, []);
-  grid.get(k).push(i);
-}
-function near(x, y, fn) {
-  const gx = Math.floor(x / G), gy = Math.floor(y / G);
-  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
-    const list = grid.get(gkey(gx + a, gy + b));
-    if (list) for (const j of list) fn(j);
-  }
-}
-function clip(px, py, pt, nx, ny, c, tagNew) {
-  const ox = [], oy = [], ot = [], n = px.length;
-  for (let k = 0; k < n; k++) {
-    const k2 = (k + 1) % n;
-    const x1 = px[k], y1 = py[k], x2 = px[k2], y2 = py[k2];
-    const d1 = nx * x1 + ny * y1 - c, d2 = nx * x2 + ny * y2 - c;
-    if (d1 <= 0) {
-      ox.push(x1); oy.push(y1); ot.push(pt[k]);
-      if (d2 > 0) { const t = d1 / (d1 - d2); ox.push(x1 + (x2 - x1) * t); oy.push(y1 + (y2 - y1) * t); ot.push(tagNew); }
-    } else if (d2 <= 0) {
-      const t = d1 / (d1 - d2); ox.push(x1 + (x2 - x1) * t); oy.push(y1 + (y2 - y1) * t); ot.push(pt[k]);
-    }
-  }
-  return [ox, oy, ot];
-}
-// Worlds that are never owned (abandoned/undiscovered) get no territory, so they don't punch holes.
-const active = new Uint8Array(N);
-for (let i = 0; i < N; i++) active[i] = ownersByStep.some((o) => !HIDDEN.has(o[i])) ? 1 : 0;
-// A world counts as "inner" when it has neighbours within 100 ly on every side
-// (no empty arc wider than 100 degrees). Inner worlds get the larger radius.
-const RAD = new Float64Array(N);
-for (let i = 0; i < N; i++) {
-  if (!active[i]) continue;
-  const angles = [];
-  near(SX[i], SY[i], (j) => {
-    if (j === i || !active[j] || startOwner[j] === "UND") return; // story-added worlds don't count
-    const dx = SX[j] - SX[i], dy = SY[j] - SY[i];
-    if (dx * dx + dy * dy < 100 * 100) angles.push(Math.atan2(dy, dx));
-  });
-  angles.sort((a, b) => a - b);
-  let gap = angles.length ? 2 * Math.PI - (angles[angles.length - 1] - angles[0]) : 2 * Math.PI;
-  for (let k = 1; k < angles.length; k++) gap = Math.max(gap, angles[k] - angles[k - 1]);
-  RAD[i] = gap < (100 * Math.PI) / 180 ? R_INNER : R;
-  // Worlds the story adds (Zertarum) are placed by guess, so they keep a small area of their own.
-  if (startOwner[i] === "UND") RAD[i] = R_STORY;
-}
-// Worlds a Clan already held when the map starts: the Periphery pockets taken before the
-// invasion. Their territory stops short of other worlds' so they read as separate holdings,
-// not part of the Inner Sphere realms (or of the Clans' later conquests).
-const holding = new Uint8Array(N);
-// A world the story brings in later (hidden at the start) counts too if a Clan is its first owner,
-// like Zertarum, so no border is drawn between it and the pocket around it.
-const firstOwner = (i) => ownersByStep.find((o) => !HIDDEN.has(o[i]))?.[i];
-for (let i = 0; i < N; i++) holding[i] = isClan(startOwner[i]) || (HIDDEN.has(startOwner[i]) && isClan(firstOwner(i))) ? 1 : 0;
-// Clan space: Clan worlds more than 560 ly from Terra (the homeworlds and the stations on the
-// way). They are drawn, but left out of the worlds-held counts and of the All view.
-const clanSpace = new Uint8Array(N);
-for (let i = 0; i < N; i++) clanSpace[i] = holding[i] && SX[i] ** 2 + SY[i] ** 2 > 560 ** 2 ? 1 : 0;
-const cells = new Array(N);
-const cellPath = new Array(N);
-for (let i = 0; i < N; i++) {
-  if (!active[i]) { cells[i] = { px: [], py: [], pt: [] }; cellPath[i] = new Path2D(); continue; }
-  let px = [], py = [], pt = [];
-  for (let s = 0; s < SEG; s++) {
-    const a = (s / SEG) * Math.PI * 2;
-    px.push(SX[i] + RAD[i] * Math.cos(a)); py.push(SY[i] + RAD[i] * Math.sin(a)); pt.push(-1);
-  }
-  near(SX[i], SY[i], (j) => {
-    if (j === i || px.length === 0 || !active[j]) return;
-    const dx = SX[j] - SX[i], dy = SY[j] - SY[i];
-    const d2 = dx * dx + dy * dy;
-    if (d2 >= (RAD[i] + RAD[j]) ** 2) return;
-    if (d2 === 0) { if (j < i) px = py = pt = []; return; }
-    const mx = (SX[i] + SX[j]) / 2, my = (SY[i] + SY[j]) / 2;
-    [px, py, pt] = clip(px, py, pt, dx, dy, dx * mx + dy * my, j);
-  });
-  // An edge on the bisector only counts as shared if the neighbour's own circle reaches it.
-  for (let k = 0; k < pt.length; k++) {
-    const j = pt[k];
-    if (j < 0) continue;
-    const k2 = (k + 1) % px.length;
-    const mx = (px[k] + px[k2]) / 2, my = (py[k] + py[k2]) / 2;
-    if ((mx - SX[j]) ** 2 + (my - SY[j]) ** 2 > (RAD[j] + 0.5) ** 2) pt[k] = -1;
-  }
-  cells[i] = { px, py, pt };
+// ---------- Geometry: each world's territory = circle clipped by bisectors (model.js) ----------
+const G = 2 * GEOMETRY.R_INNER; // reach of near()
+const { SX, SY, near, active, holding, clanSpace, cells, holdingSegs, storyHost } = buildGeometry(systems, startOwner, ownersByStep, isClan);
+const toPath = (lines) => {
+  const p = new Path2D();
+  for (const pts of lines) { p.moveTo(pts[0][0], pts[0][1]); for (let n = 1; n < pts.length; n++) p.lineTo(pts[n][0], pts[n][1]); }
+  return p;
+};
+const cellPath = cells.map(({ px, py }) => {
   const p = new Path2D();
   for (let k = 0; k < px.length; k++) (k ? p.lineTo : p.moveTo).call(p, px[k], -py[k]);
   if (px.length) p.closePath();
-  cellPath[i] = p;
-}
+  return p;
+});
+const cellBox = cellBounds(cells); // per world, in canvas coordinates (y down), for skipping what's off screen
 
 // The old border: where a pocket meets a world that wasn't Clan-held at the start, a narrow gap
 // of even width is painted on the pocket's side (holdingPath keeps the paint inside the pockets),
 // and a dashed line runs along the edge. Inside a pocket nothing is cut, so it stays solid.
 const holdingPath = new Path2D();
-const holdingSegs = [];
-for (let i = 0; i < N; i++) {
-  if (!holding[i]) continue;
-  holdingPath.addPath(cellPath[i]);
-  const { px, py, pt } = cells[i];
-  for (let k = 0; k < px.length; k++) {
-    const j = pt[k];
-    if (j < 0 || holding[j]) continue;
-    const k2 = (k + 1) % px.length;
-    holdingSegs.push([px[k], -py[k], px[k2], -py[k2]]);
-  }
-}
-// Join the edges end to end into long lines, so the dashes run on without restarting at every corner.
-const holdingEdge = chainSegments(holdingSegs);
-function chainSegments(segs) {
-  const key = (x, y) => `${Math.round(x * 100)},${Math.round(y * 100)}`;
-  const ends = new Map(); // point -> segment indexes touching it
-  segs.forEach(([x1, y1, x2, y2], s) => {
-    for (const p of [key(x1, y1), key(x2, y2)]) { if (!ends.has(p)) ends.set(p, []); ends.get(p).push(s); }
-  });
-  const used = new Uint8Array(segs.length);
-  const path = new Path2D();
-  const walk = (x, y, line) => {
-    for (;;) {
-      const next = (ends.get(key(x, y)) || []).find((s) => !used[s]);
-      if (next === undefined) return;
-      used[next] = 1;
-      const [a, b, c, d] = segs[next];
-      [x, y] = key(a, b) === key(x, y) ? [c, d] : [a, b];
-      line.push([x, y]);
-    }
-  };
-  // Start at loose ends first, so open lines are walked from one end.
-  const order = [...segs.keys()].sort((s, t) => {
-    const loose = (q) => (ends.get(key(segs[q][0], segs[q][1])).length === 1 || ends.get(key(segs[q][2], segs[q][3])).length === 1 ? 0 : 1);
-    return loose(s) - loose(t);
-  });
-  for (const s of order) {
-    if (used[s]) continue;
-    used[s] = 1;
-    let [x1, y1, x2, y2] = segs[s];
-    if (ends.get(key(x1, y1)).length !== 1 && ends.get(key(x2, y2)).length === 1) [x1, y1, x2, y2] = [x2, y2, x1, y1];
-    const line = [[x1, y1], [x2, y2]];
-    walk(x2, y2, line);
-    const back = [];
-    walk(x1, y1, back);
-    const pts = [...back.reverse(), ...line];
-    path.moveTo(pts[0][0], pts[0][1]);
-    for (let n = 1; n < pts.length; n++) path.lineTo(pts[n][0], pts[n][1]);
-  }
-  return path;
-}
-// A world the story adds starts hidden; until it appears, its area takes the colour of the
-// nearest world it borders (Zertarum: Erewhon), so the map looks the same as without it.
-const storyHost = new Int32Array(N).fill(-1);
-for (let i = 0; i < N; i++) {
-  if (!active[i] || startOwner[i] !== "UND") continue;
-  let best = Infinity;
-  for (const j of new Set(cells[i].pt)) {
-    if (j < 0) continue;
-    const d = Math.hypot(SX[j] - SX[i], SY[j] - SY[i]);
-    if (d < best) { best = d; storyHost[i] = j; }
-  }
-}
-// Who a world's area is drawn for: its owner, or while a story world is hidden, its host's owner.
-const areaOwner = (i, o = owner) => (HIDDEN.has(o[i]) && storyHost[i] >= 0 ? o[storyHost[i]] : o[i]);
+for (let i = 0; i < N; i++) if (holding[i]) holdingPath.addPath(cellPath[i]);
+// The edges joined end to end into long lines, so the dashes run on without restarting at every corner.
+const holdingEdge = toPath(chainLines(holdingSegs));
+// Who a world's area is drawn for: its owner, or while a story world (Zertarum) is hidden, its host's owner.
+const areaOwner = (i, o = owner) => areaOwnerOf(storyHost, o, i);
 let cur = -1;          // -1 = before invasion
 let owner = startOwner;
 // The chapter on screen; before the first step it is the chapter before it.
-const curChapter = () => (cur < 0 ? (steps[0]?.chapter ?? 1) - 1 : steps[cur].chapter ?? cur + 1);
+const curChapter = () => chapterAt(steps, cur);
 refreshKeys(curChapter());
 let contestedNow = contestedByStep[0];
 
 // ---------- Spoiler guard: readers pick how far they've read; later chapters stay locked ----------
 const READ_KEY = "aywdis.readTo";
-const chNum = (si) => steps[si].chapter ?? si + 1;
+const chNum = (si) => chapterNum(steps, si);
 function loadReadTo() {
   try { return localStorage.getItem(READ_KEY); } catch { return null; }
 }
 let readTo = loadReadTo(); // null = not asked yet, "all", or a chapter number as text
 // Index of the last chapter the reader may see.
-function limitIdx() {
-  if (readTo === null || readTo === "all") return steps.length - 1;
-  const n = Number(readTo);
-  let last = -1;
-  steps.forEach((st, si) => { if (chNum(si) <= n) last = si; });
-  return last;
-}
+function limitIdx() { return limitIndex(steps, readTo); }
 let limit = limitIdx();
 function setReadTo(v) {
   readTo = v;
@@ -418,7 +211,13 @@ function setReadTo(v) {
 const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
 let still = motionQuery.matches;
 motionQuery.addEventListener?.("change", (e) => { still = e.matches; });
-let factionPaths = new Map(); // code -> Path2D
+const BG = "#080b10"; // the map background
+const AREA_ALPHA = 0.9; // territories are this opaque over the background
+// Territory fills, a few dozen worlds at a time: [{c, fill, path, box}]. Small paths, because Firefox
+// on Android sometimes failed to draw a realm drawn as one huge path (it turned black for a frame or
+// more), and each batch has a box so the ones off screen are skipped.
+let areaBatches = [];
+let factionPaths = new Map(); // code -> Path2D, only for Clans with corridors (to keep ribbons outside their land)
 // Corridors (timeline.json "corridors"): a Clan's worlds joined by a ribbon of its colour, where
 // its territory runs as a narrow line through someone else's. A link shows while it holds both ends.
 const CORRIDOR_W = 11; // light years
@@ -481,12 +280,27 @@ function rebuildTerritory(skip) {
     draw(run);
     ribbonPaths.set(by, p);
   }
-  factionPaths = new Map();
+  const byFaction = new Map();
   for (let i = 0; i < N; i++) {
     const c = areaOwner(i);
     if (HIDDEN.has(c) || (skip && skip.has(i))) continue;
-    if (!factionPaths.has(c)) factionPaths.set(c, new Path2D());
-    factionPaths.get(c).addPath(cellPath[i]);
+    if (!byFaction.has(c)) byFaction.set(c, []);
+    byFaction.get(c).push(i);
+  }
+  areaBatches = [];
+  factionPaths = new Map();
+  for (const [c, idx] of byFaction) {
+    const fill = blendOver(fcolor(c), AREA_ALPHA, BG);
+    for (const batch of batchCells(idx, SX, SY)) {
+      const path = new Path2D();
+      for (const i of batch) path.addPath(cellPath[i]);
+      areaBatches.push({ c, fill, path, box: unionBounds(cellBox, batch) });
+    }
+    if (ribbonPaths.has(c)) {
+      const p = new Path2D();
+      for (const i of idx) p.addPath(cellPath[i]);
+      factionPaths.set(c, p);
+    }
   }
   borderPath = new Path2D();
   for (let i = 0; i < N; i++) {
@@ -515,10 +329,22 @@ let baseDirty = true;
 function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   W = window.innerWidth; H = window.innerHeight;
-  for (const c of [canvas, base]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
-  baseDirty = true;
+  const w = Math.round(W * dpr), h = Math.round(H * dpr);
+  // Setting a canvas's size wipes it, even to the size it already has, and phones send resize
+  // events often (the address bar sliding in and out). Only touch them when the size changes,
+  // and draw again straight away so no blank frame is shown.
+  baseDirty = true; // W and H may have changed even if the pixel size didn't (page zoom)
+  if (canvas.width === w && canvas.height === h && base.width === w && base.height === h) return;
+  for (const c of [canvas, base]) { c.width = w; c.height = h; }
+  if (started && !frozen) paint(performance.now());
 }
+// A browser can drop a canvas's contents (on phones, when the GPU is busy or the tab was in the
+// background); draw everything again when it gives the canvas back.
+for (const c of [canvas, base]) c.addEventListener("contextrestored", () => { baseDirty = true; });
+let started = false; // the frame loop is running
 const toScreen = (x, y) => [(x - view.cx) * view.k + W / 2, (view.cy - y) * view.k + H / 2];
+// The part of the map on screen, in canvas coordinates (y down), plus pad all round.
+const viewBox = (pad = 0) => [view.cx - W / 2 / view.k - pad, -view.cy - H / 2 / view.k - pad, view.cx + W / 2 / view.k + pad, -view.cy + H / 2 / view.k + pad];
 const toWorld = (sx, sy) => [(sx - W / 2) / view.k + view.cx, view.cy - (sy - H / 2) / view.k];
 // Phone layout: narrow windows, and short ones (phones held sideways are often wider than 820px).
 // Keep in step with the "(max-width: 820px), (max-height: 500px)" media queries in style.css.
@@ -568,16 +394,7 @@ function hitsIn(a, b) {
   for (let k = Math.max(0, a); k <= b; k++) steps[k].events.forEach((e) => { if (e.i !== undefined && SX[e.i] ** 2 + SY[e.i] ** 2 < 700 ** 2) pts.push(e.i); });
   return pts;
 }
-function boxAround(pts) {
-  if (!pts.length) return null;
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const i of pts) { x0 = Math.min(x0, SX[i]); x1 = Math.max(x1, SX[i]); y0 = Math.min(y0, SY[i]); y1 = Math.max(y1, SY[i]); }
-  // Not closer than about 260 by 180 light years, so a single world keeps its surroundings.
-  const grow = (a, b, min) => { const d = Math.max(0, min - (b - a)) / 2; return [a - d, b + d]; };
-  [x0, x1] = grow(x0 - 40, x1 + 40, 260);
-  [y0, y1] = grow(y0 - 40, y1 + 40, 180);
-  return [x0, y0, x1, y1];
-}
+const boxAround = (pts) => boxAroundIn(pts, SX, SY);
 const ALL_IS = (() => {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   // Lone far-off worlds (St. Jean, over 1,100 ly out) stay on the map but don't widen All.
@@ -589,7 +406,7 @@ const ALL_IS = (() => {
 function drawBase(now) {
   const k = view.k;
   bctx.setTransform(1, 0, 0, 1, 0, 0);
-  bctx.fillStyle = "#080b10";
+  bctx.fillStyle = BG;
   bctx.fillRect(0, 0, base.width, base.height);
   bctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - view.cx * k), dpr * (H / 2 + view.cy * k));
 
@@ -598,9 +415,20 @@ function drawBase(now) {
   bctx.lineWidth = 1 / k;
   for (const r of [250, 500]) { bctx.beginPath(); bctx.arc(0, 0, r, 0, Math.PI * 2); bctx.stroke(); }
 
-  // Territories
-  bctx.globalAlpha = 0.9;
-  for (const [c, p] of factionPaths) { bctx.fillStyle = fcolor(c); bctx.fill(p); }
+  // Territories, in solid colours (each faction's colour as it looks at AREA_ALPHA over the background).
+  // Each batch is also outlined in its own colour about a pixel wide: neighbouring worlds' edges then
+  // overlap, so the background can't show through as faint lines where they meet. The outline's outer
+  // half sits under the borders drawn below.
+  const seen = viewBox(4 / k);
+  bctx.lineJoin = "round";
+  bctx.lineWidth = 1 / k;
+  for (const { fill, path, box } of areaBatches) {
+    if (!boxesMeet(box, seen)) continue;
+    bctx.fillStyle = bctx.strokeStyle = fill;
+    bctx.fill(path);
+    bctx.stroke(path);
+  }
+  bctx.globalAlpha = AREA_ALPHA;
   if (anim) {
     const t = Math.min(1, (now - anim.t0) / anim.dur);
     const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
@@ -627,7 +455,7 @@ function drawBase(now) {
   bctx.lineCap = "round";
   bctx.lineJoin = "round";
   bctx.clip(holdingPath);
-  bctx.strokeStyle = "#080b10"; // the map background
+  bctx.strokeStyle = BG;
   bctx.lineWidth = (2 * Math.max(1.5, Math.min(HOLDING_GAP_PX, HOLDING_GAP * k))) / k;
   bctx.stroke(holdingEdge);
   bctx.restore();
@@ -653,8 +481,10 @@ function drawBase(now) {
     bctx.lineCap = "round";
     for (const [c, p] of ribbonPaths) {
       bctx.save();
+      // Everything on screen but the Clan's own land (a rect the size of the view: a huge one
+      // turns into enormous canvas coordinates when zoomed in).
       const outside = new Path2D();
-      outside.rect(-5000, -5000, 10000, 10000);
+      outside.rect(seen[0], seen[1], seen[2] - seen[0], seen[3] - seen[1]);
       if (factionPaths.has(c)) outside.addPath(factionPaths.get(c));
       bctx.clip(outside, "evenodd");
       bctx.lineWidth = CORRIDOR_W + 2 * edge;
@@ -1171,6 +1001,12 @@ function frameLoop(now) {
   const b = busy();
   if (wasBusy && !b) baseDirty = true;
   wasBusy = b;
+  // Ask for the next frame first, so one bad frame can't stop the map for good.
+  requestAnimationFrame(frameLoop);
+  paint(now);
+}
+// Draw a frame: the map (again, if it changed) and what moves on top of it.
+function paint(now) {
   if (baseDirty || anim) { drawBase(now); baseDirty = false; }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(base, 0, 0);
@@ -1180,7 +1016,6 @@ function frameLoop(now) {
   if (pinned >= 0) { jumpRing(ctx, pinned); ring(ctx, pinned, "#f5c518", 12); }
   if (hot >= 0 && now < hotUntil) ring(ctx, hot, "#ffffff", 11 + (still ? 0 : 2 * Math.sin(now / 150)));
   if (hover >= 0) ring(ctx, hover, "#ffffff", 8);
-  requestAnimationFrame(frameLoop);
 }
 
 // ---------- Step changes ----------
@@ -1211,15 +1046,9 @@ function setStep(next, { animate = true } = {}) {
 }
 
 // ---------- Panels ----------
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-// Dates are spelled out: "29 September 3050".
-function fmtDate(d) {
-  if (!d) return "";
-  const [y, m, day] = d.split("-").map(Number);
-  return `${day} ${MONTHS[m - 1]} ${y}`;
-}
+// Dates are spelled out: "29 September 3050" (fmtDate, in model.js).
 const fmtDay = (d) => fmtDate(d).replace(/ \d+$/, "");
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
 const swatch = (c) => `<span class="dot" style="background:${fcolor(c)}"></span>`;
 const ICON_X = `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="#000" stroke-width="4.5" stroke-linecap="round"/><path d="M3 3l8 8M11 3l-8 8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`;
 const ICON_SHIELD = `<svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><path d="M0-6.2L5.3-3.7 4.6 1.6Q2.8 5.3 0 6.5-2.8 5.3-4.6 1.6L-5.3-3.7Z" fill="#111" stroke="#fff" stroke-width="1.4"/></svg>`;
@@ -1266,15 +1095,7 @@ let feedScope = "step";
 let feedSort = "date";
 
 // Worlds each faction holds (inside the Inner Sphere area), for the order of battle.
-function heldCounts(own) {
-  const held = new Map();
-  for (let i = 0; i < N; i++) {
-    const c = own[i];
-    if (HIDDEN.has(c) || clanSpace[i] || SX[i] * SX[i] + SY[i] * SY[i] > IS_RADIUS * IS_RADIUS) continue;
-    held.set(c, (held.get(c) || 0) + 1);
-  }
-  return held;
-}
+const heldCounts = (own) => countHeld(own, SX, SY, clanSpace, IS_RADIUS);
 function groupHeld(held) {
   const g = { is: [], clan: [], periphery: 0, other: 0 };
   for (const [c, n] of held) {
@@ -1822,19 +1643,12 @@ $("wcBody").addEventListener("click", (e) => {
 });
 
 // ---------- Find a world ----------
-const normS = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, "");
 const searchable = [];
 for (let i = 0; i < N; i++) if (active[i]) searchable.push([i, normS(disp(systems[i].n)), normS(systems[i].n)]);
 const keyRank = (i) => { const kw = keyOf.get(i); return !kw ? 9 : kw.capital === "major" ? 0 : kw.capital ? 1 : 2; };
-function searchWorlds(q) {
-  q = normS(q).trim();
-  if (!q) return [];
-  const pre = [], sub = [];
-  // Worlds nobody holds yet (Zertarum before the story finds it) stay out, so search can't spoil them.
-  for (const [i, a, b] of searchable) if (!HIDDEN.has(owner[i])) (a.startsWith(q) ? pre : b.includes(q) ? sub : null)?.push(i);
-  const order = (x, y) => keyRank(x) - keyRank(y) || systems[x].n.localeCompare(systems[y].n);
-  return [...pre.sort(order), ...sub.sort(order)].slice(0, 8);
-}
+const searchNames = systems.map((s) => s.n);
+// Worlds nobody holds yet (Zertarum before the story finds it) stay out, so search can't spoil them.
+const searchWorlds = (q) => matchWorlds(q, searchable, searchNames, { skip: (i) => HIDDEN.has(owner[i]), rank: keyRank });
 const searchIn = $("searchIn"), searchList = $("searchList");
 let results = [], sel = -1;
 function renderResults() {
@@ -2022,11 +1836,6 @@ window.renderMapImage = renderImage; // used by tools to make the link-preview p
 // (who is shown, each trail), then encoded with gifenc (site/lib, loaded only when needed).
 const GIF_SIZES = { s: [640, 480], m: [960, 720], l: [1280, 960] };
 const GIF_HOLD = 1500; // extra time on the last frame, ms
-// Fit a world box into a w × h picture.
-function fitBox(x0, y0, x1, y1, w, h) {
-  const k = Math.min(w / (x1 - x0), h / (y1 - y0));
-  return { k, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
-}
 // Front for a timelapse: one frame for a whole wave (or a named band between waves), so the
 // camera holds still while the wave plays out instead of re-framing every chapter. Chapters
 // past the end of the GIF are left out, so it can't hint at fighting the reader hasn't reached.
@@ -2068,13 +1877,7 @@ function quietStep(s) {
 function gifViews(camera, who, from, to, w, h) {
   const views = [];
   for (let s = from; s <= to; s++) views.push(gifCamera(camera, who, s, w, h, to));
-  if (camera === "front") for (let n = 1; n < views.length; n++) {
-    const a = views[n - 1], b = views[n];
-    const hw = w / 2 / b.k, hh = h / 2 / b.k, aw = w / 2 / a.k, ah = h / 2 / a.k;
-    const inside = b.cx - hw >= a.cx - aw && b.cx + hw <= a.cx + aw && b.cy - hh >= a.cy - ah && b.cy + hh <= a.cy + ah;
-    if (inside && b.k / a.k < 1.6) views[n] = a;
-  }
-  return views;
+  return camera === "front" ? steadyViews(views, w, h) : views;
 }
 const GIF_GLIDE = 5;      // in-between frames when the Front camera moves
 const GIF_GLIDE_MS = 80;  // each
@@ -2452,20 +2255,19 @@ buildTrack();
 syncLayout();
 // Opening chapter: a #chapter link, else the last chapter the reader has read.
 // First visits ask how far the reader has got, with the map at the start behind the question.
-const fromHash = parseInt(location.hash.slice(1), 10);
-const hashStep = Number.isFinite(fromHash) ? steps.findIndex((st, si) => chNum(si) === fromHash) : -2;
+// A link to a chapter the map doesn't have (#999) opens like a plain link.
+const hashStep = stepForHash(steps, location.hash) ?? -1; // -1: no link, or none we have
 if (readTo === null) {
   setStep(-1, { animate: false });
   openSpoiler({ first: true, want: hashStep >= 0 ? hashStep : null });
 } else if (hashStep > limit) {
   setStep(limit, { animate: false });
   openSpoiler({ want: hashStep });
-} else setStep(hashStep === -2 ? limit : hashStep, { animate: false });
+} else setStep(hashStep < 0 ? limit : hashStep, { animate: false });
 // A chapter link opened in a tab that already has the map.
 window.addEventListener("hashchange", () => {
-  const n = parseInt(location.hash.slice(1), 10);
-  const si = steps.findIndex((st, k) => chNum(k) === n);
-  if (si < 0 || si === cur) return;
+  const si = stepForHash(steps, location.hash);
+  if (si === null || si < 0 || si === cur) return;
   stopPlay();
   if (si > limit) { setStep(limit); openSpoiler({ want: si }); } else setStep(si);
 });
@@ -2480,6 +2282,7 @@ requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement
 // Web fonts arrive after the first draw: measure and draw names again then.
 document.fonts?.ready.then(() => { widthCache.clear(); syncLayout(); fitWaveLabels(); refreshUiRects(); });
 requestAnimationFrame((t) => {
+  started = true;
   frameLoop(t);
   window.mapReady = true;
   $("loading")?.remove();
