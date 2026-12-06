@@ -4,8 +4,8 @@ import {
   HIDDEN, GEOMETRY, disp, nameIndex, buildWaves, computeTimeline, keystoneEntries, keysAt, chapterNum, chapterAt,
   limitIndex, stepForHash, buildGeometry, areaOwnerOf, chainLines, cellBounds, batchCells, unionBounds, boxesMeet,
   heldCounts as countHeld, boxAround as boxAroundIn, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
-  buildTrackers, steadyViews,
-} from "./model.js?v=49";
+  buildTrackers, steadyViews, worldStory, worldHistoryAt,
+} from "./model.js?v=50";
 const $ = (id) => document.getElementById(id);
 
 // ---------- Colours & names (follow the thread's fan maps where possible) ----------
@@ -1607,6 +1607,9 @@ $("followStop").onclick = stopFollow;
 
 // ---------- World card: pinned details for one world ----------
 const worldHistory = (i) => (worldEvents.get(i) || []).filter((h) => h.step <= cur);
+// Plot points tied to each world; the card lists them in its history beside the changes of hands.
+const storyOf = worldStory(steps, byName);
+const ICON_STORY = `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5h5.5L11 4v8.5H3z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/><path d="M5 6.5h4M5 9h4" stroke="#fff" stroke-width="1.1"/></svg>`;
 function openCard(i) {
   pinned = i;
   $("worldCard").hidden = false;
@@ -1625,6 +1628,7 @@ function renderCard() {
   if (pinned < 0) return;
   const i = pinned, kw = keyOf.get(i), fight = contestedNow.get(i);
   const hist = worldHistory(i);
+  const lines = worldHistoryAt(worldEvents.get(i), storyOf.get(i), cur);
   $("wcName").textContent = disp(systems[i].n);
   let h = `<div class="wc-row">${swatch(owner[i])}<span>Held by <b>${esc(fname(owner[i]))}</b></span></div>`;
   if (fight) h += `<div class="wc-row alert">${iconSwords(fight)}<span>Under attack by <b>${esc(fname(fight))}</b></span></div>`;
@@ -1632,7 +1636,10 @@ function renderCard() {
   h += visitLines(i, "wc-row key");
   h += `<h3>History to ${cur < 0 ? "the start" : esc(steps[cur].label)}</h3><ol class="wc-hist">`;
   h += `<li><span class="when">Start · ${fmtDate(timeline.start?.date)}</span><span class="what">${swatch(startOwner[i])}Held by ${esc(fname(startOwner[i]))}</span></li>`;
-  h += hist.map(({ step, ev }) => `<li><button type="button" class="when" data-s="${step}" title="Go to ${esc(steps[step].label)}">${esc(steps[step].label)} · ${fmtDate(ev.date)}</button><span class="what">${evIcon(ev)}${evText(ev)}</span></li>`).join("");
+  h += lines.map(({ step, ev, text, tracker }) => {
+    const what = ev ? `${evIcon(ev)}${evText(ev)}` : `${tracker ? iconDiamond(whoOf(tracker).color) : ICON_STORY}<span>${esc(text)}</span>`;
+    return `<li${ev ? "" : ` class="story"`}><button type="button" class="when" data-s="${step}" title="Go to ${esc(steps[step].label)}">${esc(steps[step].label)} · ${fmtDate(ev ? ev.date : steps[step].date)}</button><span class="what">${what}</span></li>`;
+  }).join("");
   h += `</ol>`;
   if (!hist.length) h += `<p class="wc-none">No fighting here so far.</p>`;
   h += `<button type="button" class="mini-btn" id="wcGo">Show on map</button>`;

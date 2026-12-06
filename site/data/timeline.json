@@ -70,6 +70,24 @@
    "name": "Thoman Clarke",
    "short": "Thoman",
    "color": "#7f8cff"
+  },
+  {
+   "id": "bjorn",
+   "name": "Bjorn Jorgensson",
+   "short": "Bjorn",
+   "color": "#8fd3ff"
+  },
+  {
+   "id": "redburn",
+   "name": "Andrew Redburn",
+   "short": "Redburn",
+   "color": "#ffe066"
+  },
+  {
+   "id": "morgan",
+   "name": "Morgan Hasek-Davion",
+   "short": "Morgan",
+   "color": "#c9a86a"
   }
  ],
  "start": {
@@ -929,6 +947,18 @@
      "date": "3050-06-25",
      "world": "Blackjack",
      "note": "Sent to hold Blackjack"
+    },
+    {
+     "who": "redburn",
+     "date": "3050-06-15",
+     "world": "Sudeten",
+     "note": "1st Kathil Uhlans, under Morgan Hasek-Davion"
+    },
+    {
+     "who": "morgan",
+     "date": "3050-06-15",
+     "world": "Sudeten",
+     "note": "Marshal of the Armies, commanding from Sudeten"
     }
    ]
   },
@@ -1649,6 +1679,12 @@
      "date": "3050-11-25",
      "world": "Wolcott",
      "note": "Beats the Smoke Jaguars"
+    },
+    {
+     "who": "bjorn",
+     "date": "3050-11-25",
+     "world": "Thannhausen",
+     "note": "Grand Council aboard the Dire Wolf"
     }
    ]
   },
@@ -2116,6 +2152,12 @@
     {
      "date": "3051-04-07",
      "world": "Denizli"
+    },
+    {
+     "who": "redburn",
+     "date": "3051-04-08",
+     "world": "Wotan",
+     "note": "Holds Wotan with the Kathil Uhlans"
     }
    ]
   },
@@ -2152,6 +2194,12 @@
     {
      "date": "3051-04-15",
      "world": "Butler"
+    },
+    {
+     "who": "bjorn",
+     "date": "3051-04-15",
+     "world": "Utrecht",
+     "note": "Takes Utrecht's surrender with his Keshik"
     }
    ]
   },
@@ -2821,6 +2869,12 @@
      "who": "natasha",
      "date": "3051-09-04",
      "world": "Nox"
+    },
+    {
+     "who": "redburn",
+     "date": "3051-08-03",
+     "world": "Blackjack",
+     "note": "War council with Katherine"
     }
    ]
   },
@@ -2835,7 +2889,7 @@
      "tracker": "ragnar"
     },
     {
-     "text": "Focht breaks with Primus Waterly.",
+     "text": "Focht arrests Primus Waterly; ROM agents free her and ComStar's civil war breaks out on Terra.",
      "world": "Terra"
     },
     {
@@ -2890,6 +2944,10 @@
    "date": "3051-11-08",
    "wave": "Wave 8",
    "plot": [
+    {
+     "text": "Waterly uses nuclear weapons on the Castle Brian fortresses; Focht is presumed dead.",
+     "world": "Terra"
+    },
     {
      "text": "Barbara Sennet becomes Khan of the Diamond Sharks.",
      "world": "Graceland"
@@ -3112,6 +3170,12 @@
      "who": "ragnar",
      "date": "3051-11-30",
      "world": "Tukayyid"
+    },
+    {
+     "who": "bjorn",
+     "date": "3051-11-12",
+     "world": "Eguilles",
+     "note": "Ghost Bear Clan Council in orbit"
     }
    ]
   },
@@ -3241,6 +3305,14 @@
      "type": "taken",
      "by": "FC",
      "from": "DC"
+    }
+   ],
+   "moves": [
+    {
+     "who": "bjorn",
+     "date": "3052-01-06",
+     "world": "Altenmarkt",
+     "note": "Meets ilKhan Showers"
     }
    ]
   },
@@ -3448,6 +3520,10 @@
      "tracker": "ragnar"
     },
     {
+     "text": "Morgan Kell dies at Colmar when his DropShip is destroyed; the Jade Falcons win the battle.",
+     "world": "Colmar"
+    },
+    {
      "text": "Mackenzie Wolf brings six WarShips to Blackjack; KaTanya goes looking for a decisive battle.",
      "world": "Apolakkia",
      "tracker": "katanya"
@@ -3473,6 +3549,12 @@
     {
      "date": "3052-04-11",
      "world": "Apolakkia"
+    },
+    {
+     "who": "redburn",
+     "date": "3052-04-11",
+     "world": "Apolakkia",
+     "note": "Katherine's second in command"
     }
    ]
   },
@@ -3525,6 +3607,14 @@
      "type": "retaken",
      "by": "FC",
      "from": "CJF"
+    }
+   ],
+   "moves": [
+    {
+     "who": "redburn",
+     "date": "3052-04-26",
+     "world": "Twycross",
+     "note": "Fights in the Trial for Twycross"
     }
    ]
   },
@@ -4285,6 +4375,11 @@
     {
      "date": "3052-10-22",
      "world": "Orkney (LC)"
+    },
+    {
+     "who": "redburn",
+     "date": "3052-10-22",
+     "world": "Orkney (LC)"
     }
    ]
   },
@@ -4323,6 +4418,24 @@
     {
      "date": "3052-11-12",
      "world": "Rasalgethi"
+    },
+    {
+     "who": "bjorn",
+     "date": "3052-11-09",
+     "world": "Alshain",
+     "note": "Now ilKhan of the Clans"
+    },
+    {
+     "who": "redburn",
+     "date": "3052-11-01",
+     "world": "Tomans",
+     "note": "Leads the strike on Tomans"
+    },
+    {
+     "who": "redburn",
+     "date": "3052-11-12",
+     "world": "Rasalgethi",
+     "note": "Back with Katherine for the Steel Viper talks"
     }
    ]
   },
@@ -4378,6 +4491,12 @@
      "date": "3052-11-17",
      "world": "Rasalhague",
      "note": "Fighting as a Nova Cat"
+    },
+    {
+     "who": "redburn",
+     "date": "3052-11-24",
+     "world": "Fort Loudon",
+     "note": "Leads the Trial for Fort Loudon and wins it"
     }
    ]
   },
@@ -4712,6 +4831,12 @@
      "who": "hanse",
      "date": "3053-02-17",
      "world": "Tharkad"
+    },
+    {
+     "who": "morgan",
+     "date": "3053-02-17",
+     "world": "Wotan",
+     "note": "Falls back to hold Wotan against Clan Coyote"
     }
    ]
   },
@@ -4873,6 +4998,11 @@
      "date": "3053-02-22",
      "world": "Biota",
      "note": "Fights in KaTanya's Star"
+    },
+    {
+     "who": "redburn",
+     "date": "3053-02-22",
+     "world": "Biota"
     }
    ]
   },
@@ -4988,6 +5118,11 @@
      "who": "ulric",
      "date": "3053-03-21",
      "world": "Eaglesham"
+    },
+    {
+     "who": "redburn",
+     "date": "3053-03-20",
+     "world": "Suk II"
     }
    ]
   },
@@ -5115,6 +5250,12 @@
      "who": "thoman",
      "date": "3053-05-02",
      "world": "Blue Diamond"
+    },
+    {
+     "who": "bjorn",
+     "date": "3053-04-24",
+     "world": "Vega",
+     "note": "Still runs the Ghost Bears"
     }
    ]
   },
@@ -5156,6 +5297,11 @@
     {
      "who": "thoman",
      "date": "3053-05-11",
+     "world": "Fatima"
+    },
+    {
+     "who": "redburn",
+     "date": "3053-05-08",
      "world": "Fatima"
     }
    ]
@@ -5286,6 +5432,12 @@
      "date": "3053-06-06",
      "world": "Fort Loudon",
      "note": "saKhan of Clan Arctic Fox"
+    },
+    {
+     "who": "redburn",
+     "date": "3053-06-06",
+     "world": "Fort Loudon",
+     "note": "Fights the Nova Cats"
     }
    ]
   },
@@ -5344,6 +5496,11 @@
      "date": "3053-07-08",
      "world": "Dieron",
      "note": "Estimated: ordered to Dieron in ch69; about 13 jumps (~4 months) via Benjamin and Algedi"
+    },
+    {
+     "who": "redburn",
+     "date": "3053-07-04",
+     "world": "La Grave"
     }
    ]
   },
@@ -5717,6 +5874,12 @@
      "who": "thoman",
      "date": "3053-07-25",
      "world": "Shaula (Perrot 3025-)"
+    },
+    {
+     "who": "bjorn",
+     "date": "3053-08-01",
+     "world": "Kaus Media",
+     "note": "Drives toward Terra"
     }
    ]
   },
@@ -6068,6 +6231,11 @@
     {
      "date": "3053-11-20",
      "world": "Tapihue"
+    },
+    {
+     "who": "redburn",
+     "date": "3053-11-20",
+     "world": "Tapihue"
     }
    ]
   },
@@ -6184,7 +6352,15 @@
      "tracker": "kai"
     }
    ],
-   "events": []
+   "events": [],
+   "moves": [
+    {
+     "who": "redburn",
+     "date": "3053-12-15",
+     "world": "Loxley",
+     "note": "Fights the Snow Ravens in the Circle of Equals"
+    }
+   ]
   },
   {
    "chapter": 91,
@@ -6225,6 +6401,14 @@
      "type": "taken",
      "by": "CB",
      "from": "FC"
+    }
+   ],
+   "moves": [
+    {
+     "who": "morgan",
+     "date": "3053-12-17",
+     "world": "Wotan",
+     "note": "Has lost eighty percent of his fighting force"
     }
    ]
   },
@@ -6406,6 +6590,18 @@
     },
     {
      "who": "kai",
+     "date": "3054-01-30",
+     "world": "Timehri",
+     "note": "With Victor's task force"
+    },
+    {
+     "who": "bjorn",
+     "date": "3054-02-20",
+     "world": "Terra",
+     "note": "Aboard the Ursa Major over Terra"
+    },
+    {
+     "who": "redburn",
      "date": "3054-01-30",
      "world": "Timehri",
      "note": "With Victor's task force"
@@ -6650,6 +6846,11 @@
      "who": "ulric",
      "date": "3054-03-10",
      "world": "Terra"
+    },
+    {
+     "who": "redburn",
+     "date": "3054-03-08",
+     "world": "Dell"
     }
    ]
   },
@@ -6788,6 +6989,12 @@
      "date": "3054-03-29",
      "world": "Skokie",
      "note": "With Redburn's Kathil Uhlans"
+    },
+    {
+     "who": "redburn",
+     "date": "3054-03-29",
+     "world": "Skokie",
+     "note": "Leads the push on Skokie"
     }
    ]
   },
@@ -6831,6 +7038,18 @@
      "who": "thoman",
      "date": "3054-04-15",
      "world": "Harvest"
+    },
+    {
+     "who": "redburn",
+     "date": "3054-04-14",
+     "world": "Tamar",
+     "note": "With Victor at Tamar"
+    },
+    {
+     "who": "morgan",
+     "date": "3054-04-15",
+     "world": "Wotan",
+     "note": "Missing; the Coyotes can't find him"
     }
    ]
   },

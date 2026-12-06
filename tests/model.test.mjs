@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   HIDDEN, disp, nameIndex, buildWaves, computeTimeline, keystoneEntries, keysAt, chapterNum, chapterAt, limitIndex,
-  stepForHash, clip, makeNear, buildGeometry, sharedEdges, areaOwnerOf, chainLines, cellBounds, cellInBox, batchCells, unionBounds,
+  stepForHash, clip, makeNear, buildGeometry, sharedEdges, worldStory, worldHistoryAt, areaOwnerOf, chainLines, cellBounds, cellInBox, batchCells, unionBounds,
   boxesMeet, buildTrackers, steadyViews, heldCounts, boxAround, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
 } from "../site/model.js";
 
@@ -51,6 +51,29 @@ test("computeTimeline: owners, fights and history per step", () => {
   assert.equal(histB.length, 2);
   assert.deepEqual(histB[1], { step: 2, ev: { type: "transfer", date: "3052-01-01", world: "B", by: "FRR", from: "CW", note: "treaty", i: 1 } });
   assert.equal(steps[0].events[0].i, 0, "events learn their world index");
+});
+
+test("worldStory collects the plot points tied to each world", () => {
+  const byName = new Map([["A", 0], ["B (Old)", 1], ["B", 1]]);
+  const steps = [
+    { plot: ["No world here.", { text: "At A.", world: "A" }, { text: "Nowhere.", world: "Lost" }] },
+    { plot: [{ text: "At B.", world: "B (Old)", tracker: "kat" }, { text: "A again.", world: "A" }] },
+    {},
+  ];
+  const s = worldStory(steps, byName);
+  assert.deepEqual(s.get(0), [{ step: 0, text: "At A.", tracker: undefined }, { step: 1, text: "A again.", tracker: undefined }]);
+  assert.deepEqual(s.get(1), [{ step: 1, text: "At B.", tracker: "kat" }]);
+  assert.equal(s.size, 2, "plot points without a known world are left out");
+});
+
+test("worldHistoryAt merges events and story lines in step order, events first, up to now", () => {
+  const events = [{ step: 1, ev: { type: "taken" } }, { step: 3, ev: { type: "retaken" } }];
+  const story = [{ step: 0, text: "s0" }, { step: 1, text: "s1" }, { step: 4, text: "s4" }];
+  const at = (cur) => worldHistoryAt(events, story, cur).map((h) => (h.ev ? `e${h.step}` : h.text));
+  assert.deepEqual(at(9), ["s0", "e1", "s1", "e3", "s4"]);
+  assert.deepEqual(at(1), ["s0", "e1", "s1"], "nothing past the chapter on screen");
+  assert.deepEqual(at(-1), []);
+  assert.deepEqual(worldHistoryAt(undefined, undefined, 5), []);
 });
 
 test("keysAt picks the entries for a chapter, both ends included", () => {

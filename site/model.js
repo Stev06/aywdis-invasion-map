@@ -61,6 +61,26 @@ export function computeTimeline(startOwner, steps, byName, warn = () => {}) {
   return { ownersByStep, contestedByStep, worldEvents };
 }
 
+// Plot points tied to a world (those with a "world"), by world index: [{step, text, tracker}] in story
+// order. The world card shows them in its history beside the changes of hands.
+export function worldStory(steps, byName) {
+  const story = new Map();
+  steps.forEach((st, si) => (st.plot || []).forEach((p) => {
+    if (!p || typeof p !== "object" || !p.world) return;
+    const i = byName.get(p.world) ?? byName.get(disp(p.world));
+    if (i === undefined) return;
+    if (!story.has(i)) story.set(i, []);
+    story.get(i).push({ step: si, text: p.text, tracker: p.tracker });
+  }));
+  return story;
+}
+// A world's history up to step cur: its events ({step, ev}) and story lines ({step, text}) in step order,
+// the events of a step before its story lines. Later steps are left out (spoilers).
+export function worldHistoryAt(events = [], story = [], cur) {
+  const out = [...events.filter((h) => h.step <= cur), ...story.filter((s) => s.step <= cur)];
+  return out.map((h, n) => [h, n]).sort(([a, n], [b, m]) => a.step - b.step || ("ev" in b) - ("ev" in a) || n - m).map(([h]) => h);
+}
+
 // Important-world entries as [index, entry]. An entry may hold only for some chapters
 // ("from" / "until", both included), so a world's marker can change as the story goes on.
 export function keystoneEntries(worlds, byName, warn = () => {}) {

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import {
   HIDDEN, nameIndex, computeTimeline, keystoneEntries, keysAt, chapterNum, limitIndex, stepForHash, buildGeometry,
-  areaOwnerOf, chainLines, cellBounds, batchCells, fmtDate, disp, buildTrackers,
+  areaOwnerOf, chainLines, cellBounds, batchCells, fmtDate, disp, buildTrackers, worldStory,
 } from "../site/model.js";
 
 const read = (f) => JSON.parse(fs.readFileSync(new URL(`../site/data/${f}`, import.meta.url), "utf8"));
@@ -211,6 +211,35 @@ test("tracked characters: known worlds, and never on a world the map doesn't sho
       assert.ok(!HIDDEN.has(ownersByStep[m.step + 1][m.i]), `${id} at ${systems[m.i].n} in step ${m.step}`);
     }
   }
+});
+
+test("tracked characters have colours of their own", () => {
+  const { trackers } = buildTrackers(timeline, byName, ["#ffffff"]);
+  const colors = trackers.map((t) => t.color.toLowerCase());
+  assert.deepEqual(colors.filter((c, n) => colors.indexOf(c) !== n), [], "two characters share a colour");
+  for (const c of colors) assert.match(c, /^#[0-9a-f]{6}$/);
+});
+
+test("characters suggested in the thread: Bjorn, Redburn and Morgan Hasek-Davion", () => {
+  const { routes } = buildTrackers(timeline, byName, ["#ffffff"]);
+  const at = (id, ch) => { const r = routes.get(id).filter((m) => m.step <= stepOf(ch)); return systems[r[r.length - 1]?.i]?.n; };
+  assert.equal(at("bjorn", 31), "Utrecht");
+  assert.equal(at("bjorn", 95), "Terra");
+  assert.equal(at("redburn", 60), "Rasalgethi", "Tomans, then back with Katherine in the same chapter");
+  assert.equal(at("redburn", 103), "Tamar");
+  assert.equal(at("morgan", 16), "Sudeten");
+  assert.equal(at("morgan", 103), "Wotan");
+  // Moves are in date order along each route.
+  for (const [id, r] of routes) for (let n = 1; n < r.length; n++) assert.ok(r[n].date >= r[n - 1].date, `${id}: ${r[n - 1].date} then ${r[n].date}`);
+});
+
+test("story lines on world cards: ComStar's civil war on Terra, Morgan Kell at Colmar", () => {
+  const story = worldStory(steps, byName);
+  const terra = story.get(idx("Terra")).map((s) => [chapterNum(steps, s.step), s.text]);
+  assert.ok(terra.some(([ch, text]) => ch === 39 && /civil war/.test(text)), "ch39: the civil war starts");
+  assert.ok(terra.some(([ch, text]) => ch === 40 && /Focht is presumed dead/.test(text)), "ch40: Focht");
+  const colmar = story.get(idx("Colmar")).map((s) => [chapterNum(steps, s.step), s.text]);
+  assert.ok(colmar.some(([ch, text]) => ch === 47 && /Morgan Kell dies/.test(text)));
 });
 
 test("a drawn world always has an area (nothing shows as a dot on empty space)", () => {
