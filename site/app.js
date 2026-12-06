@@ -1047,7 +1047,7 @@ function setStep(next, { animate = true } = {}) {
   cur = next;
   refreshKeys(curChapter());
   if (animate && !still && changed.length) {
-    anim = { t0: performance.now(), dur: 900, cells: changed };
+    anim = { t0: performance.now(), dur: 900 / (playTimer ? playSpeed : 1), cells: changed }; // fades keep up with fast playback
     rebuildTerritory(new Set(changed.map((c) => c.i)));
   } else {
     anim = null;
@@ -1268,7 +1268,9 @@ function renderPanels() {
       html += byDate(steps[si].events).map((ev) => row(ev)).join("");
     }
   }
-  $("feedTitle").textContent = `Contact log · ${scope === "step" ? "chapter" : scope === "wave" ? w.label : "all"} · ${rows.length}`;
+  // "Contact log · 3 this chapter", not "· chapter · 3", which reads as a chapter number.
+  const where = scope === "step" ? "this chapter" : scope === "wave" ? `in ${w.label}` : "so far";
+  $("feedTitle").textContent = `Contact log · ${rows.length || "none"} ${where}`;
   $("feedList").innerHTML = html || `<tr class="empty"><td colspan="3">No worlds changed hands${scope === "step" ? " this chapter" : " yet"}.</td></tr>`;
 
   // Order of battle
@@ -1419,22 +1421,43 @@ function jumpWave(dir) {
 }
 
 // ---------- Interaction ----------
-let playTimer = null;
+// Play steps a chapter every 1.7 seconds. Tapping it again while playing goes to 2x, then 3x;
+// the tap after 3x pauses. Space, the step buttons and the tape pause straight away.
+let playTimer = null, playSpeed = 1;
+const PLAY_MS = 1700, MAX_SPEED = 3;
 // The chapter chips at the top are a live region; during playback they stay quiet so
 // screen readers aren't read every chapter every 1.7 seconds.
 const statusBar = document.querySelector(".status");
+function setPlayBtn() {
+  const b = $("playBtn");
+  b.textContent = playTimer ? `${playSpeed}×` : "Play";
+  b.classList.toggle("playing", !!playTimer);
+  b.title = !playTimer ? "Play (space)" : playSpeed < MAX_SPEED ? `Playing at ${playSpeed}× · tap for ${playSpeed + 1}× (space pauses)` : `Playing at ${playSpeed}× · tap to pause`;
+  b.setAttribute("aria-label", !playTimer ? "Play" : playSpeed < MAX_SPEED ? `Playing at ${playSpeed} times speed. Play faster` : `Playing at ${playSpeed} times speed. Pause`);
+}
 function stopPlay() {
-  clearInterval(playTimer); playTimer = null; $("playBtn").textContent = "Play";
+  clearInterval(playTimer); playTimer = null; playSpeed = 1;
+  setPlayBtn();
   statusBar.setAttribute("aria-live", "polite");
+}
+const playTick = () => { if (cur >= limit) return stopPlay(); setStep(cur + 1); };
+// The play button: start, then faster, then pause.
+function pressPlay() {
+  if (!playTimer) return togglePlay();
+  if (playSpeed >= MAX_SPEED) return stopPlay();
+  playSpeed++;
+  clearInterval(playTimer);
+  playTimer = setInterval(playTick, PLAY_MS / playSpeed);
+  setPlayBtn();
 }
 function togglePlay() {
   if (playTimer) return stopPlay();
   if (cur >= limit) setStep(-1, { animate: false });
   statusBar.setAttribute("aria-live", "off");
-  $("playBtn").textContent = "Pause";
-  const tick = () => { if (cur >= limit) return stopPlay(); setStep(cur + 1); };
-  tick();
-  playTimer = setInterval(tick, 1700);
+  playSpeed = 1;
+  playTimer = setInterval(playTick, PLAY_MS);
+  setPlayBtn();
+  playTick();
 }
 // At the reader's limit, "next" offers to unlock the next chapter instead of doing nothing.
 function stepNext() {
@@ -1444,7 +1467,7 @@ function stepNext() {
 }
 $("prevBtn").onclick = () => { stopPlay(); setStep(cur - 1); };
 $("nextBtn").onclick = stepNext;
-$("playBtn").onclick = togglePlay;
+$("playBtn").onclick = pressPlay;
 $("prevWaveBtn").onclick = () => jumpWave(-1);
 $("nextWaveBtn").onclick = () => jumpWave(1);
 
@@ -2020,7 +2043,7 @@ $("gifGo").onclick = async () => {
   status.textContent = "Starting…";
   try {
     const blob = await makeTimelapse({
-      from, to, camera, who, size: $("gifSize").value, delay: +$("gifSpeed").value, signal: gifJob.signal,
+      from, to, camera, who, size: $("gifSize").value, delay: Math.round(PLAY_MS / +$("gifSpeed").value), signal: gifJob.signal,
       onProgress: (n, total) => { bar.value = n / total; status.textContent = `Drawing chapter ${n} of ${total}…`; },
     });
     if (!blob) return;

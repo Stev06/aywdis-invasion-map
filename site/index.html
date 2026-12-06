@@ -237,6 +237,8 @@
     <li>A link to a chapter the map doesn't have opens at the last chapter you've read instead of the start.</li>
     <li><b>New characters:</b> Bjorn Jorgensson, Andrew Redburn and Morgan Hasek-Davion. Thanks, memoryofglory.</li>
     <li><b>World cards</b> list the story's events on that world beside its changes of hands, so Terra's card now shows ComStar's troubles.</li>
+    <li><b>Faster playback.</b> Press Play again for 2× speed, and once more for 3×; the next press pauses. Timelapse GIFs offer the same three speeds.</li>
+    <li>The contact log's heading says how many contacts it lists and where, such as "1 this chapter" or "32 in Wave 8".</li>
     <li><b>Easier to read.</b> Characters' name tags no longer cover each other's markers; a tag moves below its world, or stacks up, instead. The smallest text is a little bigger. In the tracking list each character's world is on its own line, so long names aren't cut off.</li>
     <li><b>Story corrections</b> from memoryofglory.
       <details class="spoil"><summary>Show them (spoilers up to chapter 47)</summary>
@@ -302,7 +304,7 @@
   <p class="help-lead">Follow the Clan invasion chapter by chapter. Here's what you can do.</p>
   <dl class="help-list">
     <dt>Move through the story</dt>
-    <dd>Press <b>Play</b>, or step with <b>‹ ›</b> (a chapter) and <b>« »</b> (a wave). Drag along the timeline at the bottom to jump anywhere. Keys: <kbd>←</kbd> <kbd>→</kbd> chapters, <kbd>Shift</kbd>+arrows waves, <kbd>Space</kbd> play.</dd>
+    <dd>Press <b>Play</b> (press it again for 2× and 3× speed, once more to pause), or step with <b>‹ ›</b> (a chapter) and <b>« »</b> (a wave). Drag along the timeline at the bottom to jump anywhere. Keys: <kbd>←</kbd> <kbd>→</kbd> chapters, <kbd>Shift</kbd>+arrows waves, <kbd>Space</kbd> play.</dd>
     <dt>Look around</dt>
     <dd>Drag to move the map; scroll, pinch or use <b>+ −</b> to zoom. <b>Front</b> frames the current fighting and <b>All</b> shows the whole Inner Sphere<span class="help-phone"> (on phones, both are in the Menu)</span>.</dd>
     <dt>Worlds</dt>
@@ -345,9 +347,9 @@
       <option value="l">Large · 1280 × 960</option>
     </select></label>
     <label class="field">Speed <select id="gifSpeed">
-      <option value="500">Fast · ½ s a chapter</option>
-      <option value="1000" selected>Normal · 1 s a chapter</option>
-      <option value="2000">Slow · 2 s a chapter</option>
+      <option value="1" selected>1× · 1.7 s a chapter</option>
+      <option value="2">2× · 0.85 s a chapter</option>
+      <option value="3">3× · 0.57 s a chapter</option>
     </select></label>
   </div>
   <progress id="gifBar" max="1" value="0" hidden></progress>
@@ -370,6 +372,6 @@
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=51"></script>
+<script type="module" src="app.js?v=53"></script>
 </body>
 </html>
