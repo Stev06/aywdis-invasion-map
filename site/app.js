@@ -590,7 +590,7 @@ function jumpRing(c, i) {
   c.setLineDash([]);
   if (r < 34) return;
   const text = "1 JUMP · 30 LY";
-  c.font = `700 10px ${MAP_FONT}`;
+  c.font = `700 11px ${MAP_FONT}`;
   const w = c.measureText(text).width + 10, ty = y - r;
   c.fillStyle = "rgba(8,11,16,.9)";
   c.fillRect(x - w / 2, ty - 8, w, 16);
@@ -638,8 +638,9 @@ function keyRadius(kw, sc) {
 const LABEL_FROM = { tracker: 0.5, major: 0.5, event: 1.0, minor: 0.8, regional: 1.0, rare: 1.25, critical: 1.4, useful: 1.55, other: 1.7 };
 const labelFont = (k) => Math.round(Math.max(11, Math.min(15, 10 + k * 0.6)) * mapScale());
 
-// Where each shown character is now, with the box of their name tag. Tags that would
-// overlap (two characters on one world, or close by) are stacked upwards.
+// Where each shown character is now, with the box of their name tag. A tag that would
+// cover another tag or another character's diamond (two characters on one world, or
+// close by) is stacked upwards, with a stalk down to its world.
 function trackerSpots() {
   const spots = [];
   for (const t of shownTrackers()) {
@@ -647,11 +648,18 @@ function trackerSpots() {
     if (!path.length) continue;
     const i = path[path.length - 1].i;
     const [x, y] = toScreen(SX[i], SY[i]);
-    const w = textWidth(bctx, TRACKER_FONT, t.label) + 22;
+    spots.push({ t, i, x, y });
+  }
+  const boxes = spots.map(({ x, y }) => [x - 8, y - 8, x + 8, y + 8]); // the diamonds
+  const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  for (const sp of spots) {
+    const { t, x, y } = sp, w = textWidth(bctx, TRACKER_FONT, t.label) + 22;
+    const free = (top) => !boxes.some((b) => meets([x - w / 2, top, x + w / 2, top + 18], b));
     let top = y - 31;
-    const hits = (b) => spots.some((o) => b[0] < o.pill[2] && b[2] > o.pill[0] && b[1] < o.pill[3] && b[3] > o.pill[1]);
-    for (let n = 0; n < 6 && hits([x - w / 2, top, x + w / 2, top + 18]); n++) top -= 21;
-    spots.push({ t, i, x, y, pill: [x - w / 2, top, x + w / 2, top + 18] });
+    if (!free(top) && free(y + 13)) top = y + 13; // just below the world
+    else for (let n = 0; n < spots.length && !free(top); n++) top -= 21;
+    sp.pill = [x - w / 2, top, x + w / 2, top + 18];
+    boxes.push(sp.pill);
   }
   return spots;
 }
@@ -957,12 +965,15 @@ function drawTrackers(now, c = ctx) {
       c.strokeStyle = `rgba(255,255,255,${0.6 - p * 0.45})`; c.lineWidth = 2; c.stroke();
     }
     diamond(c, x, y, 7, t.color);
-    // Name tag, with a stalk down to the world when it had to be stacked higher.
-    const [x0, y0, x1] = pill, w = x1 - x0;
-    if (y0 < y - 31) {
-      c.beginPath(); c.moveTo(x, y - 8); c.lineTo(x, y0 + 18);
+    // A stalk to the world when the name tag had to be stacked higher.
+    if (pill[1] < y - 31) {
+      c.beginPath(); c.moveTo(x, y - 8); c.lineTo(x, pill[1] + 18);
       c.strokeStyle = "rgba(255,255,255,0.45)"; c.lineWidth = 1; c.stroke();
     }
+  }
+  // Name tags last, so stalks and diamonds never draw over them.
+  for (const { t, pill } of spots) {
+    const [x0, y0, x1] = pill, w = x1 - x0;
     c.fillStyle = "rgba(0,0,0,0.85)";
     c.beginPath(); c.roundRect(x0, y0, w, 18, 9); c.fill();
     c.strokeStyle = t.color; c.lineWidth = 1.2; c.stroke();
@@ -1173,7 +1184,7 @@ function renderPanels() {
       const on = isShown(t.id);
       return `<div class="track-row later${on ? "" : " off"}">
       <input type="checkbox" data-t="${esc(t.id)}" ${on ? "checked" : ""} aria-label="Show ${esc(t.name)} on the map once they appear" style="accent-color:${t.color}">
-      <span class="track-btn" title="${esc(t.name)} hasn't appeared yet">${iconDiamond(t.color)}<b title="${esc(t.name)}">${esc(t.label)}</b><span class="k">not yet</span></span>
+      <span class="track-btn" title="${esc(t.name)} hasn't appeared yet">${iconDiamond(t.color)}<span class="tb-txt"><b title="${esc(t.name)}">${esc(t.label)}</b><span class="where">Not yet</span></span></span>
       ${followBtn(t)}${trailBtn(t)}<span class="track-gap" aria-hidden="true"></span>
     </div>`;
     }
@@ -1187,7 +1198,7 @@ function renderPanels() {
     }).join("")}</ol>` : "";
     return `<div class="track-row${on ? "" : " off"}">
       <input type="checkbox" data-t="${esc(t.id)}" ${on ? "checked" : ""} aria-label="Show ${esc(t.name)} on the map" style="accent-color:${t.color}">
-      <button type="button" class="track-btn" data-i="${last.i}" title="Show ${esc(world)} on the map${last.note ? ` · ${esc(last.note)}` : ""} · ${fmtDate(last.date)}">${iconDiamond(t.color)}<b title="${esc(t.name)}">${esc(t.label)}</b><span class="k">@</span><b>${esc(world)}</b></button>
+      <button type="button" class="track-btn" data-i="${last.i}" title="Show ${esc(world)} on the map${last.note ? ` · ${esc(last.note)}` : ""} · ${fmtDate(last.date)}">${iconDiamond(t.color)}<span class="tb-txt"><b title="${esc(t.name)}">${esc(t.label)}</b><span class="where">${esc(world)}</span></span></button>
       ${followBtn(t)}${trailBtn(t)}
       <button type="button" class="hist-btn${open ? " on" : ""}" data-hist="${esc(t.id)}" aria-expanded="${open}" aria-controls="${hid}" aria-label="Places ${esc(t.name)} has been (${path.length})" title="Places ${esc(t.name)} has been">${path.length}<span aria-hidden="true">${open ? "▴" : "▾"}</span></button>
     </div>${hist}`;

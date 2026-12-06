@@ -31,7 +31,7 @@ h1.brand-t { margin: 0; }
 .topbar { top: 0; left: 0; right: 0; min-height: 56px; padding: 8px 20px; display: flex; align-items: center; gap: 20px; background: var(--bar); border-bottom: 1px solid var(--line); }
 .brand { display: flex; flex-direction: column; min-width: 0; }
 .brand-t { font: 700 15px var(--display); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
-.brand-s { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-s { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .status { flex: 1; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
 .chip { padding: 5px 12px; border: 1px solid var(--line2); letter-spacing: .06em; white-space: nowrap; }
 .chip:empty { display: none; }
@@ -87,7 +87,7 @@ html:not(.ready) .panel { transition: none; }
 
 /* Order of battle, left */
 .oob { top: calc(var(--top-h) + var(--gap)); left: var(--gap); width: 300px; }
-.oob h3 { margin: 14px 0 8px; font-size: 10px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.oob h3 { margin: 14px 0 8px; font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .oob h3:first-child { margin-top: 2px; }
 .force { display: grid; grid-template-columns: 1fr auto auto; gap: 3px 8px; align-items: baseline; margin-bottom: 9px; }
 .force .n { font-weight: 700; }
@@ -116,7 +116,7 @@ html:not(.ready) .panel { transition: none; }
 .trackers-now:empty { display: none; }
 .plot-head { margin: -4px 0 6px; }
 #plotBody[hidden] { display: none; }
-.track-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.track-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .track-fold { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 4px 0 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; }
 .track-fold .caret { width: 10px; color: var(--accent); }
 .track-fold em { font-style: normal; letter-spacing: .06em; text-transform: none; opacity: .8; }
@@ -124,18 +124,19 @@ html:not(.ready) .panel { transition: none; }
 .track-fold:hover { color: var(--accent); }
 /* Sets everyone's trail at once. */
 .trail-all { display: inline-flex; align-items: center; gap: 6px; }
-.trail-all .seg button { min-height: 24px; padding: 2px 7px; font-size: 10px; }
+.trail-all .seg button { min-height: 24px; padding: 2px 7px; font-size: 11px; }
 .trail-all .seg button:hover { color: var(--accent); }
 .track-rows { display: flex; flex-direction: column; gap: 4px; }
 .track-rows[hidden] { display: none; }
-.track-more { min-height: 30px; border: 1px dashed rgba(255,255,255,.22); background: none; color: var(--muted); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.track-more { min-height: 30px; border: 1px dashed rgba(255,255,255,.22); background: none; color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
 .track-more:hover, .track-more:focus-visible { border-color: var(--accent); color: var(--accent); }
 .track-row { display: flex; align-items: stretch; gap: 0; }
 .track-row input { flex: none; width: 34px; height: auto; min-height: 34px; margin: 0; border: 1px solid rgba(255,255,255,.16); border-right: 0; background: rgba(255,255,255,.04); cursor: pointer; }
 .track-btn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; min-height: 34px; padding: 5px 10px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); letter-spacing: .06em; text-transform: uppercase; text-align: left; cursor: pointer; }
-.track-btn b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.track-btn b:first-of-type { flex: none; } /* names are short: cut the place instead */
-.track-btn .k { color: #aab2bd; }
+/* Name over place, so a long place name isn't cut down to a few letters. */
+.tb-txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.2; }
+.tb-txt b, .tb-txt .where { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb-txt .where { font-size: 12px; letter-spacing: .02em; text-transform: none; color: #c4cad4; }
 .track-btn:hover { border-color: var(--accent); }
 .track-row.off .track-btn { opacity: .7; }
 /* Characters who haven't appeared yet: no place, trail or history to show. */
@@ -144,7 +145,7 @@ html:not(.ready) .panel { transition: none; }
 .track-gap { flex: none; width: 44px; border: 1px solid rgba(255,255,255,.16); border-left: 0; background: rgba(255,255,255,.02); }
 /* Trail button: icon over the setting's word (Off, Recent, Full); each tap moves to the next. */
 .trail-tog { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 56px; padding: 2px 0; border: 1px solid rgba(255,255,255,.16); border-left: 0; background: rgba(255,255,255,.04); color: rgba(255,255,255,.5); cursor: pointer; }
-.trail-tog span { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.trail-tog span { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .trail-tog.recent, .trail-tog.full { color: var(--c); background: rgba(255,255,255,.08); }
 .trail-tog.recent span, .trail-tog.full span { color: var(--text); }
 .trail-tog:hover { border-color: var(--accent); }
@@ -186,7 +187,7 @@ button.hist-ch:hover { color: var(--accent); text-decoration: underline; }
 .log-table .w:hover { color: var(--accent); }
 .log-table tr.hot td { background: rgba(245,197,24,.07); }
 .log-table .sq { display: inline-block; width: 8px; height: 8px; margin-right: 6px; }
-.log-table tr.sep td { padding-top: 12px; color: var(--accent); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; text-align: left; white-space: normal; }
+.log-table tr.sep td { padding-top: 12px; color: var(--accent); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; text-align: left; white-space: normal; }
 .log-table tr.grp td { padding-top: 12px; color: var(--text); font: 700 12px var(--display); letter-spacing: .06em; text-transform: uppercase; text-align: left; white-space: normal; }
 .log-table tr.grp em { float: right; font: 400 11px var(--mono); font-style: normal; color: var(--muted); text-transform: none; }
 .log-table .empty td { color: var(--muted); text-align: left; white-space: normal; padding: 10px 0; }
@@ -196,7 +197,7 @@ button.hist-ch:hover { color: var(--accent); text-decoration: underline; }
   max-height: min(60dvh, calc(100dvh - var(--top-h) - var(--tape-h) - 2 * var(--gap))); background: var(--bar); }
 .worldcard[hidden] { display: none; }
 .worldcard h2 { font-size: 15px; letter-spacing: .1em; }
-.worldcard h3 { margin: 12px 0 6px; font-size: 10px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.worldcard h3 { margin: 12px 0 6px; font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .wc-row { display: flex; align-items: center; gap: 8px; margin: 3px 0; font-size: 12px; }
 .wc-row.key { color: #fff4c2; align-items: flex-start; }
 .wc-row.alert { color: #ffb39e; }
@@ -231,12 +232,12 @@ button.hist-ch:hover { color: var(--accent); text-decoration: underline; }
 .tape-track { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; cursor: pointer; touch-action: none; outline: none; padding: 2px 0; }
 .tape-track:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
 .bands, .cells { display: grid; grid-template-columns: 22px repeat(var(--n, 60), minmax(0, 1fr)); gap: 2px; }
-.band { height: 18px; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; font-size: 10px; letter-spacing: .06em; text-transform: uppercase;
+.band { height: 18px; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
   background: rgba(255,255,255,.07); color: #aab1bc; }
 .band.past { background: rgba(245,197,24,.25); color: #f5e3a0; }
 .band.on { background: var(--accent); color: #0b0e13; font-weight: 700; }
 .band.lull { background: none; border: 1px dashed rgba(255,255,255,.2); color: #8d96a3; }
-.cell { position: relative; height: 30px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 2px; font-size: 9px; color: #c4cad4;
+.cell { position: relative; height: 30px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 2px; font-size: 11px; color: #c4cad4;
   background: rgba(255,255,255,.04); }
 .cell.ev { background: rgba(255,255,255,.14); }
 .cell.past { background: rgba(245,197,24,.15); }
@@ -269,7 +270,7 @@ button.hist-ch:hover { color: var(--accent); text-decoration: underline; }
 .tip li { font-size: 11px; color: var(--muted); margin-top: 3px; }
 .tip li b { color: var(--text); font-weight: 600; }
 .tip .k.alert { color: #ffb39e; }
-.tip .hint { margin-top: 6px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #6f7783; }
+.tip .hint { margin-top: 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #6f7783; }
 .dot { width: 10px; height: 10px; display: inline-block; flex: none; border: 1px solid rgba(0,0,0,.6); }
 .kicon { flex: none; }
 
@@ -399,7 +400,7 @@ dialog.gif-dlg .field[hidden] { display: none; }
   .transport .tbtn { flex: 1; }
   .transport .tbtn.play { flex: 2; }
   .bands, .cells { grid-template-columns: 14px repeat(var(--n, 60), minmax(0, 1fr)); gap: 1px; }
-  .band { font-size: 9px; height: 16px; }
+  .band { font-size: 11px; height: 16px; }
   .cell { height: 16px; font-size: 0; }
   .cell.on { outline-width: 1px; }
 }
