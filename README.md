@@ -43,6 +43,7 @@ The layout switches at 820 px wide or 500 px tall (`@media (max-width: 820px), (
 - `site/fonts/` – the two fonts (Chakra Petch, JetBrains Mono), hosted with the site; licence in `OFL.txt`
 - `site/og.jpg` – the picture shown when the link is shared (made with the map's own Save image, then saved as a JPEG at about 85% quality to keep it under 100 KB)
 - `tools/story-import/` – the one-off import of the story into `timeline.json` (see "Where the data comes from")
+- `tools/stamp-data.mjs` – stamps the data files' links in `index.html` with a hash of their contents (see the publishing checklist); `app.js` fetches whatever `index.html` preloads
 - `tools/make-sample.mjs` – the old demo timeline from canon history; it won't overwrite the real data unless run with `--force`
 - `tools/check-data.mjs` – checks `timeline.json` for mistakes: `node tools/check-data.mjs` (run it after every edit)
 - `tests/` – `node --test tests/*.test.mjs` (Node 20 or later, nothing to install). `model.test.mjs` tests `model.js` on small made-up maps; `data.test.mjs` runs the real data through it (every world has an area, shared edges agree on both sides, the old Clan border joins up, Zertarum, Star's End and Circinus, characters never stand on a hidden world, ...); `site.test.mjs` checks that `app.js`, `model.js` and `index.html` fit together (imports, `?v=` numbers, element ids, data files) and runs `check-data.mjs`. GitHub runs them before every deploy and won't publish if one fails.
@@ -97,7 +98,7 @@ Links use the chapter number: `…/#12` opens chapter 12. The "Copy link" button
 
 ## Where the data comes from
 
-`tools/story-import/build-timeline.mjs` wrote the first version of `timeline.json`:
+`tools/story-import/build-timeline.mjs` wrote the first version of `timeline.json`. `timeline.json` has been edited by hand since, so the script won't overwrite it unless run with `--force`, which would throw those edits away:
 
 - **Who holds each world** after each wave was read off the fan maps in `references/1.png` … `15.png` (Waves 1–15) by sampling the colour around every world dot; the results are in `tools/story-import/wave-map-readings.json`. The retaken (X) and held (shield) marks on those maps became `retaken` and `defended` events.
 - **Which chapter** a change falls in: the chapter whose scene is set on that world, or else the first chapter from the wave's start that names it; worlds the story never places go in the chapter where the wave starts.
@@ -128,10 +129,11 @@ The Help button (in the Menu on phones) opens a short tutorial, the `#help` dial
 ## Publishing checklist
 
 1. `node --test tests/*.test.mjs` passes (it runs `check-data.mjs` too).
-2. If `app.js` or `style.css` changed, raise the `?v=` number on their links in `site/index.html`, so visitors' browsers fetch the new copies instead of mixing old and new files. If `model.js` changed, raise its number in both places it appears (the import at the top of `app.js` and the `modulepreload` link in `index.html`), and `app.js`'s with it; the tests check they agree.
-3. `og:image` and `og:url` in `site/index.html` point at https://stev06.github.io/aywdis-invasion-map/. If the site moves to a custom domain, change both (link previews ignore a relative picture address).
-4. Remake `og.jpg` if the map's look changed: open the map at 1200×572, pick an early chapter (the preview is seen by everyone, so avoid spoilers), and use Save → This view; the caption makes it 1200×630. Convert it to JPEG (about 85% quality).
-5. Check a phone layout too (upright and sideways), e.g. with the browser's device toolbar: open the Menu and make sure the buttons sit on their grid.
+2. If anything in `site/data/` changed, run `node tools/stamp-data.mjs`. It stamps each data file's link in `index.html` with a hash of the file (`data/timeline.json?v=1a2b3c4d`), so browsers fetch the new data instead of a copy they kept, and a page that's still open keeps the data it was published with. The tests fail if a stamp is out of date.
+3. If `app.js` or `style.css` changed, raise the `?v=` number on their links in `site/index.html`, so visitors' browsers fetch the new copies instead of mixing old and new files. If `model.js` changed, raise its number in both places it appears (the import at the top of `app.js` and the `modulepreload` link in `index.html`), and `app.js`'s with it; the tests check they agree.
+4. `og:image` and `og:url` in `site/index.html` point at https://stev06.github.io/aywdis-invasion-map/. If the site moves to a custom domain, change both (link previews ignore a relative picture address).
+5. Remake `og.jpg` if the map's look changed: open the map at 1200×572, pick an early chapter (the preview is seen by everyone, so avoid spoilers), and use Save → This view; the caption makes it 1200×630. Convert it to JPEG (about 85% quality).
+6. Check a phone layout too (upright and sideways), e.g. with the browser's device toolbar: open the Menu and make sure the buttons sit on their grid.
 
 ## keystones.json (important worlds)
 

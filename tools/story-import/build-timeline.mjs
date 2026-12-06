@@ -1,5 +1,5 @@
 // One-off import of the story into site/data/timeline.json.
-//   node tools/story-import/build-timeline.mjs
+//   node tools/story-import/build-timeline.mjs --force
 // Sources:
 //   - wave-map-readings.json: each world's owner read off the thread's Wave 1-15 maps (references/1.png ... 15.png),
 //     as [faction, % of the sampled ring in that colour, dark pixels inside the world dot (retaken X / defended shield)].
@@ -7,11 +7,17 @@
 //   - references/A_Young_Womans_Defense.html: the AO3 download, used to find the chapter that mentions a world.
 //   - The lists below (plot points, character moves, extra events), written from reading the chapters.
 // Running it again overwrites timeline.json, so once the timeline is edited by hand, edit timeline.json instead.
+// It has been edited by hand since (new characters, corrections, everything after Wave 15), so the script
+// refuses to replace an existing timeline.json unless run with --force.
 import fs from "node:fs";
 import path from "node:path";
 
 const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, "$1"));
 const ROOT = path.resolve(HERE, "../..");
+if (fs.existsSync(path.join(ROOT, "site/data/timeline.json")) && !process.argv.includes("--force")) {
+  console.error("site/data/timeline.json has been edited by hand since this import; not overwriting it.\nEdit timeline.json instead, or add --force to throw those edits away and import again.");
+  process.exit(1);
+}
 const readJSON = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 const systems = readJSON(path.join(ROOT, "site/data/systems.json"));
 const factions = readJSON(path.join(ROOT, "site/data/factions.json"));

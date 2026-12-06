@@ -8,6 +8,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as model from "../site/model.js";
+import { dataStamp, PRELOAD } from "../tools/stamp-data.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const site = (f) => path.join(ROOT, "site", f);
@@ -58,9 +59,16 @@ test("every canvas app.js draws on can be kept off the GPU", () => {
 
 test("index.html preloads exactly the data files app.js loads", () => {
   const files = JSON.parse(app.match(/const DATA_FILES = (\[[^\]]*\]);/)[1]);
-  const preloaded = [...html.matchAll(/<link rel="preload" href="(data\/[^"]+)" as="fetch"/g)].map((m) => m[1]);
+  const preloaded = [...html.matchAll(PRELOAD)].map((m) => m[1]);
   assert.deepEqual([...preloaded].sort(), [...files].sort());
   for (const f of files) assert.ok(fs.existsSync(site(f)), f);
+});
+
+test("each data file's link is stamped with its current contents", () => {
+  // Without a stamp that changes with the file, a browser can mix a new page with old data
+  // for up to 10 minutes after a deploy (GitHub Pages lets it keep files that long).
+  const stale = [...html.matchAll(PRELOAD)].filter(([, f, v]) => v !== dataStamp(f)).map(([, f, v]) => `${f}?v=${v ?? ""} (now ${dataStamp(f)})`);
+  assert.deepEqual(stale, [], "run: node tools/stamp-data.mjs");
 });
 
 test("local files index.html links to exist", () => {

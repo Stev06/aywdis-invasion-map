@@ -27,10 +27,13 @@ const IS_RADIUS = 1000; // counts only worlds this close to Terra (skips Clan ho
 
 // ---------- Load data ----------
 // index.html shows a loading screen; window.showLoadError (also in index.html) swaps it for an error box.
-// index.html preloads these; keep its list in step.
+// index.html preloads these; keep its list in step. Its links carry a stamp of each file's contents
+// (?v=..., written by tools/stamp-data.mjs), and the same address is fetched here, so a page always
+// gets the data it was published with and the preload is used.
 const DATA_FILES = ["data/systems.json", "data/factions.json", "data/timeline.json", "data/keystones.json", "data/chapter-links.json"];
+const preloaded = new Map([...document.querySelectorAll('link[rel="preload"][as="fetch"]')].map((l) => [l.getAttribute("href").split("?")[0], l.getAttribute("href")]));
 const [systems, factions, timeline, keystones, chapterLinks] = await Promise.all(
-  DATA_FILES.map((u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null))
+  DATA_FILES.map((u) => fetch(preloaded.get(u) || u).then((r) => (r.ok ? r.json() : null)).catch(() => null))
 );
 {
   const missing = DATA_FILES.filter((u, n) => n < 3 && ![systems, factions, timeline][n]);
@@ -1304,7 +1307,7 @@ function renderPanels() {
   ob += `<h3>Grid and jumps</h3>`;
   ob += `<div class="keyrow"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1H13V13H1ZM7 1V13M1 7H13" fill="none" stroke="#aab2bd" stroke-width="1"/></svg>1 square = 30 ly, one jump</div>`;
   ob += `<div class="keyrow"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="rgba(255,64,64,.15)" stroke="${JUMP_RED}" stroke-width="1.6" stroke-dasharray="3 2"/></svg>Click a world: its one-jump range</div>`;
-  $("oobBody").innerHTML = ob;
+  keepFocus($("oobBody"), () => { $("oobBody").innerHTML = ob; });
 
   renderCard();
   updateTrack();
@@ -1639,12 +1642,29 @@ function setFollow(id) {
 function stopFollow() { if (following) setFollow(null); }
 $("followStop").onclick = stopFollow;
 
+// Redraws a panel's insides with innerHTML and, if keyboard focus was in there, puts it back
+// on the same control in the new markup (found by id, or by its data-* attributes).
+function keepFocus(box, redraw) {
+  const a = document.activeElement;
+  let sel = null;
+  if (a && a !== box && box.contains(a)) {
+    sel = a.id ? `#${CSS.escape(a.id)}`
+      : a.tagName.toLowerCase() + Object.entries(a.dataset).map(([k, v]) => `[data-${k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase())}="${CSS.escape(v)}"]`).join("");
+  }
+  redraw();
+  if (sel) box.querySelector(sel)?.focus({ preventScroll: true });
+}
+
 // ---------- World card: pinned details for one world ----------
 const worldHistory = (i) => (worldEvents.get(i) || []).filter((h) => h.step <= cur);
 // Plot points tied to each world; the card lists them in its history beside the changes of hands.
 const storyOf = worldStory(steps, byName);
 const ICON_STORY = `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5h5.5L11 4v8.5H3z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/><path d="M5 6.5h4M5 9h4" stroke="#fff" stroke-width="1.1"/></svg>`;
+// Keyboard focus goes back to whatever opened the card when it closes.
+let cardOpener = null;
 function openCard(i) {
+  const a = document.activeElement;
+  if (a && a !== document.body && !$("worldCard").contains(a)) cardOpener = a;
   pinned = i;
   $("worldCard").hidden = false;
   document.body.classList.add("card-open"); // phones: the card takes the sitrep's place
@@ -1654,7 +1674,10 @@ function openCard(i) {
 function closeCard() {
   if (pinned < 0) return;
   pinned = -1;
+  const hadFocus = $("worldCard").contains(document.activeElement);
   $("worldCard").hidden = true;
+  if (hadFocus && cardOpener?.isConnected) cardOpener.focus({ preventScroll: true });
+  cardOpener = null;
   document.body.classList.remove("card-open");
   baseDirty = true;
 }
@@ -1677,7 +1700,7 @@ function renderCard() {
   h += `</ol>`;
   if (!hist.length) h += `<p class="wc-none">No fighting here so far.</p>`;
   h += `<button type="button" class="mini-btn" id="wcGo">Show on map</button>`;
-  $("wcBody").innerHTML = h;
+  keepFocus($("wcBody"), () => { $("wcBody").innerHTML = h; });
 }
 $("wcClose").onclick = closeCard;
 $("wcBody").addEventListener("click", (e) => {
@@ -2080,6 +2103,7 @@ $("copyLink").onclick = async () => {
     document.body.appendChild(t); t.select();
     try { ok = document.execCommand("copy"); } catch { ok = false; }
     t.remove();
+    btn.focus({ preventScroll: true }); // the hidden text box took focus
   }
   btn.textContent = ok ? "Copied" : "Couldn't copy";
   clearTimeout(btn._t);
@@ -2206,7 +2230,11 @@ $("nowWhere").addEventListener("click", (e) => {
   if (b) focusWorld(+b.dataset.i);
 });
 $("nowWhere").addEventListener("change", (e) => {
-  if (e.target.dataset.t) setTrackerShown(e.target.dataset.t, e.target.checked);
+  const id = e.target.dataset.t;
+  if (!id) return;
+  setTrackerShown(id, e.target.checked);
+  // The list is redrawn: put keyboard focus back on the same box.
+  document.querySelector(`#nowWhere input[data-t="${CSS.escape(id)}"]`)?.focus();
 });
 
 // Panels slide off their edge when hidden, leaving a small tab (nub) there to bring them back;
