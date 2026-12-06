@@ -372,7 +372,6 @@ export const cellInBox = (b, i, x0, y0, x1, y1) => b[i * 4] <= x1 && b[i * 4 + 2
 
 // Split worlds into batches of at most size, each from one part of the map (tiles of tile ly,
 // in rows), so each batch can be filled as one small path and skipped when it is off screen.
-// Big paths are what Firefox on Android sometimes failed to draw, leaving a realm black.
 export function batchCells(idx, SX, SY, size = 64, tile = 120) {
   const t = (i) => [Math.floor(SY[i] / tile), Math.floor(SX[i] / tile)];
   const sorted = [...idx].sort((a, b) => { const [ra, ca] = t(a), [rb, cb] = t(b); return ra - rb || ca - cb || a - b; });

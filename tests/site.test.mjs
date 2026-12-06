@@ -46,6 +46,16 @@ test("every element app.js looks up by id is in index.html (or made by app.js)",
   assert.deepEqual([...wanted].filter((id) => !ids.has(id)), []);
 });
 
+test("every canvas app.js draws on can be kept off the GPU", () => {
+  // Firefox for Android's GPU canvas drops fills at random (black patches, empty rings), so in
+  // Firefox every 2D context is made with willReadFrequently (CANVAS_OPTS) or asks for it itself.
+  const calls = [...app.matchAll(/getContext\(([^)]*)\)/g)].map((m) => m[1]);
+  assert.ok(calls.length >= 5);
+  const ok = new Set(['"2d", CANVAS_OPTS', '"2d", { willReadFrequently: true }']);
+  for (const args of calls) assert.ok(ok.has(args), `getContext(${args})`);
+  assert.ok(app.includes('const CANVAS_OPTS = navigator.userAgent.includes("Firefox/") ? { willReadFrequently: true } : {};'));
+});
+
 test("index.html preloads exactly the data files app.js loads", () => {
   const files = JSON.parse(app.match(/const DATA_FILES = (\[[^\]]*\]);/)[1]);
   const preloaded = [...html.matchAll(/<link rel="preload" href="(data\/[^"]+)" as="fetch"/g)].map((m) => m[1]);

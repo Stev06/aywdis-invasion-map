@@ -5,7 +5,7 @@ import {
   limitIndex, stepForHash, buildGeometry, areaOwnerOf, chainLines, cellBounds, batchCells, unionBounds, boxesMeet,
   heldCounts as countHeld, boxAround as boxAroundIn, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
   buildTrackers, steadyViews,
-} from "./model.js?v=48";
+} from "./model.js?v=49";
 const $ = (id) => document.getElementById(id);
 
 // ---------- Colours & names (follow the thread's fan maps where possible) ----------
@@ -213,9 +213,8 @@ let still = motionQuery.matches;
 motionQuery.addEventListener?.("change", (e) => { still = e.matches; });
 const BG = "#080b10"; // the map background
 const AREA_ALPHA = 0.9; // territories are this opaque over the background
-// Territory fills, a few dozen worlds at a time: [{c, fill, path, box}]. Small paths, because Firefox
-// on Android sometimes failed to draw a realm drawn as one huge path (it turned black for a frame or
-// more), and each batch has a box so the ones off screen are skipped.
+// Territory fills, a few dozen worlds at a time: [{c, fill, path, box}]. Each batch has a box, so the
+// ones off screen are skipped (zoomed in, most of the map is).
 let areaBatches = [];
 let factionPaths = new Map(); // code -> Path2D, only for Clans with corridors (to keep ribbons outside their land)
 // Corridors (timeline.json "corridors"): a Clan's worlds joined by a ribbon of its colour, where
@@ -318,10 +317,15 @@ function rebuildTerritory(skip) {
 }
 
 // ---------- Canvas & view ----------
+// Firefox draws canvases on the GPU, and on phones (Firefox for Android) that drops fills at random
+// while the map pans: whole patches of territory turned black, and lone worlds showed as empty rings
+// (the outline drawn, the fill lost). willReadFrequently keeps a canvas off the GPU, which draws
+// everything; other browsers keep the GPU. The timelapse's own canvases always use it.
+const CANVAS_OPTS = navigator.userAgent.includes("Firefox/") ? { willReadFrequently: true } : {};
 const canvas = $("map");
-const ctx = canvas.getContext("2d");
+const ctx = canvas.getContext("2d", CANVAS_OPTS);
 let base = document.createElement("canvas"); // swapped for a private canvas while a timelapse draws
-let bctx = base.getContext("2d");
+let bctx = base.getContext("2d", CANVAS_OPTS);
 let W = 0, H = 0, dpr = 1;
 const view = { cx: 0, cy: 300, k: 2 };
 let baseDirty = true;
@@ -602,7 +606,7 @@ function stripeTile(color) {
   if (!stripeCache.has(color)) {
     const s = 10, c = document.createElement("canvas");
     c.width = c.height = s;
-    const g = c.getContext("2d");
+    const g = c.getContext("2d", CANVAS_OPTS);
     g.strokeStyle = color;
     g.lineWidth = 3;
     g.beginPath();
@@ -909,7 +913,7 @@ function KEY_ICON(kw) {
   if (!keyIconCache.has(id)) {
     const cv = document.createElement("canvas");
     cv.width = cv.height = 48;
-    const g = cv.getContext("2d");
+    const g = cv.getContext("2d", CANVAS_OPTS);
     g.scale(2, 2);
     drawKeystone(g, 12, 12, kw, 0.95);
     keyIconCache.set(id, cv.toDataURL());
@@ -1730,7 +1734,7 @@ async function renderImage({ whole = false } = {}) {
     const out = document.createElement("canvas");
     out.width = base.width;
     out.height = base.height + Math.round(CAP * dpr);
-    const c = out.getContext("2d");
+    const c = out.getContext("2d", CANVAS_OPTS);
     exporting = true;
     drawBase(performance.now());
     exporting = false;
@@ -1888,9 +1892,8 @@ async function makeTimelapse({ from, to, camera, who, size, delay, onProgress, s
   const [w, h] = GIF_SIZES[size] || GIF_SIZES.m;
   const saved = { W, H, dpr, view: { ...view }, base, bctx, cur };
   const views = gifViews(camera, who, from, to, w, h);
-  // Frames draw on a canvas of their own. willReadFrequently keeps it off the GPU: Firefox on
-  // Android sometimes dropped the largest territory (the Federated Commonwealth) from the first
-  // frame drawn on a fresh accelerated canvas. The live map's canvas is left alone.
+  // Frames draw on a canvas of their own, kept off the GPU in every browser (see CANVAS_OPTS:
+  // Firefox on Android drops fills on a GPU canvas), since frames are read back for the GIF anyway.
   base = document.createElement("canvas");
   base.width = w;
   base.height = h;
