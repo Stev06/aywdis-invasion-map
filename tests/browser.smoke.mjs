@@ -1,0 +1,178 @@
+// Browser smoke tests: open the real site in headless Chrome and use it the way a reader does.
+// The other tests check the logic and the data; these catch what only shows up in a browser
+// (errors while drawing, panels that break, controls that stop working).
+//
+// Needs Google Chrome and playwright-core (npm install). Run: npm run test:browser
+// It drives the installed Chrome (channel "chrome"); set CHROME_PATH to use another Chromium.
+// Not matched by tests/*.test.mjs on purpose, so the plain tests still need nothing installed.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright-core";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const timeline = JSON.parse(await (await import("node:fs/promises")).readFile(new URL("../site/data/timeline.json", import.meta.url), "utf8"));
+const LAST = timeline.steps.at(-1).chapter;
+
+let server, browser, origin;
+
+before(async () => {
+  server = spawn(process.execPath, ["tools/serve.mjs", "0"], { cwd: ROOT, stdio: ["ignore", "pipe", "inherit"] });
+  origin = await new Promise((resolve, reject) => {
+    let out = "";
+    server.stdout.on("data", (d) => { out += d; const m = out.match(/http:\/\/localhost:(\d+)/); if (m) resolve(`http://localhost:${m[1]}`); });
+    server.on("exit", (code) => reject(new Error(`serve.mjs exited (${code})`)));
+  });
+  browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" });
+});
+after(async () => {
+  await browser?.close();
+  server?.kill();
+});
+
+// A page with the reader's choices already made (read everything, help seen), unless `fresh`.
+// Every page error or console error fails the test that made the page.
+async function open(t, hash = "", { fresh = false, phone = false } = {}) {
+  const ctx = await browser.newContext(phone
+    ? { viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
+    : { viewport: { width: 1440, height: 900 } });
+  t.after(() => ctx.close());
+  if (!fresh) await ctx.addInitScript(() => { localStorage.setItem("aywdis.readTo", "all"); localStorage.setItem("aywdis.helpSeen", "1"); });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  t.after(() => assert.deepEqual(errors, [], "errors in the page"));
+  await page.goto(`${origin}/${hash}`);
+  await page.waitForFunction(() => window.mapReady === true);
+  return page;
+}
+const text = (page, sel) => page.locator(sel).first().innerText();
+const hash = (page) => page.evaluate(() => location.hash);
+// How many different colours a grid of points on the map canvas shows: a blank or black map has 1 or 2.
+const mapColours = (page) => page.evaluate(() => {
+  const c = document.getElementById("map"), g = c.getContext("2d");
+  const { data } = g.getImageData(0, 0, c.width, c.height), seen = new Set();
+  for (let y = 0; y < c.height; y += 23) for (let x = 0; x < c.width; x += 23) { const k = (y * c.width + x) * 4; seen.add(`${data[k]},${data[k + 1]},${data[k + 2]}`); }
+  return seen.size;
+});
+
+test("the map loads and draws", async (t) => {
+  const page = await open(t, "#40");
+  assert.equal(await page.locator("#loading").count(), 0, "loading screen is gone");
+  assert.equal(await text(page, "#nowStep"), "CH 40");
+  assert.match(await text(page, "#nowWave"), /WAVE 8/);
+  assert.ok(await mapColours(page) > 20, "the map canvas shows territory, not a blank");
+});
+
+test("data files are fetched from their stamped addresses", async (t) => {
+  const page = await open(t);
+  const urls = await page.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name).filter((u) => u.includes("/data/")));
+  assert.equal(urls.length, 5, urls.join("\n"));
+  for (const u of urls) assert.match(u, /\.json\?v=[0-9a-f]{8}$/);
+});
+
+test("a first visit asks how far you've read, then shows the help", async (t) => {
+  const page = await open(t, "", { fresh: true });
+  await page.locator("#spoiler[open]").waitFor();
+  await page.click("#spoilerAll");
+  await page.locator("#help[open]").waitFor();
+});
+
+test("every chapter can be shown, one after another", async (t) => {
+  const page = await open(t);
+  await page.keyboard.press("Home");
+  assert.equal(await text(page, "#nowStep"), "START");
+  for (let n = 0; n < timeline.steps.length; n++) await page.keyboard.press("ArrowRight");
+  assert.equal(await text(page, "#nowStep"), `CH ${LAST}`);
+  assert.equal(await hash(page), `#${LAST}`);
+  assert.ok(await mapColours(page) > 20);
+});
+
+test("Play steps up to 2x and 3x, then pauses", async (t) => {
+  const page = await open(t, "#20");
+  const play = page.locator("#playBtn");
+  await play.click();
+  assert.equal(await play.innerText(), "1×");
+  await play.click();
+  assert.equal(await play.innerText(), "2×");
+  await play.click();
+  assert.equal(await play.innerText(), "3×");
+  const from = Number((await hash(page)).slice(1));
+  await page.waitForTimeout(1300); // a chapter every 0.57 s at 3x
+  const to = Number((await hash(page)).slice(1));
+  assert.ok(to - from >= 2, `moved from chapter ${from} to ${to}`);
+  await play.click();
+  assert.equal(await play.innerText(), "PLAY");
+  const paused = await hash(page);
+  await page.waitForTimeout(800);
+  assert.equal(await hash(page), paused, "stays put once paused");
+});
+
+test("tracking rows show each character's world and keep keyboard focus", async (t) => {
+  const page = await open(t, "#40");
+  const where = await page.locator("#nowWhere .track-row .where").allInnerTexts();
+  assert.ok(where.length >= 3 && where.every((w) => w.trim()), where.join(", "));
+  const box = page.locator("#nowWhere input[data-t]").first();
+  const id = await box.getAttribute("data-t");
+  await box.focus();
+  await page.keyboard.press("Space");
+  assert.equal(await page.evaluate(() => document.activeElement?.dataset?.t), id, "focus stays on the box");
+  await page.keyboard.press("Space"); // and back on
+});
+
+test("finding a world opens its card; closing it returns focus", async (t) => {
+  const page = await open(t, `#${LAST}`);
+  await page.fill("#searchIn", "Terra");
+  await page.keyboard.press("Enter");
+  await page.locator("#worldCard").waitFor();
+  assert.equal(await text(page, "#wcName"), "TERRA");
+  assert.ok(await page.locator("#wcBody li.story").count() > 0, "Terra's card lists story events");
+  await page.click("#wcClose");
+  assert.ok(await page.locator("#worldCard").isHidden());
+
+  const opener = page.locator("#plotList button.plot-go").first();
+  await opener.focus();
+  await page.keyboard.press("Enter");
+  await page.locator("#worldCard").waitFor();
+  await page.locator("#wcClose").focus();
+  await page.keyboard.press("Enter");
+  assert.ok(await page.locator("#worldCard").isHidden());
+  assert.ok(await opener.evaluate((el) => el === document.activeElement), "focus is back on what opened the card");
+});
+
+test("the contact log heading counts what it lists", async (t) => {
+  const page = await open(t, "#40");
+  assert.match(await page.locator("#feedTitle").textContent(), /^Contact log · (\d+|none) this chapter$/);
+});
+
+test("the timelapse dialog makes a GIF", async (t) => {
+  const page = await open(t, "#12");
+  await page.click("#savePng");
+  await page.click("#gifBtn");
+  await page.locator("#gif[open]").waitFor();
+  assert.deepEqual(await page.locator("#gifSpeed option").allInnerTexts(), ["1× · 1.7 s a chapter", "2× · 0.85 s a chapter", "3× · 0.57 s a chapter"]);
+  await page.selectOption("#gifFrom", "10");
+  await page.selectOption("#gifTo", "11");
+  await page.selectOption("#gifSize", "s");
+  await page.selectOption("#gifSpeed", "3");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#gifGo")]);
+  assert.match(download.suggestedFilename(), /^invasion-ch\d+-ch\d+.*\.gif$/);
+  const bytes = await (await import("node:fs/promises")).readFile(await download.path());
+  assert.equal(bytes.subarray(0, 6).toString(), "GIF89a");
+  const delays = [];
+  for (let i = 0; i < bytes.length - 5; i++) if (bytes[i] === 0x21 && bytes[i + 1] === 0xf9 && bytes[i + 2] === 4) delays.push((bytes[i + 4] | (bytes[i + 5] << 8)) * 10);
+  assert.equal(delays[0], 570, `frame delays ${delays}`);
+});
+
+test("on a phone the sitrep starts folded and nothing spills sideways", async (t) => {
+  const page = await open(t, "#40", { phone: true });
+  assert.ok(await page.locator("#sitrep").evaluate((el) => el.classList.contains("collapsed")));
+  assert.ok(await page.locator("#sitrepNub").isVisible());
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no sideways scrolling");
+  assert.ok(await mapColours(page) > 20);
+  await page.click("#oobToggle");
+  assert.ok(await page.locator("#oob").evaluate((el) => el.classList.contains("open")), "the menu opens");
+  assert.equal(await page.locator("#oobToggle").innerText(), "CLOSE");
+});

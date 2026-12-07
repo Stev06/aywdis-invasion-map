@@ -27,11 +27,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - name: Check the data
         run: node tools/check-data.mjs
       # tests/ (node:test, nothing to install): the map's logic, the real data and how the files fit together.
       - name: Run the tests
         run: node --test tests/*.test.mjs
+      # Browser smoke tests: the real site in headless Chrome (already on GitHub's Ubuntu runners;
+      # playwright-core drives it and downloads no browsers of its own).
+      - name: Install the browser-test tool
+        run: npm ci
+      - name: Run the browser smoke tests
+        run: npm run test:browser
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

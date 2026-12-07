@@ -10,7 +10,7 @@ const EXTRA = { "/__ref/": path.resolve(HERE, "../references"), "/__tools/": pat
 const PORT = +(process.argv[2] || process.env.PORT || 8642);
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".jpeg": "image/jpeg", ".jpg": "image/jpeg" };
 
-http.createServer((req, res) => {
+const server = http.createServer((req, res) => {
   const url = decodeURIComponent(new URL(req.url, "http://x").pathname);
   let base = ROOT, rel = url;
   for (const [prefix, dir] of Object.entries(EXTRA)) if (url.startsWith(prefix)) { base = dir; rel = url.slice(prefix.length - 1); }
@@ -22,4 +22,6 @@ http.createServer((req, res) => {
     res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream", "Cache-Control": "no-store" });
     res.end(data);
   });
-}).listen(PORT, () => console.log(`Serving ${ROOT} at http://localhost:${PORT}`));
+});
+// Port 0 picks a free one (the browser tests do that); the line below says which.
+server.listen(PORT, () => console.log(`Serving ${ROOT} at http://localhost:${server.address().port}`));
