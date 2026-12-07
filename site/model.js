@@ -387,9 +387,6 @@ export function cellBounds(cells) {
   });
   return b;
 }
-// Whether cell i's box meets the box (x0, y0)-(x1, y1), in the same coordinates. NaN boxes never do.
-export const cellInBox = (b, i, x0, y0, x1, y1) => b[i * 4] <= x1 && b[i * 4 + 2] >= x0 && b[i * 4 + 1] <= y1 && b[i * 4 + 3] >= y0;
-
 // Split worlds into batches of at most size, each from one part of the map (tiles of tile ly,
 // in rows), so each batch can be filled as one small path and skipped when it is off screen.
 export function batchCells(idx, SX, SY, size = 64, tile = 120) {
@@ -616,4 +613,15 @@ export function detour(a, b, own, width, { SX, SY, active, near }) {
     return [...leg(ax, ay, wx, wy, depth + 1), ...leg(wx, wy, bx, by, depth + 1)];
   };
   return leg(SX[a], SY[a], SX[b], SY[b], 0);
+}
+
+// ---------- Scale bar ----------
+// The scale bar's length: the longest of these distances (ly) that fits in maxPx at pxPerLy screen
+// pixels a light year. From 30 ly up they're whole jumps, so the label can say how many.
+export const SCALE_STEPS = [1, 2, 5, 10, 20, 30, 60, 90, 150, 300, 600, 900, 1500, 3000];
+export function scaleBar(pxPerLy, maxPx = 120) {
+  let ly = SCALE_STEPS[0];
+  for (const s of SCALE_STEPS) if (s * pxPerLy <= maxPx) ly = s;
+  const jumps = ly % 30 === 0 ? ly / 30 : 0;
+  return { ly, px: ly * pxPerLy, label: `${ly} ly${jumps ? ` · ${jumps} jump${jumps === 1 ? "" : "s"}` : ""}` };
 }

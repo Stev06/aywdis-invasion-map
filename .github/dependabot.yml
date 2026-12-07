@@ -1,0 +1,16 @@
+# Once a month, GitHub opens a pull request when one of the workflow's actions or
+# playwright-core (the browser-test tool, package.json) has a new version. Merge it once
+# its checks pass; nothing updates on its own.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly

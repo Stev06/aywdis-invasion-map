@@ -3,10 +3,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   HIDDEN, disp, nameIndex, buildWaves, computeTimeline, keystoneEntries, keysAt, chapterNum, chapterAt, limitIndex,
-  stepForHash, clip, makeNear, buildGeometry, sharedEdges, worldStory, worldHistoryAt, areaOwnerOf, chainLines, cellBounds, cellInBox, batchCells, unionBounds,
+  stepForHash, clip, makeNear, buildGeometry, sharedEdges, worldStory, worldHistoryAt, areaOwnerOf, chainLines, cellBounds, batchCells, unionBounds,
   boxesMeet, buildTrackers, steadyViews, heldCounts, boxAround, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
   waveOf, hitsIn, frontWorlds, gifFrontRange, waveJump, playPress, playLabels, waveLabel, placeTags, TAG, feedHeading, sortByDay, clanTally,
-  groupHeld, detour,
+  groupHeld, detour, scaleBar, SCALE_STEPS,
 } from "../site/model.js";
 
 test("disp drops an alias in brackets", () => {
@@ -236,12 +236,10 @@ test("chainLines treats points within 0.005 as the same", () => {
   assert.equal(lines.length, 1);
 });
 
-test("cellBounds and cellInBox", () => {
+test("cellBounds: each cell's box, y flipped; an empty cell gets no box", () => {
   const b = cellBounds([{ px: [0, 10, 10], py: [0, 0, 5] }, { px: [], py: [] }]);
   assert.deepEqual([...b.slice(0, 4)].map((v) => v + 0), [0, -5, 10, 0], "y is flipped for the canvas");
-  assert.ok(cellInBox(b, 0, 5, -1, 20, 20));
-  assert.ok(!cellInBox(b, 0, 11, -10, 20, 20));
-  assert.ok(!cellInBox(b, 1, -1e9, -1e9, 1e9, 1e9), "empty cells are never on screen");
+  assert.ok([...b.slice(4, 8)].every(Number.isNaN), "an empty cell's box is NaN, so it never meets the screen");
 });
 
 test("batchCells: every world exactly once, small batches, near each other", () => {
@@ -503,4 +501,20 @@ test("detour runs straight when nothing is in the way, and bends around a world 
   // A corridor's own worlds, and worlds not on the map, are never avoided.
   assert.deepEqual(detour(0, 1, new Set([0, 1, 2]), 8, geo), [[100, 0]]);
   assert.deepEqual(detour(0, 1, new Set([0, 1]), 8, { ...geo, active: [true, true, false, true] }), [[100, 0]]);
+});
+
+// ---------- Scale bar ----------
+test("scaleBar picks the longest round distance that fits, and counts jumps", () => {
+  assert.deepEqual(scaleBar(4, 120), { ly: 30, px: 120, label: "30 ly · 1 jump" });
+  assert.deepEqual(scaleBar(1, 120), { ly: 90, px: 90, label: "90 ly · 3 jumps" });
+  assert.equal(scaleBar(4.1, 120).label, "20 ly", "30 ly doesn't fit: 20, with no jump count");
+  assert.equal(scaleBar(0.15, 120).label, "600 ly · 20 jumps", "zoomed all the way out");
+  assert.equal(scaleBar(30, 120).label, "2 ly", "zoomed all the way in");
+  assert.equal(scaleBar(500, 120).ly, 1, "never shorter than the shortest step");
+  // Across the whole zoom range the bar is never longer than allowed, nor shorter than a third of it.
+  for (let k = 0.15; k <= 30; k *= 1.07) {
+    const { px } = scaleBar(k, 120);
+    assert.ok(px <= 120 && px >= 40, `k=${k.toFixed(2)}: ${px.toFixed(0)} px`);
+  }
+  assert.deepEqual([...SCALE_STEPS].sort((a, b) => a - b), SCALE_STEPS, "steps in order");
 });

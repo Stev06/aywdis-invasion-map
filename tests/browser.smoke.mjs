@@ -33,10 +33,11 @@ after(async () => {
 
 // A page with the reader's choices already made (read everything, help seen), unless `fresh`.
 // Every page error or console error fails the test that made the page.
-async function open(t, hash = "", { fresh = false, phone = false } = {}) {
-  const ctx = await browser.newContext(phone
-    ? { viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
-    : { viewport: { width: 1440, height: 900 } });
+async function open(t, hash = "", { fresh = false, phone = false, reducedMotion = "no-preference" } = {}) {
+  const ctx = await browser.newContext({
+    reducedMotion,
+    ...(phone ? { viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } }),
+  });
   t.after(() => ctx.close());
   if (!fresh) await ctx.addInitScript(() => { localStorage.setItem("aywdis.readTo", "all"); localStorage.setItem("aywdis.helpSeen", "1"); });
   const page = await ctx.newPage();
@@ -175,4 +176,62 @@ test("on a phone the sitrep starts folded and nothing spills sideways", async (t
   await page.click("#oobToggle");
   assert.ok(await page.locator("#oob").evaluate((el) => el.classList.contains("open")), "the menu opens");
   assert.equal(await page.locator("#oobToggle").innerText(), "CLOSE");
+});
+
+test("the scale bar follows the zoom", async (t) => {
+  const page = await open(t, "#40");
+  const read = () => page.evaluate(() => ({ text: document.getElementById("scaleText").textContent, px: document.getElementById("scaleLine").getBoundingClientRect().width }));
+  const before = await read();
+  assert.match(before.text, /^\d+ ly( · \d+ jumps?)?$/);
+  assert.ok(before.px > 30 && before.px <= 121, `${before.px} px`);
+  for (let n = 0; n < 4; n++) await page.click("#zoomIn");
+  await page.waitForTimeout(900); // the zoom glides
+  const after = await read();
+  assert.notEqual(after.text, before.text, "zooming in shows a shorter distance");
+  assert.ok(parseInt(after.text) < parseInt(before.text));
+});
+
+test("the scale bar sits bottom right, clear of the panels and map buttons", async (t) => {
+  for (const size of [{ width: 1440, height: 900 }, { width: 1000, height: 700 }]) {
+    const page = await open(t, "#40");
+    await page.setViewportSize(size);
+    await page.waitForTimeout(300);
+    const boxes = await page.evaluate(() => Object.fromEntries(["#scaleBar", "#sitrep", ".mapctl", "#oob"].map((s) => {
+      const r = document.querySelector(s).getBoundingClientRect();
+      return [s, { l: r.left, t: r.top, r: r.right, b: r.bottom }];
+    })));
+    const bar = boxes["#scaleBar"], hit = (a, b) => !(a.r <= b.l || a.l >= b.r || a.b <= b.t || a.t >= b.b);
+    assert.ok(bar.l > size.width / 4 && bar.t > size.height / 2, `${size.width}px: ${JSON.stringify(bar)}`);
+    for (const s of ["#sitrep", ".mapctl", "#oob"]) assert.ok(!hit(bar, boxes[s]), `${size.width}px: overlaps ${s}`);
+  }
+});
+
+// How many times the map canvas is redrawn in 2 seconds with nobody touching it.
+async function idleRedraws(page) {
+  await page.evaluate(() => {
+    window.__draws = 0;
+    const orig = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (...a) { if (this.canvas.id === "map") window.__draws++; return orig.apply(this, a); };
+  });
+  await page.waitForTimeout(800); // let the opening glide and redraws settle
+  await page.evaluate(() => { window.__draws = 0; });
+  await page.waitForTimeout(2000);
+  return page.evaluate(() => window.__draws);
+}
+
+test("an idle map redraws about 15 times a second", async (t) => {
+  const page = await open(t, "#40");
+  const n = await idleRedraws(page);
+  assert.ok(n >= 15 && n <= 40, `${n} redraws in 2 s`);
+});
+
+test("with reduced motion an idle map doesn't redraw at all", async (t) => {
+  const page = await open(t, "#40", { reducedMotion: "reduce" });
+  assert.equal(await idleRedraws(page), 0);
+  // A highlight still shows: hovering a world draws its ring.
+  await page.evaluate(() => { window.__draws = 0; });
+  await page.mouse.move(720, 450);
+  await page.mouse.move(724, 452);
+  await page.waitForTimeout(300);
+  assert.ok(await page.evaluate(() => window.__draws) <= 6, "a hover draws a frame or two, not a stream");
 });

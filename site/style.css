@@ -220,6 +220,15 @@ button.hist-ch:hover { color: var(--accent); text-decoration: underline; }
 .png-menu[hidden] { display: none; }
 .mapctl .png-menu button { white-space: nowrap; font-size: 12px; padding: 0 14px; text-align: left; background: var(--bar); }
 .mapctl button:disabled { opacity: .6; cursor: progress; }
+/* Scale bar, in the bottom-right corner of the map (left of the sitrep while it's open): a bracket
+   as long as the distance written beside it. A world card takes that corner while it's open. */
+.scalebar { right: calc(var(--gap) * 2 + 380px); bottom: calc(var(--tape-h) + var(--gap)); display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 10px;
+  background: var(--panel); border: 1px solid var(--line); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+.scalebar i { display: block; height: 8px; border: 2px solid var(--text); border-top: 0; box-sizing: border-box; }
+.sitrep.collapsed ~ .scalebar { right: var(--gap); }
+.card-open .scalebar { display: none; }
+.scalebar.lift { bottom: calc(var(--tape-h) + var(--gap) + 52px); }
+.mapctl:has(.png-menu:not([hidden])) ~ .scalebar.lift { visibility: hidden; }
 .mapctl button[aria-pressed="true"], .btn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
 
 /* ---------- Tape timeline ---------- */
@@ -445,6 +454,7 @@ dialog.gif-dlg .field[hidden] { display: none; }
   .sitrep, .worldcard { top: calc(var(--top-h) + var(--gap)); bottom: auto; left: auto; right: var(--gap); width: min(340px, 44vw);
     max-height: calc(100dvh - var(--top-h) - var(--tape-h) - 2 * var(--gap)); }
   .nub-r { top: calc(var(--top-h) + var(--gap)); bottom: auto; }
+  .scalebar { right: calc(var(--gap) * 2 + min(340px, 44vw)); }
   .oob { right: auto; width: min(420px, 70vw); }
   /* The menu scrolls as one piece, buttons first, so the list isn't squeezed to nothing. */
   .oob.open { overflow-y: auto; overscroll-behavior: contain; }
@@ -454,6 +464,12 @@ dialog.gif-dlg .field[hidden] { display: none; }
 }
 
 /* ---------- Reduced motion ---------- */
+/* Upright phones: the scale bar sits beside the sitrep's button, and hides while the sitrep is open across the bottom. */
+@media (max-width: 820px) and (min-height: 501px) {
+  .scalebar, .sitrep.collapsed ~ .scalebar { right: calc(36px + var(--gap)); }
+  .sitrep:not(.collapsed) ~ .scalebar { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .ld-bar i { width: 100%; }

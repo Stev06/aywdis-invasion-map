@@ -6,7 +6,8 @@ import {
   heldCounts as countHeld, boxAround as boxAroundIn, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
   buildTrackers, steadyViews, worldStory, worldHistoryAt, waveOf, hitsIn as hitsInSteps, frontWorlds, gifFrontRange,
   waveJump, playPress, playLabels, waveLabel, placeTags, feedHeading, sortByDay, clanTally, groupHeld as groupHeldBy, detour as detourAround,
-} from "./model.js?v=51";
+  scaleBar,
+} from "./model.js?v=52";
 const $ = (id) => document.getElementById(id);
 
 // ---------- Colours & names (follow the thread's fan maps where possible) ----------
@@ -643,6 +644,7 @@ function textWidth(c, font, text) {
 // ResizeObserver (panels open, fold, change content) rather than read every frame.
 let uiRects = [];
 function refreshUiRects() {
+  liftScale();
   uiRects = [];
   for (const el of document.querySelectorAll(".ui")) {
     if (el.hidden || !el.getClientRects().length) continue;
@@ -949,17 +951,21 @@ function diamond(c, x, y, s, color = "#e3262b") {
   c.beginPath(); c.arc(x, y, s * 0.38, 0, Math.PI * 2); c.fillStyle = color; c.fill();
 }
 
-let wasBusy = false, lastFrame = 0;
+let wasBusy = false, lastFrame = 0, lastRings = "";
+const IDLE_MS = 66; // idle animation: about 15 frames a second
 let frozen = false; // a timelapse is drawing into the shared canvases
 function frameLoop(now) {
   if (frozen) { requestAnimationFrame(frameLoop); return; }
   // With nobody touching the map only the trail dashes and marker pulses move: draw those about
-  // 30 times a second to save battery. Dragging, zooming, flights, chapter changes and Play get every frame.
-  if (!(flight || anim || baseDirty || wasBusy || playTimer || busy()) && now - lastFrame < 30) {
+  // 15 times a second to save battery, and with reduced motion (nothing moves) only when a ring
+  // on top changes. Dragging, zooming, flights, chapter changes and Play get every frame.
+  const rings = `${hover}|${hot >= 0 && now < hotUntil ? hot : -1}|${pinned}`;
+  if (!(flight || anim || baseDirty || wasBusy || playTimer || busy()) && (still ? rings === lastRings : now - lastFrame < IDLE_MS)) {
     requestAnimationFrame(frameLoop);
     return;
   }
   lastFrame = now;
+  lastRings = rings;
   if (flight) {
     const t = Math.min(1, (now - flight.t0) / flight.dur);
     const e = 1 - Math.pow(1 - t, 3);
@@ -978,9 +984,26 @@ function frameLoop(now) {
   requestAnimationFrame(frameLoop);
   paint(now);
 }
+// The scale bar under the map follows the zoom; phones get a shorter one.
+let scaleK = 0;
+function updateScale() {
+  scaleK = view.k;
+  const { px, label } = scaleBar(view.k, narrow() ? 90 : 120);
+  $("scaleLine").style.width = `${px.toFixed(1)}px`;
+  $("scaleText").textContent = label;
+  liftScale();
+}
+// The scale bar sits in the bottom-right corner of the map. Where the window leaves no room for it
+// beside the map buttons (a narrow window with both side panels open), it moves up above their row.
+function liftScale() {
+  const bar = $("scaleBar"), ctl = document.querySelector(".mapctl").getBoundingClientRect();
+  bar.classList.remove("lift");
+  bar.classList.toggle("lift", ctl.width > 0 && bar.getBoundingClientRect().left < ctl.right + 8);
+}
 // Draw a frame: the map (again, if it changed) and what moves on top of it.
 function paint(now) {
   if (baseDirty || anim) { drawBase(now); baseDirty = false; }
+  if (view.k !== scaleK) updateScale();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(base, 0, 0);
   drawMarkers(now);
@@ -2174,6 +2197,7 @@ function collapser(btnId, panelId, nubId) {
     btn.setAttribute("aria-expanded", !shut);
     nub.setAttribute("aria-expanded", !shut);
     baseDirty = true;
+    liftScale();
     if (focus) (shut ? nub : btn).focus({ preventScroll: true });
   };
   btn.onclick = (e) => set(!panel.classList.contains("collapsed"), !!e);
