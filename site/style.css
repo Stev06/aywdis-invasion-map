@@ -96,6 +96,12 @@ html:not(.ready) .panel { transition: none; }
 .force .d.down { color: #ff8a80; }
 .force .bar { grid-column: 1 / 4; height: 6px; background: rgba(255,255,255,.06); }
 .force .bar i { display: block; height: 100%; }
+/* Each power's row is a button that highlights it on the map. */
+button.force { width: calc(100% + 12px); margin: 0 -6px 3px; padding: 3px 6px 4px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+button.force:hover { background: rgba(255,255,255,.05); }
+button.force[aria-pressed="true"] { background: rgba(255,255,255,.08); box-shadow: inset 2px 0 0 var(--accent); }
+.oob.focusing button.force:not([aria-pressed="true"]) { opacity: .55; }
+.oob.focusing button.force:hover { opacity: 1; }
 .keyrow { display: flex; align-items: center; gap: 8px; padding: 2px 0; font-size: 12px; color: #cdd2da; }
 .keyrow svg, .keyrow img { flex: none; }
 .keys-toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; }
@@ -220,6 +226,13 @@ button.hist-ch:hover { color: var(--accent); text-decoration: underline; }
 .png-menu[hidden] { display: none; }
 .mapctl .png-menu button { white-space: nowrap; font-size: 12px; padding: 0 14px; text-align: left; background: var(--bar); }
 .mapctl button:disabled { opacity: .6; cursor: progress; }
+/* Which power is highlighted, top left of the map; clicking it shows everyone again. */
+.focuschip { top: calc(var(--top-h) + var(--gap)); left: calc(var(--gap) * 2 + 300px); display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px;
+  background: var(--panel); border: 1px solid var(--accent); color: var(--text); font: inherit; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.focuschip b { color: var(--accent); }
+.focuschip:hover { background: var(--bar); }
+.focuschip[hidden] { display: none; }
+.oob.collapsed ~ .focuschip { left: calc(var(--gap) * 2 + 36px); }
 /* Scale bar, just above the map buttons: a bracket as long as the distance written beside it. */
 .scalebar { left: calc(var(--gap) * 2 + 300px); bottom: calc(var(--tape-h) + var(--gap) + 50px); display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 10px;
   background: var(--panel); border: 1px solid var(--line); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
@@ -401,6 +414,7 @@ dialog.gif-dlg .field[hidden] { display: none; }
   .trail-tog { width: 50px; }
   .mapctl { display: none; }
   .scalebar { left: var(--gap); bottom: calc(var(--tape-h) + var(--gap)); }
+  .focuschip, .oob.collapsed ~ .focuschip { left: var(--gap); }
   .tape { flex-direction: column-reverse; align-items: stretch; gap: 8px; padding: 10px 10px 12px; }
   .transport .tbtn { flex: 1; }
   .transport .tbtn.play { flex: 2; }

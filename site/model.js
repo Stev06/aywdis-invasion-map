@@ -625,3 +625,8 @@ export function scaleBar(pxPerLy, maxPx = 120) {
   const jumps = ly % 30 === 0 ? ly / 30 : 0;
   return { ly, px: ly * pxPerLy, label: `${ly} ly${jumps ? ` · ${jumps} jump${jumps === 1 ? "" : "s"}` : ""}` };
 }
+
+// ---------- Faction highlight ----------
+// Whether land held by c stays lit while the reader has picked `focus` in the order of battle:
+// a faction's code, or a whole group ("periphery", "other") as legendGroup names them.
+export const inFocus = (c, focus, groupOf) => !!focus && (c === focus || groupOf(c) === focus);

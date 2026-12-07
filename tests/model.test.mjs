@@ -6,7 +6,7 @@ import {
   stepForHash, clip, makeNear, buildGeometry, sharedEdges, worldStory, worldHistoryAt, areaOwnerOf, chainLines, cellBounds, batchCells, unionBounds,
   boxesMeet, buildTrackers, steadyViews, heldCounts, boxAround, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
   waveOf, hitsIn, frontWorlds, gifFrontRange, waveJump, playPress, playLabels, waveLabel, placeTags, TAG, feedHeading, sortByDay, clanTally,
-  groupHeld, detour, scaleBar, SCALE_STEPS,
+  groupHeld, detour, scaleBar, SCALE_STEPS, inFocus,
 } from "../site/model.js";
 
 test("disp drops an alias in brackets", () => {
@@ -517,4 +517,15 @@ test("scaleBar picks the longest round distance that fits, and counts jumps", ()
     assert.ok(px <= 120 && px >= 40, `k=${k.toFixed(2)}: ${px.toFixed(0)} px`);
   }
   assert.deepEqual([...SCALE_STEPS].sort((a, b) => a - b), SCALE_STEPS, "steps in order");
+});
+
+test("inFocus lights a picked faction, or every faction in a picked group", () => {
+  const groupOf = (c) => ({ CW: "clan", FC: "is", TC: "periphery", MOC: "periphery" })[c] || "other";
+  assert.equal(inFocus("CW", "CW", groupOf), true);
+  assert.equal(inFocus("FC", "CW", groupOf), false);
+  assert.equal(inFocus("TC", "periphery", groupOf), true);
+  assert.equal(inFocus("MOC", "periphery", groupOf), true);
+  assert.equal(inFocus("CW", "periphery", groupOf), false);
+  assert.equal(inFocus("IND", "other", groupOf), true);
+  assert.equal(inFocus("CW", null, groupOf), false, "nothing picked: nothing is singled out");
 });

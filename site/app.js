@@ -6,8 +6,8 @@ import {
   heldCounts as countHeld, boxAround as boxAroundIn, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
   buildTrackers, steadyViews, worldStory, worldHistoryAt, waveOf, hitsIn as hitsInSteps, frontWorlds, gifFrontRange,
   waveJump, playPress, playLabels, waveLabel, placeTags, feedHeading, sortByDay, clanTally, groupHeld as groupHeldBy, detour as detourAround,
-  scaleBar,
-} from "./model.js?v=52";
+  scaleBar, inFocus,
+} from "./model.js?v=53";
 const $ = (id) => document.getElementById(id);
 
 // ---------- Colours & names (follow the thread's fan maps where possible) ----------
@@ -294,7 +294,81 @@ function rebuildTerritory(skip) {
       borderPath.lineTo(px[k2], -py[k2]);
     }
   }
+  rebuildFocus();
 }
+
+// ---------- Faction highlight ----------
+// Picking a power in the order of battle dims everyone else's land and outlines its own.
+let focus = null; // a faction code, or "periphery" / "other" for a whole group; null = everyone
+let focusPath = null, focusEdge = null; // its land, and the edge where its land meets anyone else's
+const lit = (i) => inFocus(areaOwner(i), focus, legendGroup);
+function rebuildFocus() {
+  focusPath = focusEdge = null;
+  if (!focus) return;
+  focusPath = new Path2D();
+  focusEdge = new Path2D();
+  for (let i = 0; i < N; i++) {
+    if (HIDDEN.has(areaOwner(i)) || !lit(i)) continue;
+    focusPath.addPath(cellPath[i]);
+    const { px, py, pt } = cells[i];
+    for (let k = 0; k < px.length; k++) {
+      if (pt[k] !== -1 && lit(pt[k])) continue;
+      const k2 = (k + 1) % px.length;
+      focusEdge.moveTo(px[k], -py[k]);
+      focusEdge.lineTo(px[k2], -py[k2]);
+    }
+  }
+}
+// The dimming and outline, over the worlds' dots but under their names.
+function drawFocus(k) {
+  bctx.save();
+  bctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - view.cx * k), dpr * (H / 2 + view.cy * k));
+  const seen = viewBox(4 / k);
+  const dim = new Path2D();
+  dim.rect(seen[0], seen[1], seen[2] - seen[0], seen[3] - seen[1]);
+  dim.addPath(focusPath);
+  bctx.fillStyle = "rgba(8,11,16,0.74)";
+  bctx.fill(dim, "evenodd");
+  // A Clan's corridor ribbon is part of its land.
+  if (ribbonPaths.has(focus)) {
+    bctx.lineCap = "round";
+    bctx.globalAlpha = 0.9;
+    bctx.strokeStyle = fcolor(focus);
+    bctx.lineWidth = CORRIDOR_W;
+    bctx.stroke(ribbonPaths.get(focus));
+    bctx.globalAlpha = 1;
+  }
+  bctx.lineJoin = "round";
+  bctx.strokeStyle = "rgba(3,5,9,0.9)";
+  bctx.lineWidth = 4 / k;
+  bctx.stroke(focusEdge);
+  bctx.strokeStyle = "#ffffff";
+  bctx.lineWidth = 1.6 / k;
+  bctx.stroke(focusEdge);
+  bctx.restore();
+}
+// Pick a power (or null for everyone). Frames its worlds, unless they're all on screen already
+// at a size close to what framing would give (so a small Clan gets zoomed in on).
+function setFocus(f) {
+  focus = f;
+  rebuildFocus();
+  baseDirty = true;
+  for (const b of document.querySelectorAll("#oobBody .force")) b.setAttribute("aria-pressed", b.dataset.focus === focus);
+  $("oob").classList.toggle("focusing", !!focus);
+  $("focusName").textContent = focus ? focusLabel(focus) : "";
+  $("focusChip").hidden = !focus;
+  refreshUiRects();
+  if (!focus) return;
+  if (narrow()) setMenu(false);
+  const worlds = [];
+  for (let i = 0; i < N; i++) if (lit(i) && !HIDDEN.has(owner[i]) && !clanSpace[i] && SX[i] ** 2 + SY[i] ** 2 < IS_RADIUS ** 2) worlds.push(i);
+  const a = visibleArea();
+  const shown = worlds.every((i) => { const [x, y] = toScreen(SX[i], SY[i]); return x >= a.l && x <= a.r && y >= a.t && y <= a.b; });
+  if (!worlds.length) return;
+  const to = frame(...boxAround(worlds));
+  if (!shown || to.k > view.k * 1.5) { stopFollow(); flyTo(to); }
+}
+const focusLabel = (f) => (f === "periphery" ? "Periphery states" : f === "other" ? "Minor & independent" : fname(f));
 
 // ---------- Canvas & view ----------
 // Firefox draws canvases on the GPU, and on phones (Firefox for Android) that drops fills at random
@@ -517,6 +591,7 @@ function drawBase(now) {
       markR.set(i, keyRadius(kw, ks));
     }
   }
+  if (focusPath) drawFocus(k);
   drawLabels(vis, r, markR);
 }
 
@@ -1230,16 +1305,16 @@ function renderPanels() {
   const g = groupHeld(heldCounts(owner));
   g.is.sort((a, b) => IS_ORDER.indexOf(a[0]) - IS_ORDER.indexOf(b[0]));
   g.clan.sort((a, b) => b[1] - a[1]);
-  const force = (label, color, n, was, max) => {
+  const force = (key, label, color, n, was, max) => {
     const d = n - was;
-    return `<div class="force"><span>${esc(label)}</span><span class="n">${n}</span><span class="d ${d > 0 ? "up" : d < 0 ? "down" : ""}" title="Change since the invasion began">${d > 0 ? `+${d}` : d < 0 ? `−${-d}` : ""}</span><div class="bar"><i style="width:${Math.max(2, (n / max) * 100)}%;background:${color}"></i></div></div>`;
+    return `<button type="button" class="force" data-focus="${key}" aria-pressed="${focus === key}" title="Show only ${esc(label)} on the map"><span>${esc(label)}</span><span class="n">${n}</span><span class="d ${d > 0 ? "up" : d < 0 ? "down" : ""}" title="Change since the invasion began">${d > 0 ? `+${d}` : d < 0 ? `−${-d}` : ""}</span><div class="bar"><i style="width:${Math.max(2, (n / max) * 100)}%;background:${color}"></i></div></button>`;
   };
   const isMax = Math.max(1, ...g.is.map((x) => x[1]));
   const clanMax = Math.max(1, ...g.clan.map((x) => x[1]));
-  let ob = `<h3>Inner Sphere · worlds held</h3>` + g.is.map(([c, n]) => force(fname(c), fcolor(c), n, startHeld.get(c) || 0, isMax)).join("");
-  ob += `<h3>Clans · worlds held</h3>` + (g.clan.length ? g.clan.map(([c, n]) => force(fname(c), fcolor(c), n, startHeld.get(c) || 0, clanMax)).join("") : `<div class="keyrow">None yet</div>`);
+  let ob = `<h3>Inner Sphere · worlds held</h3>` + g.is.map(([c, n]) => force(c, fname(c), fcolor(c), n, startHeld.get(c) || 0, isMax)).join("");
+  ob += `<h3>Clans · worlds held</h3>` + (g.clan.length ? g.clan.map(([c, n]) => force(c, fname(c), fcolor(c), n, startHeld.get(c) || 0, clanMax)).join("") : `<div class="keyrow">None yet</div>`);
   const otherMax = Math.max(g.periphery, g.other, 1);
-  ob += `<h3>Other</h3>` + force("Periphery states", PERIPHERY_COLOR, g.periphery, startGroups.periphery, otherMax) + force("Minor & independent", MINOR_COLOR, g.other, startGroups.other, otherMax);
+  ob += `<h3>Other</h3>` + force("periphery", "Periphery states", PERIPHERY_COLOR, g.periphery, startGroups.periphery, otherMax) + force("other", "Minor & independent", MINOR_COLOR, g.other, startGroups.other, otherMax);
   ob += `<h3>Markers · this chapter</h3>
     <div class="keyrow">${iconRing("CW")}Taken by a Clan</div>
     <div class="keyrow">${ICON_EARLIER}Taken earlier this wave</div>
@@ -2118,6 +2193,11 @@ document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("clic
   b.parentElement.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
   renderPanels();
 }));
+$("oobBody").addEventListener("click", (e) => {
+  const b = e.target.closest("button.force");
+  if (b) setFocus(focus === b.dataset.focus ? null : b.dataset.focus);
+});
+$("focusChip").onclick = () => setFocus(null);
 $("oobBody").addEventListener("change", (e) => {
   if (e.target.id === "keysToggle") { showKeys = e.target.checked; baseDirty = true; }
 
@@ -2225,6 +2305,7 @@ window.addEventListener("keydown", (e) => {
   if (e.target.closest("input, textarea, select, dialog")) return;
   if (e.key === "Escape" && $("oob").classList.contains("open")) setMenu(false);
   else if (e.key === "Escape" && pinned >= 0) closeCard();
+  else if (e.key === "Escape" && focus) setFocus(null);
   else if (e.key === "/" && !narrow()) { e.preventDefault(); searchIn.focus(); }
   else if ((e.key === "ArrowRight" && e.shiftKey) || e.key === "PageDown") jumpWave(1);
   else if ((e.key === "ArrowLeft" && e.shiftKey) || e.key === "PageUp") jumpWave(-1);

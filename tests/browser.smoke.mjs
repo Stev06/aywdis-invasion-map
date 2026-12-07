@@ -202,6 +202,39 @@ test("the scale bar sits just above the map buttons, clear of the panels", async
   for (const s of ["#sitrep", "#oob"]) assert.ok(!hit(bar, boxes[s]), `overlaps ${s}`);
 });
 
+// Average brightness of the map canvas (0-255), sampled on a grid.
+const mapBrightness = (page) => page.evaluate(() => {
+  const c = document.getElementById("map"), { data } = c.getContext("2d").getImageData(0, 0, c.width, c.height);
+  let sum = 0, n = 0;
+  for (let y = 0; y < c.height; y += 17) for (let x = 0; x < c.width; x += 17) { const k = (y * c.width + x) * 4; sum += data[k] + data[k + 1] + data[k + 2]; n += 3; }
+  return sum / n;
+});
+
+test("clicking a power in the order of battle highlights it on the map", async (t) => {
+  const page = await open(t, "#40");
+  const wolf = page.locator('#oobBody button.force', { hasText: "Clan Wolf" });
+  const before = await mapBrightness(page);
+  await wolf.click();
+  await page.waitForTimeout(1000); // the map may glide to bring Wolf's worlds into view
+  assert.equal(await wolf.getAttribute("aria-pressed"), "true");
+  assert.ok(await page.locator("#focusChip").isVisible());
+  assert.match(await text(page, "#focusChip"), /CLAN WOLF/);
+  const dimmed = await mapBrightness(page);
+  assert.ok(dimmed < before * 0.8, `map brightness ${before.toFixed(1)} → ${dimmed.toFixed(1)}`);
+  await page.keyboard.press("Escape");
+  assert.ok(await page.locator("#focusChip").isHidden());
+  assert.equal(await wolf.getAttribute("aria-pressed"), "false");
+
+  // Phones: picking a power from the Menu closes it so the map shows.
+  const phone = await open(t, "#40", { phone: true });
+  await phone.click("#oobToggle");
+  await phone.locator('#oobBody button.force', { hasText: "Periphery states" }).click();
+  assert.ok(!(await phone.locator("#oob").evaluate((el) => el.classList.contains("open"))), "the menu closes");
+  assert.ok(await phone.locator("#focusChip").isVisible());
+  await phone.click("#focusChip");
+  assert.ok(await phone.locator("#focusChip").isHidden());
+});
+
 // How many times the map canvas is redrawn in 2 seconds with nobody touching it.
 async function idleRedraws(page) {
   await page.evaluate(() => {

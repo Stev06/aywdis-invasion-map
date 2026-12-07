@@ -29,9 +29,9 @@
 <link rel="preload" href="fonts/jetbrains-mono-400to700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-600-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="model.js?v=52">
+<link rel="modulepreload" href="model.js?v=53">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="style.css?v=54">
+<link rel="stylesheet" href="style.css?v=55">
 <script>
   // The map has its own pinch zoom; stop the browser zooming the whole page (iOS Safari ignores user-scalable=no).
   ["gesturestart", "gesturechange"].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
@@ -189,6 +189,8 @@
 </div>
 <!-- Scale bar: how far that stretch of the map is at the current zoom (app.js sets its width and text). -->
 <div class="ui scalebar" id="scaleBar" aria-hidden="true"><i id="scaleLine"></i><span id="scaleText"></span></div>
+<!-- While one power is picked in the order of battle: says which, and clicking it shows everyone again. -->
+<button type="button" class="ui focuschip" id="focusChip" hidden title="Show every power again (Esc)">Showing <b id="focusName"></b><span aria-hidden="true">✕</span></button>
 
 <footer class="ui tape">
   <div class="transport">
@@ -235,6 +237,7 @@
 
   <h3>6 December 2026</h3>
   <ul>
+    <li><b>Faction highlight.</b> Click a power in the order of battle to dim everyone else's territory and outline its worlds, so you can see where a Clan like the Steel Vipers actually holds. Click it again, the name at the top of the map, or press Esc to see every power.</li>
     <li><b>Scale bar.</b> A bar above the map buttons (bottom left on phones) shows how far a stretch of the map is at the current zoom, such as "90 ly · 3 jumps".</li>
     <li>The map uses less battery while you're not touching it, and none on animation if your device is set to reduce motion.</li>
     <li><b>Drawing fixes.</b> Faint lines no longer show between worlds of the same power (seen in Firefox). Parts of the map no longer turn black, or show as empty rings, while you pan on a phone in Firefox. Stray border lines inside a realm, like the one between Nowhere and Korramabad, are gone.</li>
@@ -318,7 +321,7 @@
     <dt>Characters</dt>
     <dd>Under <b>Tracking</b>, tick a box to show or hide someone, press the crosshair to <b>follow</b> them (the camera stays on them from chapter to chapter until you drag the map or press it again), tap their trail button to switch between <b>Off</b>, <b>Recent</b> (their last few moves) and <b>Full</b> (the whole route), or use <b>All trails</b> to set everyone at once. Open the number to see every place they've been. Everyone is listed from the start; people who haven't appeared yet show as "not yet", and their settings apply once they turn up. The first three are listed; "Show more" lists the rest.</dd>
     <dt>Order of battle</dt>
-    <dd>How many worlds each power holds, and a key to the map's markers<span class="help-phone"> (on phones, in the Menu)</span>.</dd>
+    <dd>How many worlds each power holds, and a key to the map's markers<span class="help-phone"> (on phones, in the Menu)</span>. Click a power to dim everyone else's territory and outline its worlds; click it again, or the name at the top of the map, to see every power.</dd>
     <dt>Spoilers</dt>
     <dd>Chapters past where you've read stay locked. Change that with the <b>Spoiler guard</b> button (it shows the last chapter you've read, or "off").</dd>
     <dt>Share</dt>
@@ -376,6 +379,6 @@
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=58"></script>
+<script type="module" src="app.js?v=59"></script>
 </body>
 </html>
