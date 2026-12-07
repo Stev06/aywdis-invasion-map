@@ -76,7 +76,7 @@ html:not(.ready) .panel { transition: none; }
 .nub-l { left: 0; border-left: 0; }
 .nub-r { right: 0; border-right: 0; }
 @keyframes nub-in { from { opacity: 0; } }
-.oob.collapsed ~ .mapctl { left: var(--gap); }
+.oob.collapsed ~ .mapctl, .oob.collapsed ~ .scalebar { left: var(--gap); }
 .sitrep.collapsed ~ .worldcard { right: var(--gap); }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px 8px; }
 .panel h2 { margin: 0; font: 700 13px var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
@@ -220,15 +220,10 @@ button.hist-ch:hover { color: var(--accent); text-decoration: underline; }
 .png-menu[hidden] { display: none; }
 .mapctl .png-menu button { white-space: nowrap; font-size: 12px; padding: 0 14px; text-align: left; background: var(--bar); }
 .mapctl button:disabled { opacity: .6; cursor: progress; }
-/* Scale bar, in the bottom-right corner of the map (left of the sitrep while it's open): a bracket
-   as long as the distance written beside it. A world card takes that corner while it's open. */
-.scalebar { right: calc(var(--gap) * 2 + 380px); bottom: calc(var(--tape-h) + var(--gap)); display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 10px;
+/* Scale bar, just above the map buttons: a bracket as long as the distance written beside it. */
+.scalebar { left: calc(var(--gap) * 2 + 300px); bottom: calc(var(--tape-h) + var(--gap) + 50px); display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 10px;
   background: var(--panel); border: 1px solid var(--line); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
 .scalebar i { display: block; height: 8px; border: 2px solid var(--text); border-top: 0; box-sizing: border-box; }
-.sitrep.collapsed ~ .scalebar { right: var(--gap); }
-.card-open .scalebar { display: none; }
-.scalebar.lift { bottom: calc(var(--tape-h) + var(--gap) + 52px); }
-.mapctl:has(.png-menu:not([hidden])) ~ .scalebar.lift { visibility: hidden; }
 .mapctl button[aria-pressed="true"], .btn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
 
 /* ---------- Tape timeline ---------- */
@@ -405,6 +400,7 @@ dialog.gif-dlg .field[hidden] { display: none; }
   .follow-btn { width: 32px; }
   .trail-tog { width: 50px; }
   .mapctl { display: none; }
+  .scalebar { left: var(--gap); bottom: calc(var(--tape-h) + var(--gap)); }
   .tape { flex-direction: column-reverse; align-items: stretch; gap: 8px; padding: 10px 10px 12px; }
   .transport .tbtn { flex: 1; }
   .transport .tbtn.play { flex: 2; }
@@ -454,7 +450,6 @@ dialog.gif-dlg .field[hidden] { display: none; }
   .sitrep, .worldcard { top: calc(var(--top-h) + var(--gap)); bottom: auto; left: auto; right: var(--gap); width: min(340px, 44vw);
     max-height: calc(100dvh - var(--top-h) - var(--tape-h) - 2 * var(--gap)); }
   .nub-r { top: calc(var(--top-h) + var(--gap)); bottom: auto; }
-  .scalebar { right: calc(var(--gap) * 2 + min(340px, 44vw)); }
   .oob { right: auto; width: min(420px, 70vw); }
   /* The menu scrolls as one piece, buttons first, so the list isn't squeezed to nothing. */
   .oob.open { overflow-y: auto; overscroll-behavior: contain; }
@@ -464,10 +459,9 @@ dialog.gif-dlg .field[hidden] { display: none; }
 }
 
 /* ---------- Reduced motion ---------- */
-/* Upright phones: the scale bar sits beside the sitrep's button, and hides while the sitrep is open across the bottom. */
+/* Upright phones: the open sitrep and the world card cover the bottom left, where the scale bar sits. */
 @media (max-width: 820px) and (min-height: 501px) {
-  .scalebar, .sitrep.collapsed ~ .scalebar { right: calc(36px + var(--gap)); }
-  .sitrep:not(.collapsed) ~ .scalebar { display: none; }
+  .sitrep:not(.collapsed) ~ .scalebar, .card-open .scalebar { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

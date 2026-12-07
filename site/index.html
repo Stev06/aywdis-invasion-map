@@ -31,7 +31,7 @@
 <link rel="preload" href="fonts/chakra-petch-600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="model.js?v=52">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="style.css?v=53">
+<link rel="stylesheet" href="style.css?v=54">
 <script>
   // The map has its own pinch zoom; stop the browser zooming the whole page (iOS Safari ignores user-scalable=no).
   ["gesturestart", "gesturechange"].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
@@ -235,7 +235,7 @@
 
   <h3>6 December 2026</h3>
   <ul>
-    <li><b>Scale bar.</b> A bar in the bottom-right corner of the map shows how far a stretch of the map is at the current zoom, such as "90 ly · 3 jumps".</li>
+    <li><b>Scale bar.</b> A bar above the map buttons (bottom left on phones) shows how far a stretch of the map is at the current zoom, such as "90 ly · 3 jumps".</li>
     <li>The map uses less battery while you're not touching it, and none on animation if your device is set to reduce motion.</li>
     <li><b>Drawing fixes.</b> Faint lines no longer show between worlds of the same power (seen in Firefox). Parts of the map no longer turn black, or show as empty rings, while you pan on a phone in Firefox. Stray border lines inside a realm, like the one between Nowhere and Korramabad, are gone.</li>
     <li>A link to a chapter the map doesn't have opens at the last chapter you've read instead of the start.</li>
@@ -322,7 +322,7 @@
     <dt>Spoilers</dt>
     <dd>Chapters past where you've read stay locked. Change that with the <b>Spoiler guard</b> button (it shows the last chapter you've read, or "off").</dd>
     <dt>Share</dt>
-    <dd><b>Copy link</b> gives a link to the chapter you're on. The <b>scale bar</b> in the bottom-right corner of the map shows how far a stretch of the map is at the current zoom, in light years and jumps. <b>Grid</b> lays 30 light-year squares (one jump each) over the map to judge distances<span class="help-phone"> (Grid in the Menu on phones)</span>. <b>Save</b> makes a picture of the map, or a <b>Timelapse</b>: an animated GIF over the chapters you pick, framed on the whole map, the front or a character you follow<span class="help-phone"> (Save map, Save view and Timelapse in the Menu on phones)</span>.</dd>
+    <dd><b>Copy link</b> gives a link to the chapter you're on. The <b>scale bar</b> above the map buttons<span class="help-phone"> (bottom left on phones)</span> shows how far a stretch of the map is at the current zoom, in light years and jumps. <b>Grid</b> lays 30 light-year squares (one jump each) over the map to judge distances<span class="help-phone"> (Grid in the Menu on phones)</span>. <b>Save</b> makes a picture of the map, or a <b>Timelapse</b>: an animated GIF over the chapters you pick, framed on the whole map, the front or a character you follow<span class="help-phone"> (Save map, Save view and Timelapse in the Menu on phones)</span>.</dd>
   </dl>
   <p class="help-foot">Open this again any time with the <b>Help</b> button.</p>
   <form method="dialog"><button>Got it</button></form>
@@ -376,6 +376,6 @@
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=57"></script>
+<script type="module" src="app.js?v=58"></script>
 </body>
 </html>

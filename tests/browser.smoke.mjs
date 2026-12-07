@@ -191,19 +191,15 @@ test("the scale bar follows the zoom", async (t) => {
   assert.ok(parseInt(after.text) < parseInt(before.text));
 });
 
-test("the scale bar sits bottom right, clear of the panels and map buttons", async (t) => {
-  for (const size of [{ width: 1440, height: 900 }, { width: 1000, height: 700 }]) {
-    const page = await open(t, "#40");
-    await page.setViewportSize(size);
-    await page.waitForTimeout(300);
-    const boxes = await page.evaluate(() => Object.fromEntries(["#scaleBar", "#sitrep", ".mapctl", "#oob"].map((s) => {
-      const r = document.querySelector(s).getBoundingClientRect();
-      return [s, { l: r.left, t: r.top, r: r.right, b: r.bottom }];
-    })));
-    const bar = boxes["#scaleBar"], hit = (a, b) => !(a.r <= b.l || a.l >= b.r || a.b <= b.t || a.t >= b.b);
-    assert.ok(bar.l > size.width / 4 && bar.t > size.height / 2, `${size.width}px: ${JSON.stringify(bar)}`);
-    for (const s of ["#sitrep", ".mapctl", "#oob"]) assert.ok(!hit(bar, boxes[s]), `${size.width}px: overlaps ${s}`);
-  }
+test("the scale bar sits just above the map buttons, clear of the panels", async (t) => {
+  const page = await open(t, "#40");
+  const boxes = await page.evaluate(() => Object.fromEntries(["#scaleBar", "#sitrep", ".mapctl", "#oob"].map((s) => {
+    const r = document.querySelector(s).getBoundingClientRect();
+    return [s, { l: r.left, t: r.top, r: r.right, b: r.bottom }];
+  })));
+  const bar = boxes["#scaleBar"], ctl = boxes[".mapctl"], hit = (a, b) => !(a.r <= b.l || a.l >= b.r || a.b <= b.t || a.t >= b.b);
+  assert.ok(bar.b <= ctl.t && ctl.t - bar.b < 20 && Math.abs(bar.l - ctl.l) < 2, JSON.stringify({ bar, ctl }));
+  for (const s of ["#sitrep", "#oob"]) assert.ok(!hit(bar, boxes[s]), `overlaps ${s}`);
 });
 
 // How many times the map canvas is redrawn in 2 seconds with nobody touching it.

@@ -644,7 +644,6 @@ function textWidth(c, font, text) {
 // ResizeObserver (panels open, fold, change content) rather than read every frame.
 let uiRects = [];
 function refreshUiRects() {
-  liftScale();
   uiRects = [];
   for (const el of document.querySelectorAll(".ui")) {
     if (el.hidden || !el.getClientRects().length) continue;
@@ -991,14 +990,6 @@ function updateScale() {
   const { px, label } = scaleBar(view.k, narrow() ? 90 : 120);
   $("scaleLine").style.width = `${px.toFixed(1)}px`;
   $("scaleText").textContent = label;
-  liftScale();
-}
-// The scale bar sits in the bottom-right corner of the map. Where the window leaves no room for it
-// beside the map buttons (a narrow window with both side panels open), it moves up above their row.
-function liftScale() {
-  const bar = $("scaleBar"), ctl = document.querySelector(".mapctl").getBoundingClientRect();
-  bar.classList.remove("lift");
-  bar.classList.toggle("lift", ctl.width > 0 && bar.getBoundingClientRect().left < ctl.right + 8);
 }
 // Draw a frame: the map (again, if it changed) and what moves on top of it.
 function paint(now) {
@@ -2197,7 +2188,6 @@ function collapser(btnId, panelId, nubId) {
     btn.setAttribute("aria-expanded", !shut);
     nub.setAttribute("aria-expanded", !shut);
     baseDirty = true;
-    liftScale();
     if (focus) (shut ? nub : btn).focus({ preventScroll: true });
   };
   btn.onclick = (e) => set(!panel.classList.contains("collapsed"), !!e);
