@@ -233,6 +233,22 @@ button.hist-ch:hover { color: var(--accent); text-decoration: underline; }
 .focuschip:hover { background: var(--bar); }
 .focuschip[hidden] { display: none; }
 .oob.collapsed ~ .focuschip { left: calc(var(--gap) * 2 + 36px); }
+/* Compare, top left of the map: pick an earlier chapter; says how many worlds changed hands since and who took them. */
+.comparebar { top: calc(var(--top-h) + var(--gap)); left: calc(var(--gap) * 2 + 300px); right: calc(var(--gap) * 2 + 380px); width: fit-content; max-width: 560px;
+  padding: 8px 10px 9px; background: var(--panel); border: 1px solid var(--accent); font-size: 12px; }
+.comparebar[hidden] { display: none; }
+.oob.collapsed ~ .comparebar { left: calc(var(--gap) * 2 + 36px); }
+.sitrep.collapsed ~ .comparebar { right: calc(var(--gap) * 2 + 36px); }
+.compare-row { display: flex; align-items: center; gap: 8px; }
+.compare-row label { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.compare-row select { flex: 1; min-width: 0; height: 30px; background: var(--bar); color: var(--text); border: 1px solid var(--line); font: inherit; text-transform: none; letter-spacing: 0; }
+#compareClose { width: 30px; height: 30px; flex: none; background: none; border: 1px solid var(--line); color: var(--text); font: inherit; cursor: pointer; }
+#compareClose:hover { color: var(--accent); border-color: var(--accent); }
+.compare-sum { margin-top: 7px; color: var(--muted); }
+.compare-list { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 5px; }
+.compare-list[hidden] { display: none; }
+.compare-list .gain { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.compare-list .gain b { color: #9be27c; }
 /* Scale bar, just above the map buttons: a bracket as long as the distance written beside it. */
 .scalebar { left: calc(var(--gap) * 2 + 300px); bottom: calc(var(--tape-h) + var(--gap) + 50px); display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 10px;
   background: var(--panel); border: 1px solid var(--line); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
@@ -415,6 +431,7 @@ dialog.gif-dlg .field[hidden] { display: none; }
   .mapctl { display: none; }
   .scalebar { left: var(--gap); bottom: calc(var(--tape-h) + var(--gap)); }
   .focuschip, .oob.collapsed ~ .focuschip { left: var(--gap); }
+  .comparebar, .oob.collapsed ~ .comparebar, .sitrep.collapsed ~ .comparebar { left: var(--gap); right: var(--gap); width: auto; max-width: none; }
   .tape { flex-direction: column-reverse; align-items: stretch; gap: 8px; padding: 10px 10px 12px; }
   .transport .tbtn { flex: 1; }
   .transport .tbtn.play { flex: 2; }
@@ -464,6 +481,8 @@ dialog.gif-dlg .field[hidden] { display: none; }
   .sitrep, .worldcard { top: calc(var(--top-h) + var(--gap)); bottom: auto; left: auto; right: var(--gap); width: min(340px, 44vw);
     max-height: calc(100dvh - var(--top-h) - var(--tape-h) - 2 * var(--gap)); }
   .nub-r { top: calc(var(--top-h) + var(--gap)); bottom: auto; }
+  .comparebar, .oob.collapsed ~ .comparebar { right: calc(var(--gap) * 2 + min(340px, 44vw)); }
+  .sitrep.collapsed ~ .comparebar { right: calc(var(--gap) * 2 + 36px); }
   .oob { right: auto; width: min(420px, 70vw); }
   /* The menu scrolls as one piece, buttons first, so the list isn't squeezed to nothing. */
   .oob.open { overflow-y: auto; overscroll-behavior: contain; }

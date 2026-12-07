@@ -6,7 +6,7 @@ import {
   stepForHash, clip, makeNear, buildGeometry, sharedEdges, worldStory, worldHistoryAt, areaOwnerOf, chainLines, cellBounds, batchCells, unionBounds,
   boxesMeet, buildTrackers, steadyViews, heldCounts, boxAround, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
   waveOf, hitsIn, frontWorlds, gifFrontRange, waveJump, playPress, playLabels, waveLabel, placeTags, TAG, feedHeading, sortByDay, clanTally,
-  groupHeld, detour, scaleBar, SCALE_STEPS, inFocus,
+  groupHeld, detour, scaleBar, SCALE_STEPS, inFocus, changedHands, gainsBy,
 } from "../site/model.js";
 
 test("disp drops an alias in brackets", () => {
@@ -528,4 +528,15 @@ test("inFocus lights a picked faction, or every faction in a picked group", () =
   assert.equal(inFocus("CW", "periphery", groupOf), false);
   assert.equal(inFocus("IND", "other", groupOf), true);
   assert.equal(inFocus("CW", null, groupOf), false, "nothing picked: nothing is singled out");
+});
+
+test("changedHands finds worlds with a new holder; gainsBy counts them per holder", () => {
+  const hidden = [...HIDDEN][0];
+  const from = ["FC", "FC", "DC", "FRR", "FRR", hidden];
+  const to = ["FC", "CW", "CJF", "CW", "CW", "CW"];
+  const idx = changedHands(from, to);
+  assert.deepEqual(idx, [1, 2, 3, 4], "unchanged and hidden worlds are left out");
+  assert.deepEqual(gainsBy(idx, to), [["CW", 3], ["CJF", 1]]);
+  assert.deepEqual(changedHands(to, to), []);
+  assert.deepEqual(gainsBy([], to), []);
 });

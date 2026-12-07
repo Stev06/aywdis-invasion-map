@@ -29,9 +29,9 @@
 <link rel="preload" href="fonts/jetbrains-mono-400to700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-600-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="model.js?v=53">
+<link rel="modulepreload" href="model.js?v=54">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="style.css?v=55">
+<link rel="stylesheet" href="style.css?v=56">
 <script>
   // The map has its own pinch zoom; stop the browser zooming the whole page (iOS Safari ignores user-scalable=no).
   ["gesturestart", "gesturechange"].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
@@ -107,6 +107,7 @@
     <button type="button" class="btn" id="saveMap2">Save map</button>
     <button type="button" class="btn" id="saveView2">Save view</button>
     <button type="button" class="btn" id="gifBtn2" aria-haspopup="dialog">Timelapse</button>
+    <button type="button" class="btn" id="compareBtn2" aria-controls="compareBar">Compare</button>
     <button type="button" class="btn" id="gridBtn2" aria-pressed="false">Grid: off</button>
     <button type="button" class="btn" id="readBtn2">Spoiler guard (off)</button>
   </div>
@@ -186,11 +187,21 @@
     </div>
   </div>
   <button type="button" id="gridBtn" aria-pressed="false" title="Show a grid of 30 light-year squares (one jump each)">Grid</button>
+  <button type="button" id="compareBtn" aria-pressed="false" aria-controls="compareBar" title="See which worlds changed hands since an earlier chapter">Compare</button>
 </div>
 <!-- Scale bar: how far that stretch of the map is at the current zoom (app.js sets its width and text). -->
 <div class="ui scalebar" id="scaleBar" aria-hidden="true"><i id="scaleLine"></i><span id="scaleText"></span></div>
 <!-- While one power is picked in the order of battle: says which, and clicking it shows everyone again. -->
 <button type="button" class="ui focuschip" id="focusChip" hidden title="Show every power again (Esc)">Showing <b id="focusName"></b><span aria-hidden="true">✕</span></button>
+<!-- Compare: worlds that changed hands between an earlier chapter and the one on screen (app.js fills it). -->
+<div class="ui comparebar" id="compareBar" role="group" aria-label="Compare with an earlier chapter" hidden>
+  <div class="compare-row">
+    <label>Changes since <select id="compareFrom"></select></label>
+    <button type="button" id="compareClose" aria-label="Stop comparing" title="Stop comparing (Esc)">✕</button>
+  </div>
+  <div class="compare-sum" id="compareSum" aria-live="polite"></div>
+  <div class="compare-list" id="compareList"></div>
+</div>
 
 <footer class="ui tape">
   <div class="transport">
@@ -237,6 +248,7 @@
 
   <h3>6 December 2026</h3>
   <ul>
+    <li><b>Compare.</b> The Compare button (in the Menu on phones) shows which worlds changed hands between an earlier chapter and the one you're on. They're outlined in the colour of whoever holds them now, everything else is dimmed, and a list says how many each power took. It starts from just before the current wave.</li>
     <li><b>Faction highlight.</b> Click a power in the order of battle to dim everyone else's territory and outline its worlds, so you can see where a Clan like the Steel Vipers actually holds. Click it again, the name at the top of the map, or press Esc to see every power.</li>
     <li><b>Scale bar.</b> A bar above the map buttons (bottom left on phones) shows how far a stretch of the map is at the current zoom, such as "90 ly · 3 jumps".</li>
     <li>The map uses less battery while you're not touching it, and none on animation if your device is set to reduce motion.</li>
@@ -325,7 +337,7 @@
     <dt>Spoilers</dt>
     <dd>Chapters past where you've read stay locked. Change that with the <b>Spoiler guard</b> button (it shows the last chapter you've read, or "off").</dd>
     <dt>Share</dt>
-    <dd><b>Copy link</b> gives a link to the chapter you're on. The <b>scale bar</b> above the map buttons<span class="help-phone"> (bottom left on phones)</span> shows how far a stretch of the map is at the current zoom, in light years and jumps. <b>Grid</b> lays 30 light-year squares (one jump each) over the map to judge distances<span class="help-phone"> (Grid in the Menu on phones)</span>. <b>Save</b> makes a picture of the map, or a <b>Timelapse</b>: an animated GIF over the chapters you pick, framed on the whole map, the front or a character you follow<span class="help-phone"> (Save map, Save view and Timelapse in the Menu on phones)</span>.</dd>
+    <dd><b>Copy link</b> gives a link to the chapter you're on. The <b>scale bar</b> above the map buttons<span class="help-phone"> (bottom left on phones)</span> shows how far a stretch of the map is at the current zoom, in light years and jumps. <b>Grid</b> lays 30 light-year squares (one jump each) over the map to judge distances<span class="help-phone"> (Grid in the Menu on phones)</span>. <b>Save</b> makes a picture of the map, or a <b>Timelapse</b>: an animated GIF over the chapters you pick, framed on the whole map, the front or a character you follow<span class="help-phone"> (Save map, Save view and Timelapse in the Menu on phones)</span>. <b>Compare</b> picks an earlier chapter and outlines every world that has changed hands since, in the colour of whoever holds it now, with a count of what each power took<span class="help-phone"> (Compare in the Menu)</span>.</dd>
   </dl>
   <p class="help-foot">Open this again any time with the <b>Help</b> button.</p>
   <form method="dialog"><button>Got it</button></form>
@@ -379,6 +391,6 @@
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=59"></script>
+<script type="module" src="app.js?v=60"></script>
 </body>
 </html>

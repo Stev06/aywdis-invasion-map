@@ -235,6 +235,35 @@ test("clicking a power in the order of battle highlights it on the map", async (
   assert.ok(await phone.locator("#focusChip").isHidden());
 });
 
+test("Compare shows which worlds changed hands since an earlier chapter", async (t) => {
+  const page = await open(t, "#40");
+  const before = await mapBrightness(page);
+  await page.click("#compareBtn");
+  assert.ok(await page.locator("#compareBar").isVisible());
+  assert.match(await page.locator("#compareFrom option:checked").innerText(), /before Wave 8$/, "starts just before this wave");
+  const wave = await text(page, "#compareSum");
+  assert.match(wave, /^\d+ worlds? changed hands by Ch 40$/);
+  assert.ok(await page.locator("#compareList .gain").count() > 0, "lists who took them");
+  await page.waitForTimeout(1000); // the map may glide to the changed worlds
+  assert.ok(await mapBrightness(page) < before * 0.8, "everything else is dimmed");
+  // From the start, far more worlds have changed hands.
+  await page.selectOption("#compareFrom", "-1");
+  assert.ok(parseInt(await text(page, "#compareSum")) > parseInt(wave));
+  // Stepping back before the chosen point says so.
+  await page.selectOption("#compareFrom", "20");
+  await page.keyboard.press("Home");
+  assert.match(await text(page, "#compareSum"), /^Move past Ch \d+/);
+  await page.keyboard.press("Escape");
+  assert.ok(await page.locator("#compareBar").isHidden());
+  assert.equal(await page.locator("#compareBtn").getAttribute("aria-pressed"), "false");
+  // Comparing and highlighting a power take turns.
+  await page.keyboard.press("End");
+  await page.click("#compareBtn");
+  await page.locator("#oobBody button.force", { hasText: "Clan Wolf" }).click();
+  assert.ok(await page.locator("#compareBar").isHidden());
+  assert.ok(await page.locator("#focusChip").isVisible());
+});
+
 // How many times the map canvas is redrawn in 2 seconds with nobody touching it.
 async function idleRedraws(page) {
   await page.evaluate(() => {

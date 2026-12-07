@@ -630,3 +630,21 @@ export function scaleBar(pxPerLy, maxPx = 120) {
 // Whether land held by c stays lit while the reader has picked `focus` in the order of battle:
 // a faction's code, or a whole group ("periphery", "other") as legendGroup names them.
 export const inFocus = (c, focus, groupOf) => !!focus && (c === focus || groupOf(c) === focus);
+
+// ---------- Compare two chapters ----------
+// Worlds whose holder differs between two owner arrays (ownersByStep entries), leaving out worlds
+// hidden from the map at either end.
+export function changedHands(fromOwn, toOwn) {
+  const out = [];
+  for (let i = 0; i < toOwn.length; i++) {
+    const a = fromOwn[i], b = toOwn[i];
+    if (a !== b && !HIDDEN.has(a) && !HIDDEN.has(b)) out.push(i);
+  }
+  return out;
+}
+// How many of those worlds each new holder gained: [[code, n]], most first, then by code.
+export function gainsBy(idx, toOwn) {
+  const n = new Map();
+  for (const i of idx) n.set(toOwn[i], (n.get(toOwn[i]) || 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}

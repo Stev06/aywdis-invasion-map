@@ -6,8 +6,8 @@ import {
   heldCounts as countHeld, boxAround as boxAroundIn, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
   buildTrackers, steadyViews, worldStory, worldHistoryAt, waveOf, hitsIn as hitsInSteps, frontWorlds, gifFrontRange,
   waveJump, playPress, playLabels, waveLabel, placeTags, feedHeading, sortByDay, clanTally, groupHeld as groupHeldBy, detour as detourAround,
-  scaleBar, inFocus,
-} from "./model.js?v=53";
+  scaleBar, inFocus, changedHands, gainsBy,
+} from "./model.js?v=54";
 const $ = (id) => document.getElementById(id);
 
 // ---------- Colours & names (follow the thread's fan maps where possible) ----------
@@ -294,43 +294,52 @@ function rebuildTerritory(skip) {
       borderPath.lineTo(px[k2], -py[k2]);
     }
   }
-  rebuildFocus();
+  rebuildSpot();
 }
 
-// ---------- Faction highlight ----------
-// Picking a power in the order of battle dims everyone else's land and outlines its own.
-let focus = null; // a faction code, or "periphery" / "other" for a whole group; null = everyone
-let focusPath = null, focusEdge = null; // its land, and the edge where its land meets anyone else's
-const lit = (i) => inFocus(areaOwner(i), focus, legendGroup);
-function rebuildFocus() {
-  focusPath = focusEdge = null;
-  if (!focus) return;
-  focusPath = new Path2D();
-  focusEdge = new Path2D();
+// ---------- Spotlight: faction highlight and compare ----------
+// Both dim most of the map and outline what's left lit. Only one is on at a time.
+// spot = { path: the lit land, edges: [[Path2D, colour]] outlines where lit land meets the rest }
+let spot = null;
+// Lit land and its outlines for the worlds `on` picks; colourOf(i) gives each world's outline colour
+// (an edge is drawn where a lit world meets a world that isn't lit in the same colour).
+function buildSpot(on, colourOf) {
+  const path = new Path2D(), edges = new Map();
+  let any = false;
   for (let i = 0; i < N; i++) {
-    if (HIDDEN.has(areaOwner(i)) || !lit(i)) continue;
-    focusPath.addPath(cellPath[i]);
+    if (HIDDEN.has(areaOwner(i)) || !on(i)) continue;
+    any = true;
+    path.addPath(cellPath[i]);
+    const col = colourOf(i);
+    if (!edges.has(col)) edges.set(col, new Path2D());
+    const e = edges.get(col);
     const { px, py, pt } = cells[i];
     for (let k = 0; k < px.length; k++) {
-      if (pt[k] !== -1 && lit(pt[k])) continue;
+      if (pt[k] !== -1 && on(pt[k]) && colourOf(pt[k]) === col) continue;
       const k2 = (k + 1) % px.length;
-      focusEdge.moveTo(px[k], -py[k]);
-      focusEdge.lineTo(px[k2], -py[k2]);
+      e.moveTo(px[k], -py[k]);
+      e.lineTo(px[k2], -py[k2]);
     }
   }
+  return any ? { path, edges: [...edges].map(([c, p]) => [p, c]) } : null;
 }
-// The dimming and outline, over the worlds' dots but under their names.
-function drawFocus(k) {
+function rebuildSpot() {
+  spot = null;
+  if (focus) spot = buildSpot(lit, () => "#ffffff");
+  else if (comparing()) updateCompare();
+}
+// The dimming and outlines, over the worlds' dots but under their names.
+function drawSpot(k) {
   bctx.save();
   bctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - view.cx * k), dpr * (H / 2 + view.cy * k));
   const seen = viewBox(4 / k);
   const dim = new Path2D();
   dim.rect(seen[0], seen[1], seen[2] - seen[0], seen[3] - seen[1]);
-  dim.addPath(focusPath);
+  dim.addPath(spot.path);
   bctx.fillStyle = "rgba(8,11,16,0.74)";
   bctx.fill(dim, "evenodd");
-  // A Clan's corridor ribbon is part of its land.
-  if (ribbonPaths.has(focus)) {
+  // A highlighted Clan's corridor ribbon is part of its land.
+  if (focus && ribbonPaths.has(focus)) {
     bctx.lineCap = "round";
     bctx.globalAlpha = 0.9;
     bctx.strokeStyle = fcolor(focus);
@@ -339,19 +348,29 @@ function drawFocus(k) {
     bctx.globalAlpha = 1;
   }
   bctx.lineJoin = "round";
-  bctx.strokeStyle = "rgba(3,5,9,0.9)";
-  bctx.lineWidth = 4 / k;
-  bctx.stroke(focusEdge);
-  bctx.strokeStyle = "#ffffff";
-  bctx.lineWidth = 1.6 / k;
-  bctx.stroke(focusEdge);
+  for (const [p] of spot.edges) { bctx.strokeStyle = "rgba(3,5,9,0.9)"; bctx.lineWidth = (focus ? 4 : 5) / k; bctx.stroke(p); }
+  for (const [p, c] of spot.edges) { bctx.strokeStyle = c; bctx.lineWidth = (focus ? 1.6 : 2.4) / k; bctx.stroke(p); }
   bctx.restore();
 }
-// Pick a power (or null for everyone). Frames its worlds, unless they're all on screen already
-// at a size close to what framing would give (so a small Clan gets zoomed in on).
+// Frame some worlds, unless they're all on screen already at a size close to what framing
+// would give (so a small group gets zoomed in on).
+function bringIntoView(worlds) {
+  worlds = worlds.filter((i) => !clanSpace[i] && SX[i] ** 2 + SY[i] ** 2 < IS_RADIUS ** 2);
+  if (!worlds.length) return;
+  const a = visibleArea();
+  const shown = worlds.every((i) => { const [x, y] = toScreen(SX[i], SY[i]); return x >= a.l && x <= a.r && y >= a.t && y <= a.b; });
+  const to = frame(...boxAround(worlds));
+  if (!shown || to.k > view.k * 1.5) { stopFollow(); flyTo(to); }
+}
+
+// Faction highlight: picking a power in the order of battle dims everyone else's land and outlines its own.
+let focus = null; // a faction code, or "periphery" / "other" for a whole group; null = everyone
+const lit = (i) => inFocus(areaOwner(i), focus, legendGroup);
+// Pick a power (or null for everyone), and bring its worlds into view.
 function setFocus(f) {
+  if (f && comparing()) setCompare(null);
   focus = f;
-  rebuildFocus();
+  rebuildSpot();
   baseDirty = true;
   for (const b of document.querySelectorAll("#oobBody .force")) b.setAttribute("aria-pressed", b.dataset.focus === focus);
   $("oob").classList.toggle("focusing", !!focus);
@@ -361,14 +380,52 @@ function setFocus(f) {
   if (!focus) return;
   if (narrow()) setMenu(false);
   const worlds = [];
-  for (let i = 0; i < N; i++) if (lit(i) && !HIDDEN.has(owner[i]) && !clanSpace[i] && SX[i] ** 2 + SY[i] ** 2 < IS_RADIUS ** 2) worlds.push(i);
-  const a = visibleArea();
-  const shown = worlds.every((i) => { const [x, y] = toScreen(SX[i], SY[i]); return x >= a.l && x <= a.r && y >= a.t && y <= a.b; });
-  if (!worlds.length) return;
-  const to = frame(...boxAround(worlds));
-  if (!shown || to.k > view.k * 1.5) { stopFollow(); flyTo(to); }
+  for (let i = 0; i < N; i++) if (lit(i) && !HIDDEN.has(owner[i])) worlds.push(i);
+  bringIntoView(worlds);
 }
 const focusLabel = (f) => (f === "periphery" ? "Periphery states" : f === "other" ? "Minor & independent" : fname(f));
+
+// Compare: the worlds that changed hands between an earlier chapter and the one on screen,
+// outlined in the colour of whoever holds them now; everything else is dimmed.
+let compareFrom = null; // the earlier step (-1 = before the invasion); null = not comparing
+const comparing = () => compareFrom !== null;
+// Opening Compare starts from just before this wave (or the chapter before this one).
+function compareDefault() {
+  const w = cur >= 0 ? waveAt(cur) : null;
+  return Math.max(-1, w ? w.a - 1 : cur - 1);
+}
+const compareOption = (si) => `${stepLabel(si)}${si >= 0 && waves.some((w) => w.a === si + 1) ? ` · before ${steps[si + 1].wave}` : ""}`;
+function setCompare(from) {
+  if (from !== null && focus) setFocus(null);
+  compareFrom = from === null ? null : Math.max(-1, Math.min(limit - 1, from));
+  $("compareBar").hidden = !comparing();
+  $("compareBtn").setAttribute("aria-pressed", comparing());
+  if (comparing()) {
+    // Earlier points only up to where the reader has read.
+    const sel = $("compareFrom");
+    if (sel.options.length !== limit + 1) sel.innerHTML = [-1, ...steps.keys()].filter((si) => si < limit).map((si) => `<option value="${si}">${esc(compareOption(si))}</option>`).join("");
+    sel.value = compareFrom;
+  }
+  rebuildSpot();
+  baseDirty = true;
+  refreshUiRects();
+  if (comparing() && compareWorlds.length) bringIntoView(compareWorlds);
+}
+let compareWorlds = [];
+// Recomputed whenever the chapter on screen changes (rebuildTerritory calls rebuildSpot).
+function updateCompare() {
+  compareWorlds = cur > compareFrom ? changedHands(ownersByStep[compareFrom + 1], owner) : [];
+  const changed = new Set(compareWorlds);
+  spot = changed.size ? buildSpot((i) => changed.has(i), (i) => fcolor(owner[i])) : null;
+  const gains = gainsBy(compareWorlds, owner);
+  const n = compareWorlds.length;
+  $("compareSum").textContent = cur <= compareFrom ? `Move past ${chShort(compareFrom)} to see what changed`
+    : n ? `${n} world${n === 1 ? "" : "s"} changed hands by ${chShort(cur)}` : `No worlds changed hands by ${chShort(cur)}`;
+  const SHOW = narrow() ? 4 : 8; // phones keep the bar short
+  $("compareList").innerHTML = gains.slice(0, SHOW).map(([c, k]) => `<span class="gain" title="${esc(fname(c))} took ${k} of them">${swatch(c)}${esc(fname(c))} <b>+${k}</b></span>`).join("")
+    + (gains.length > SHOW ? `<span class="gain">+${gains.length - SHOW} more</span>` : "");
+  $("compareList").hidden = !gains.length;
+}
 
 // ---------- Canvas & view ----------
 // Firefox draws canvases on the GPU, and on phones (Firefox for Android) that drops fills at random
@@ -591,7 +648,7 @@ function drawBase(now) {
       markR.set(i, keyRadius(kw, ks));
     }
   }
-  if (focusPath) drawFocus(k);
+  if (spot) drawSpot(k);
   drawLabels(vis, r, markR);
 }
 
@@ -2107,6 +2164,10 @@ $("gifGo").onclick = async () => {
 };
 $("gifBtn").onclick = openTimelapse;
 $("gifBtn2").onclick = () => { setMenu(false); openTimelapse(); };
+$("compareBtn").onclick = () => setCompare(comparing() ? null : compareDefault());
+$("compareBtn2").onclick = () => { setMenu(false); setCompare(compareDefault()); };
+$("compareClose").onclick = () => setCompare(null);
+$("compareFrom").onchange = () => setCompare(+$("compareFrom").value);
 
 // ---------- Copy a link to this chapter ----------
 $("copyLink").onclick = async () => {
@@ -2306,6 +2367,7 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && $("oob").classList.contains("open")) setMenu(false);
   else if (e.key === "Escape" && pinned >= 0) closeCard();
   else if (e.key === "Escape" && focus) setFocus(null);
+  else if (e.key === "Escape" && comparing()) setCompare(null);
   else if (e.key === "/" && !narrow()) { e.preventDefault(); searchIn.focus(); }
   else if ((e.key === "ArrowRight" && e.shiftKey) || e.key === "PageDown") jumpWave(1);
   else if ((e.key === "ArrowLeft" && e.shiftKey) || e.key === "PageUp") jumpWave(-1);
