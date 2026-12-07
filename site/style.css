@@ -47,7 +47,7 @@ h1.brand-t { margin: 0; }
 
 /* Find a world */
 .search { position: relative; }
-.search input { width: 190px; height: 36px; padding: 0 10px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.03); color: var(--text); font: inherit; letter-spacing: .04em; outline: none; }
+.search input { width: 210px; height: 36px; padding: 0 10px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.03); color: var(--text); font: inherit; letter-spacing: .04em; outline: none; }
 .search input::placeholder { color: #8d96a3; text-transform: uppercase; letter-spacing: .08em; }
 .search input:focus { border-color: var(--accent); }
 .search-list { position: absolute; top: calc(100% + 4px); right: 0; width: 280px; margin: 0; padding: 4px 0; list-style: none; z-index: 8;
@@ -57,7 +57,8 @@ h1.brand-t { margin: 0; }
 .search-list li[aria-selected="true"], .search-list li:hover { background: rgba(245,197,24,.14); }
 .search-list .nm { flex: 1; font-weight: 700; text-transform: uppercase; }
 .search-list .ow { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
-.search-list .kspace { width: 18px; flex: none; }
+.search-list .kspace { width: 18px; flex: none; display: flex; justify-content: center; }
+.search-list li.who .nm { text-transform: none; }
 .search-list li.none { color: var(--muted); cursor: default; }
 .search-list li.none:hover { background: none; }
 

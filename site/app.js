@@ -6,8 +6,8 @@ import {
   heldCounts as countHeld, boxAround as boxAroundIn, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
   buildTrackers, steadyViews, worldStory, worldHistoryAt, waveOf, hitsIn as hitsInSteps, frontWorlds, gifFrontRange,
   waveJump, playPress, playLabels, waveLabel, placeTags, feedHeading, sortByDay, clanTally, groupHeld as groupHeldBy, detour as detourAround,
-  scaleBar, inFocus, changedHands, gainsBy, journeyLegs,
-} from "./model.js?v=55";
+  scaleBar, inFocus, changedHands, gainsBy, journeyLegs, matchCharacters,
+} from "./model.js?v=56";
 const $ = (id) => document.getElementById(id);
 
 // ---------- Colours & names (follow the thread's fan maps where possible) ----------
@@ -1801,38 +1801,63 @@ $("wcBody").addEventListener("click", (e) => {
   else if (b.dataset.s !== undefined) { stopPlay(); setStep(+b.dataset.s); }
 });
 
-// ---------- Find a world ----------
+// ---------- Find a world or character ----------
 const searchable = [];
 for (let i = 0; i < N; i++) if (active[i]) searchable.push([i, normS(disp(systems[i].n)), normS(systems[i].n)]);
 const keyRank = (i) => { const kw = keyOf.get(i); return !kw ? 9 : kw.capital === "major" ? 0 : kw.capital ? 1 : 2; };
 const searchNames = systems.map((s) => s.n);
 // Worlds nobody holds yet (Zertarum before the story finds it) stay out, so search can't spoil them.
 const searchWorlds = (q) => matchWorlds(q, searchable, searchNames, { skip: (i) => HIDDEN.has(owner[i]), rank: keyRank });
+// Characters: matched on their short name or any word of their full name ("Kerensky" finds
+// Natasha and Ulric). Those whose name starts with what's typed come before the worlds.
+const charEntries = trackers.map((t) => [t.id, normS(t.label), normS(t.name.replace(/[-()]/g, " ")).replace(/\s+/g, " ").trim()]);
+const SEARCH_MAX = 8;
+function searchAll(q) {
+  const c = matchCharacters(q, charEntries);
+  return [...c.first.map((id) => ({ id })), ...searchWorlds(q).map((i) => ({ i })), ...c.rest.map((id) => ({ id }))].slice(0, SEARCH_MAX);
+}
 const searchIn = $("searchIn"), searchList = $("searchList");
-let results = [], sel = -1;
+// The box's hint, shortened where the bar leaves it too little room to read in full.
+const SEARCH_HINT = searchIn.placeholder;
+const fitSearchHint = () => { searchIn.placeholder = searchIn.clientWidth && searchIn.clientWidth < 170 ? "Find  /" : SEARCH_HINT; };
+fitSearchHint();
+window.addEventListener("resize", fitSearchHint);
+let results = [], sel = -1; // results: {i} for a world, {id} for a character
+function resultRow(r, n) {
+  const head = `<li role="option" id="sr${n}" data-n="${n}" aria-selected="${n === sel}"`;
+  if (r.id) {
+    // A character: where they are at the chapter on screen.
+    const t = trackerById.get(r.id), at = trackerPath(cur, r.id).at(-1);
+    const where = at ? disp(systems[at.i].n) : "Not yet";
+    return `${head} class="who" title="${esc(t.name)}${at ? ` · on ${esc(where)}` : " · not in the story yet"}"><span class="kspace">${iconDiamond(t.color)}</span><span class="nm">${esc(t.label)}</span><span class="ow">${esc(where)}</span></li>`;
+  }
+  const i = r.i, kw = keyOf.get(i);
+  return `${head}>${kw ? KEY_ICON(kw) : `<span class="kspace"></span>`}<span class="nm">${esc(disp(systems[i].n))}</span><span class="ow">${swatch(owner[i])}${esc(short(owner[i]))}</span></li>`;
+}
 function renderResults() {
   searchList.hidden = !searchIn.value.trim();
   searchIn.setAttribute("aria-expanded", !searchList.hidden);
-  searchList.innerHTML = results.length
-    ? results.map((i, n) => {
-        const kw = keyOf.get(i);
-        return `<li role="option" id="sr${n}" data-i="${i}" aria-selected="${n === sel}">${kw ? KEY_ICON(kw) : `<span class="kspace"></span>`}<span class="nm">${esc(disp(systems[i].n))}</span><span class="ow">${swatch(owner[i])}${esc(short(owner[i]))}</span></li>`;
-      }).join("")
-    : `<li class="none">No world called that</li>`;
+  searchList.innerHTML = results.length ? results.map(resultRow).join("") : `<li class="none">No world or character called that</li>`;
   if (sel >= 0) searchIn.setAttribute("aria-activedescendant", `sr${sel}`); else searchIn.removeAttribute("aria-activedescendant");
 }
 function closeSearch() {
   searchList.hidden = true;
   searchIn.setAttribute("aria-expanded", false);
 }
-function pickResult(i) {
+// A world opens its card. A character is shown on the map (if they were hidden) and the map flies
+// to where they are; one who hasn't appeared yet has nowhere to go.
+function pickResult(r) {
   searchIn.value = "";
   closeSearch();
   searchIn.blur();
   setSearchOpen(false);
-  showWorld(i);
+  if (!r.id) return showWorld(r.i);
+  const at = trackerPath(cur, r.id).at(-1);
+  if (!at) return;
+  if (!isShown(r.id)) setTrackerShown(r.id, true);
+  focusWorld(at.i);
 }
-searchIn.addEventListener("input", () => { results = searchWorlds(searchIn.value); sel = results.length ? 0 : -1; renderResults(); });
+searchIn.addEventListener("input", () => { results = searchAll(searchIn.value); sel = results.length ? 0 : -1; renderResults(); });
 searchIn.addEventListener("keydown", (e) => {
   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
     e.preventDefault();
@@ -1846,8 +1871,8 @@ searchIn.addEventListener("keydown", (e) => {
   }
 });
 searchList.addEventListener("pointerdown", (e) => {
-  const li = e.target.closest("li[data-i]");
-  if (li) { e.preventDefault(); pickResult(+li.dataset.i); }
+  const li = e.target.closest("li[data-n]");
+  if (li) { e.preventDefault(); pickResult(results[+li.dataset.n]); }
 });
 searchIn.addEventListener("blur", () => setTimeout(closeSearch, 120));
 searchIn.addEventListener("focus", () => { if (searchIn.value.trim()) renderResults(); });

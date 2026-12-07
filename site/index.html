@@ -29,9 +29,9 @@
 <link rel="preload" href="fonts/jetbrains-mono-400to700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-600-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="model.js?v=55">
+<link rel="modulepreload" href="model.js?v=56">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="style.css?v=57">
+<link rel="stylesheet" href="style.css?v=58">
 <script>
   // The map has its own pinch zoom; stop the browser zooming the whole page (iOS Safari ignores user-scalable=no).
   ["gesturestart", "gesturechange"].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
@@ -81,9 +81,9 @@
   </div>
   <div class="top-actions">
     <div class="search" id="search" role="search">
-      <input id="searchIn" type="search" placeholder="Find a world  /" aria-label="Find a world" autocomplete="off" spellcheck="false"
+      <input id="searchIn" type="search" placeholder="World or person  /" aria-label="Find a world or character" autocomplete="off" spellcheck="false"
         role="combobox" aria-expanded="false" aria-controls="searchList" aria-autocomplete="list">
-      <ul class="search-list" id="searchList" role="listbox" aria-label="Worlds" hidden></ul>
+      <ul class="search-list" id="searchList" role="listbox" aria-label="Worlds and characters" hidden></ul>
     </div>
     <button type="button" class="btn search-btn" id="searchToggle" aria-controls="search" aria-expanded="false">Find</button>
     <button type="button" class="btn read-btn" id="readBtn">Spoiler guard (off)</button>
@@ -246,6 +246,10 @@
   <h2 id="changelogHead" tabindex="-1" autofocus>Changelog</h2>
   <p class="help-lead">What has changed since the map went up, newest first.</p>
 
+  <h3>7 December 2026</h3>
+  <ul>
+    <li><b>Find characters.</b> Find now searches the tracked characters as well as worlds, by short name or any part of the full name ("Kerensky" finds Natasha and Ulric). Picking one flies the map to where they are in the chapter on screen, and shows them if they were hidden.</li>
+  </ul>
   <h3>6 December 2026</h3>
   <ul>
     <li><b>Dates and distances.</b> A character's list of places (the number on their Tracking row) now gives the date of each move and how far it was in light years and jumps, under a line of totals: stops, worlds, and the distance travelled so far.</li>
@@ -328,7 +332,7 @@
     <dt>Look around</dt>
     <dd>Drag to move the map; scroll, pinch or use <b>+ −</b> to zoom. <b>Front</b> frames the current fighting and <b>All</b> shows the whole Inner Sphere<span class="help-phone"> (on phones, both are in the Menu)</span>.</dd>
     <dt>Worlds</dt>
-    <dd>Hover a world for a summary; click or tap it for its full history and a red dashed circle showing how far one jump (30 light years) reaches. <b>Find a world</b> searches by name (or press <kbd>/</kbd>).</dd>
+    <dd>Hover a world for a summary; click or tap it for its full history and a red dashed circle showing how far one jump (30 light years) reaches. <b>Find</b> searches worlds and tracked characters by name (or press <kbd>/</kbd>).</dd>
     <dt>Sitrep</dt>
     <dd>What happens this chapter: click a line to fly to that world. Hide it (or the order of battle) with the arrow in its corner to clear the map; the small tab left on the screen edge brings it back. The <b>Contact log</b> below lists every world that changed hands, for this chapter, this wave or the whole story.</dd>
     <dt>Characters</dt>
@@ -392,6 +396,6 @@
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=61"></script>
+<script type="module" src="app.js?v=62"></script>
 </body>
 </html>

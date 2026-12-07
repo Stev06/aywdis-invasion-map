@@ -665,3 +665,17 @@ export function journeyLegs(path, SX, SY, jumpLy = 30) {
   });
   return { legs, ly: Math.round(ly), jumps, worlds: new Set(path.map((m) => m.i)).size };
 }
+
+// Search: tracked characters. entries: [id, normalised short name, normalised full name (words
+// split on spaces)]. first: ids whose short name, or any word of the full name, starts with q;
+// rest: ids whose names only contain it. Each keeps the entries' order.
+export function matchCharacters(q, entries) {
+  q = normS(q).replace(/\s+/g, " ").trim();
+  const first = [], rest = [];
+  if (!q) return { first, rest };
+  for (const [id, a, b] of entries) {
+    if (a.startsWith(q) || b.startsWith(q) || b.split(" ").some((w) => w.startsWith(q))) first.push(id);
+    else if (a.includes(q) || b.includes(q)) rest.push(id);
+  }
+  return { first, rest };
+}

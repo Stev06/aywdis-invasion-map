@@ -6,7 +6,7 @@ import {
   stepForHash, clip, makeNear, buildGeometry, sharedEdges, worldStory, worldHistoryAt, areaOwnerOf, chainLines, cellBounds, batchCells, unionBounds,
   boxesMeet, buildTrackers, steadyViews, heldCounts, boxAround, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
   waveOf, hitsIn, frontWorlds, gifFrontRange, waveJump, playPress, playLabels, waveLabel, placeTags, TAG, feedHeading, sortByDay, clanTally,
-  groupHeld, detour, scaleBar, SCALE_STEPS, inFocus, changedHands, gainsBy, journeyLegs,
+  groupHeld, detour, scaleBar, SCALE_STEPS, inFocus, changedHands, gainsBy, journeyLegs, matchCharacters,
 } from "../site/model.js";
 
 test("disp drops an alias in brackets", () => {
@@ -549,4 +549,19 @@ test("journeyLegs measures each move and totals the trip", () => {
   assert.equal(j.legs[0].note, "a", "each stop keeps its move's details");
   assert.deepEqual([j.ly, j.jumps, j.worlds], [140, 6, 4]);
   assert.deepEqual(journeyLegs([], SX, SY), { legs: [], ly: 0, jumps: 0, worlds: 0 });
+});
+
+test("matchCharacters finds a short name or any word of the full name first, then anything containing it", () => {
+  const entries = [
+    ["natasha", "natasha", "natasha kerensky"],
+    ["ulric", "ulric", "ulric kerensky"],
+    ["victor", "victor", "victor steiner davion"],
+    ["phelan", "phelan", "phelan kell phelan ward"],
+  ];
+  assert.deepEqual(matchCharacters("Kerensky", entries), { first: ["natasha", "ulric"], rest: [] });
+  assert.deepEqual(matchCharacters("davi", entries), { first: ["victor"], rest: [] }, "a later word of a hyphenated name");
+  assert.deepEqual(matchCharacters("phelan ward", entries), { first: [], rest: ["phelan"] });
+  assert.deepEqual(matchCharacters("ensk", entries), { first: [], rest: ["natasha", "ulric"] });
+  assert.deepEqual(matchCharacters("  ", entries), { first: [], rest: [] });
+  assert.deepEqual(matchCharacters("Ulríc", entries).first, ["ulric"], "accents and case don't matter");
 });

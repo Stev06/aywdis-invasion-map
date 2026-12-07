@@ -143,6 +143,26 @@ test("finding a world opens its card; closing it returns focus", async (t) => {
   assert.ok(await opener.evaluate((el) => el === document.activeElement), "focus is back on what opened the card");
 });
 
+test("Find also finds characters and flies to where they are", async (t) => {
+  const page = await open(t, "#40");
+  await page.fill("#searchIn", "Kerensky");
+  const rows = page.locator("#searchList li.who");
+  assert.deepEqual(await rows.locator(".nm").allInnerTexts(), ["Natasha", "Ulric"]);
+  // Hide Ulric, then pick him: he's shown again and the map flies to his world.
+  await page.fill("#searchIn", "");
+  const box = page.locator('#nowWhere input[data-t="ulric"]');
+  if (await box.count() === 0) await page.click("#nowWhere .track-more");
+  if (await page.locator('#nowWhere input[data-t="ulric"]').isChecked()) await page.locator('#nowWhere input[data-t="ulric"]').uncheck();
+  await page.fill("#searchIn", "ulric");
+  const where = await page.locator("#searchList li.who .ow").first().innerText();
+  const view0 = await page.evaluate(() => location.hash);
+  await page.keyboard.press("Enter");
+  assert.ok(await page.locator("#searchList").isHidden());
+  assert.ok(await page.locator('#nowWhere input[data-t="ulric"]').isChecked(), "Ulric is shown again");
+  assert.equal(await page.evaluate(() => location.hash), view0, "the chapter doesn't change");
+  assert.ok(where.length > 1 && where !== "Not yet", where);
+});
+
 test("the contact log heading counts what it lists", async (t) => {
   const page = await open(t, "#40");
   assert.match(await page.locator("#feedTitle").textContent(), /^Contact log · (\d+|none) this chapter$/);
