@@ -467,3 +467,153 @@ export const blendOver = (hex, alpha, bg) => {
   const a = hexRgb(hex), b = hexRgb(bg);
   return `rgb(${a.map((v, n) => Math.round(v * alpha + b[n] * (1 - alpha))).join(",")})`;
 };
+
+// ---------- Timeline, front and playback ----------
+// The wave step si belongs to, or null.
+export const waveOf = (waves, si) => waves.find((w) => si >= w.a && si <= w.b) || null;
+
+// Worlds within `radius` ly of Terra (the Inner Sphere, not the Clan homeworlds) hit in steps a..b.
+export function hitsIn(steps, a, b, SX, SY, radius = 700) {
+  const pts = [];
+  for (let k = Math.max(0, a); k <= b; k++) for (const e of steps[k].events || []) if (e.i !== undefined && SX[e.i] ** 2 + SY[e.i] ** 2 < radius ** 2) pts.push(e.i);
+  return pts;
+}
+
+// The worlds that frame "the front" at step s: those hit so far in its wave (or in that chapter
+// alone, between waves), topped up from earlier chapters until there are at least 4.
+export function frontWorlds(steps, waves, s, SX, SY, radius = 700) {
+  s = Math.max(0, Math.min(steps.length - 1, s));
+  const w = waveOf(waves, s), from = w ? w.a : s;
+  const pts = hitsIn(steps, from, s, SX, SY, radius);
+  for (let k = from - 1; k >= 0 && pts.length < 4; k--) pts.push(...hitsIn(steps, k, k, SX, SY, radius));
+  return pts;
+}
+
+// The steps a timelapse frames together with step s, so its camera holds still for a whole wave
+// or a named band between waves: [a, b], never past `to` (the GIF's last chapter), or null for
+// a chapter that is in neither (it gets its own front).
+export function gifFrontRange(steps, waves, s, to) {
+  const w = waveOf(waves, s);
+  if (w) return [w.a, Math.min(w.b, to)];
+  const band = steps[s]?.interlude;
+  if (!band) return null;
+  let a = s, b = s;
+  while (a > 0 && steps[a - 1].interlude === band && !steps[a - 1].wave) a--;
+  while (b < to && steps[b + 1].interlude === band && !steps[b + 1].wave) b++;
+  return [a, b];
+}
+
+// « and »: the start of the next wave (or the reader's limit), or of the previous one (or the start, -1).
+export function waveJump(waves, cur, limit, dir) {
+  const marks = [-1, ...waves.map((w) => w.a)];
+  return dir > 0 ? marks.find((m) => m > cur) ?? limit : [...marks].reverse().find((m) => m < cur) ?? -1;
+}
+
+// The Play button: a press starts playback, presses while playing go up to maxSpeed, and the
+// press after that pauses. State is { playing, speed }.
+export function playPress({ playing, speed }, maxSpeed = 3) {
+  if (!playing) return { playing: true, speed: 1 };
+  return speed < maxSpeed ? { playing: true, speed: speed + 1 } : { playing: false, speed: 1 };
+}
+// The button's text, tooltip and screen-reader label for that state.
+export function playLabels({ playing, speed }, maxSpeed = 3) {
+  if (!playing) return { text: "Play", title: "Play (space)", aria: "Play" };
+  const more = speed < maxSpeed;
+  return {
+    text: `${speed}×`,
+    title: more ? `Playing at ${speed}× · tap for ${speed + 1}× (space pauses)` : `Playing at ${speed}× · tap to pause`,
+    aria: `Playing at ${speed} times speed. ${more ? "Play faster" : "Pause"}`,
+  };
+}
+
+// A wave band's label for a band px wide: the full name ("Wave 7") if it fits, else the short
+// one ("W7"), else just the number, else nothing. Bands between waves have no short name.
+export function waveLabel(full, short, px) {
+  if (px > full.length * 7.5 + 10) return full;
+  if (short && px > 24) return short;
+  if (short && px > 9) return short.replace(/^W/, "");
+  return "";
+}
+
+// ---------- Name tags and the contact log ----------
+// Characters' name tags: each sits above its diamond, or just below if that's taken, or stacks
+// further up (with a stalk drawn down to the world) until it covers no other tag or diamond.
+// spots: [{ x, y, w }] in screen pixels (w = the tag's width); returns each tag's box [x0, y0, x1, y1].
+export const TAG = { h: 18, above: 31, below: 13, step: 21, diamond: 8 };
+export function placeTags(spots) {
+  const boxes = spots.map(({ x, y }) => [x - TAG.diamond, y - TAG.diamond, x + TAG.diamond, y + TAG.diamond]);
+  const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  return spots.map(({ x, y, w }) => {
+    const free = (top) => !boxes.some((b) => meets([x - w / 2, top, x + w / 2, top + TAG.h], b));
+    let top = y - TAG.above;
+    if (!free(top) && free(y + TAG.below)) top = y + TAG.below;
+    else for (let n = 0; n < spots.length && !free(top); n++) top -= TAG.step;
+    const box = [x - w / 2, top, x + w / 2, top + TAG.h];
+    boxes.push(box);
+    return box;
+  });
+}
+
+// The contact log's heading: "Contact log · 3 this chapter", "· 41 in Wave 8", "· none so far".
+export function feedHeading(scope, count, waveName) {
+  const where = scope === "step" ? "this chapter" : scope === "wave" ? `in ${waveName}` : "so far";
+  return `Contact log · ${count || "none"} ${where}`;
+}
+
+// The contact log's date order: days keep their order; on one day the Clan with most worlds
+// comes first, then by Clan, its takes before the worlds won back from it, then by world name.
+// clanOf(ev) gives the Clan an event belongs to; nameOf(ev) the world's name.
+const TYPE_ORDER = { taken: 0, contested: 1, defended: 2, retaken: 3 };
+export function sortByDay(evs, clanOf, nameOf) {
+  const dayAt = new Map(), n = new Map(), key = (ev) => `${ev.date}|${clanOf(ev) ?? ""}`;
+  evs.forEach((ev, k) => { if (!dayAt.has(ev.date)) dayAt.set(ev.date, k); n.set(key(ev), (n.get(key(ev)) || 0) + 1); });
+  return [...evs].sort((a, b) => dayAt.get(a.date) - dayAt.get(b.date) || n.get(key(b)) - n.get(key(a))
+    || String(clanOf(a) ?? "").localeCompare(String(clanOf(b) ?? "")) || (TYPE_ORDER[a.type] ?? 9) - (TYPE_ORDER[b.type] ?? 9)
+    || nameOf(a).localeCompare(nameOf(b)));
+}
+// One Clan's line in the by-Clan view: "3 taken · 1 attacked · 2 lost · 1 repulsed" (zeros left out).
+export function clanTally(evs) {
+  const n = { taken: 0, retaken: 0, defended: 0, contested: 0 };
+  for (const ev of evs) if (ev.type in n) n[ev.type]++;
+  return [n.taken && `${n.taken} taken`, n.contested && `${n.contested} attacked`, n.retaken && `${n.retaken} lost`, n.defended && `${n.defended} repulsed`].filter(Boolean).join(" · ");
+}
+
+// Order of battle: Inner Sphere and Clan powers listed one by one, Periphery and the rest as totals.
+// held: [[owner, count]]; groupOf(owner) gives "is", "clan", "periphery" or "other".
+export function groupHeld(held, groupOf) {
+  const g = { is: [], clan: [], periphery: 0, other: 0 };
+  for (const [c, n] of held) {
+    const k = groupOf(c);
+    if (k === "is" || k === "clan") g[k].push([c, n]);
+    else g[k] += n;
+  }
+  return g;
+}
+
+// ---------- Corridor ribbons ----------
+// The points a ribbon passes through from world a to world b, bent outward around any other
+// world closer than its half-width plus 2 ly, so other worlds' dots stay outside the ribbon.
+// geo: { SX, SY, active, near } (near from makeNear); own: the corridor's own worlds, never avoided.
+export function detour(a, b, own, width, { SX, SY, active, near }) {
+  const clear = width / 2 + 2;
+  const leg = (ax, ay, bx, by, depth) => {
+    const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+    let hit = -1, best = clear, hu = 0;
+    if (depth < 6 && L2 > 1) near((ax + bx) / 2, (ay + by) / 2, (j) => {
+      if (own.has(j) || !active[j]) return;
+      const u = ((SX[j] - ax) * dx + (SY[j] - ay) * dy) / L2;
+      if (u <= 0.05 || u >= 0.95) return;
+      const d = Math.hypot(ax + u * dx - SX[j], ay + u * dy - SY[j]);
+      if (d < best) { best = d; hit = j; hu = u; }
+    });
+    if (hit < 0) return [[bx, by]];
+    // Step sideways from the world, on the side the line already passes.
+    const L = Math.sqrt(L2);
+    let nx = -dy / L, ny = dx / L;
+    const qx = ax + hu * dx, qy = ay + hu * dy;
+    if ((qx - SX[hit]) * nx + (qy - SY[hit]) * ny < 0) { nx = -nx; ny = -ny; }
+    const wx = SX[hit] + nx * clear, wy = SY[hit] + ny * clear;
+    return [...leg(ax, ay, wx, wy, depth + 1), ...leg(wx, wy, bx, by, depth + 1)];
+  };
+  return leg(SX[a], SY[a], SX[b], SY[b], 0);
+}

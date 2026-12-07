@@ -31,7 +31,7 @@ The layout switches at 820 px wide or 500 px tall (`@media (max-width: 820px), (
 
 - `site/` – the static website (what GitHub Pages serves)
   - `index.html`, `app.js`, `style.css` – the page, the map (plain ES modules, no build step) and its look
-  - `model.js` – the map's logic with no DOM: the timeline (who holds what after each chapter), each world's territory cell, the old Clan border, the spoiler limit, search, dates. `app.js` imports it and draws from it; `tests/` checks it under Node.
+  - `model.js` – the map's logic with no DOM: the timeline (who holds what after each chapter), each world's territory cell, the old Clan border, the spoiler limit, search, dates, where the camera frames the front (on the map and in timelapses), where characters' name tags go, corridor ribbons, the Play button's speeds, the contact log's order and headings. `app.js` imports it and draws from it; `tests/` checks it under Node. Logic that doesn't need the page belongs here, with a test.
   - `lib/gifenc.esm.js` – [gifenc](https://github.com/mattdesl/gifenc) 1.0.3 (MIT, `lib/gifenc-LICENSE.md`), the GIF encoder for timelapses. It sits in `lib/` because `.gitignore` skips every folder named `vendor/`.
   - `data/systems.json` – every star system on the map (the Inner Sphere, the near Periphery and all Clan worlds, homeworlds included): name, x/y position, owner at the start. Clan worlds over 560 ly from Terra are drawn but left out of the worlds-held counts and the All view.
   - `data/factions.json` – faction names and tags

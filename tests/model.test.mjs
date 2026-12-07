@@ -5,6 +5,8 @@ import {
   HIDDEN, disp, nameIndex, buildWaves, computeTimeline, keystoneEntries, keysAt, chapterNum, chapterAt, limitIndex,
   stepForHash, clip, makeNear, buildGeometry, sharedEdges, worldStory, worldHistoryAt, areaOwnerOf, chainLines, cellBounds, cellInBox, batchCells, unionBounds,
   boxesMeet, buildTrackers, steadyViews, heldCounts, boxAround, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
+  waveOf, hitsIn, frontWorlds, gifFrontRange, waveJump, playPress, playLabels, waveLabel, placeTags, TAG, feedHeading, sortByDay, clanTally,
+  groupHeld, detour,
 } from "../site/model.js";
 
 test("disp drops an alias in brackets", () => {
@@ -349,4 +351,156 @@ test("hexRgb and blendOver", () => {
   assert.equal(blendOver("#ffffff", 1, "#000000"), "rgb(255,255,255)");
   assert.equal(blendOver("#ffffff", 0, "#102030"), "rgb(16,32,48)");
   assert.equal(blendOver("#f5c518", 0.9, "#080b10"), "rgb(221,178,23)");
+});
+
+// ---------- Timeline, front and playback ----------
+// Six chapters: Wave 1 (steps 0-1), a named pause (2-3), Wave 2 (4-5). Worlds 0-3 sit near
+// Terra; world 4 is a Clan homeworld 2000 ly out, which the front never counts.
+const TL = [
+  { wave: "Wave 1", events: [{ i: 0 }, { i: 4 }] },
+  { wave: "Wave 1", events: [{ i: 1 }, { world: "unplaced" }] },
+  { interlude: "Summit", events: [] },
+  { interlude: "Summit", events: [{ i: 2 }] },
+  { wave: "Wave 2", events: [] },
+  { wave: "Wave 2", events: [{ i: 3 }] },
+];
+const TL_W = buildWaves(TL);
+const TX = [0, 10, 20, 30, 2000], TY = [0, 0, 0, 0, 0];
+
+test("waveOf finds a step's wave, or null between waves", () => {
+  assert.equal(waveOf(TL_W, 1).label, "Wave 1");
+  assert.equal(waveOf(TL_W, 2), null);
+  assert.equal(waveOf(TL_W, -1), null);
+});
+
+test("hitsIn lists Inner Sphere worlds hit, skipping far-off and unplaced ones", () => {
+  assert.deepEqual(hitsIn(TL, 0, 1, TX, TY), [0, 1]);
+  assert.deepEqual(hitsIn(TL, -5, 0, TX, TY), [0], "a start before 0 is clamped");
+  assert.deepEqual(hitsIn(TL, 0, 0, TX, TY, 3000), [0, 4], "a wider radius takes the homeworld too");
+});
+
+test("frontWorlds: the wave so far, topped up from earlier chapters to at least 4", () => {
+  assert.deepEqual(frontWorlds(TL, TL_W, 1, TX, TY), [0, 1]); // nothing earlier to add
+  assert.deepEqual(frontWorlds(TL, TL_W, 5, TX, TY), [3, 2, 1, 0]); // Wave 2's one hit, then back through the pause and Wave 1
+  assert.deepEqual(frontWorlds(TL, TL_W, 99, TX, TY), [3, 2, 1, 0], "steps past the end are clamped");
+  assert.deepEqual(frontWorlds(TL, TL_W, -1, TX, TY), [0], "before the start: the first chapter");
+});
+
+test("gifFrontRange: a whole wave or pause, never past the GIF's end", () => {
+  assert.deepEqual(gifFrontRange(TL, TL_W, 0, 5), [0, 1]);
+  assert.deepEqual(gifFrontRange(TL, TL_W, 4, 4), [4, 4], "cut at the last chapter");
+  assert.deepEqual(gifFrontRange(TL, TL_W, 3, 5), [2, 3], "the named pause");
+  assert.deepEqual(gifFrontRange(TL, TL_W, 2, 2), [2, 2]);
+  assert.equal(gifFrontRange([{ events: [] }], [], 0, 0), null, "neither wave nor pause");
+});
+
+test("waveJump goes to the next or previous wave's start", () => {
+  assert.equal(waveJump(TL_W, -1, 5, 1), 0);
+  assert.equal(waveJump(TL_W, 0, 5, 1), 4);
+  assert.equal(waveJump(TL_W, 4, 5, 1), 5, "past the last wave: the reader's limit");
+  assert.equal(waveJump(TL_W, 5, 5, -1), 4);
+  assert.equal(waveJump(TL_W, 4, 5, -1), 0);
+  assert.equal(waveJump(TL_W, 0, 5, -1), -1, "before the first wave: the start");
+});
+
+test("playPress: play, 2x, 3x, then pause", () => {
+  let st = { playing: false, speed: 1 };
+  const seen = [];
+  for (let n = 0; n < 5; n++) { st = playPress(st); seen.push(st.playing ? `${st.speed}x` : "paused"); }
+  assert.deepEqual(seen, ["1x", "2x", "3x", "paused", "1x"]);
+  assert.deepEqual(playPress({ playing: true, speed: 2 }, 2), { playing: false, speed: 1 }, "a lower top speed");
+});
+
+test("playLabels says the speed and what the next press does", () => {
+  assert.deepEqual(playLabels({ playing: false, speed: 1 }), { text: "Play", title: "Play (space)", aria: "Play" });
+  const two = playLabels({ playing: true, speed: 2 });
+  assert.equal(two.text, "2×");
+  assert.match(two.title, /tap for 3×/);
+  assert.match(two.aria, /Play faster$/);
+  const three = playLabels({ playing: true, speed: 3 });
+  assert.match(three.title, /tap to pause/);
+  assert.match(three.aria, /Pause$/);
+});
+
+test("waveLabel: full name, short name, number or nothing, by width", () => {
+  assert.equal(waveLabel("Wave 7", "W7", 80), "Wave 7");
+  assert.equal(waveLabel("Wave 7", "W7", 30), "W7");
+  assert.equal(waveLabel("Wave 7", "W7", 12), "7");
+  assert.equal(waveLabel("Wave 7", "W7", 8), "");
+  assert.equal(waveLabel("Race for Terra", "", 60), "", "a pause too narrow for its name stays blank");
+  assert.equal(waveLabel("Race for Terra", "", 200), "Race for Terra");
+});
+
+// ---------- Name tags and the contact log ----------
+const overlap = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+
+test("placeTags: a lone tag sits just above its diamond", () => {
+  const [box] = placeTags([{ x: 100, y: 100, w: 60 }]);
+  assert.deepEqual(box, [70, 100 - TAG.above, 130, 100 - TAG.above + TAG.h]);
+});
+
+test("placeTags: tags never cover each other or any diamond", () => {
+  // A tight cluster, like the front at Lothan: five characters within 20 px.
+  const spots = [[200, 200], [205, 210], [212, 196], [190, 215], [200, 200]].map(([x, y]) => ({ x, y, w: 70 }));
+  const boxes = placeTags(spots);
+  for (let a = 0; a < boxes.length; a++) {
+    for (let b = a + 1; b < boxes.length; b++) assert.ok(!overlap(boxes[a], boxes[b]), `tags ${a} and ${b} overlap`);
+    for (const { x, y } of spots) assert.ok(!overlap(boxes[a], [x - TAG.diamond, y - TAG.diamond, x + TAG.diamond, y + TAG.diamond]), `tag ${a} covers a diamond`);
+  }
+});
+
+test("placeTags: a tag blocked above goes just below before stacking up", () => {
+  // The second character's diamond sits where the first one's tag would go.
+  const [, box] = placeTags([{ x: 100, y: 70, w: 40 }, { x: 100, y: 100, w: 40 }]);
+  assert.equal(box[1], 100 + TAG.below);
+});
+
+test("feedHeading counts what the log lists, and where", () => {
+  assert.equal(feedHeading("step", 3), "Contact log · 3 this chapter");
+  assert.equal(feedHeading("step", 0), "Contact log · none this chapter");
+  assert.equal(feedHeading("wave", 41, "Wave 8"), "Contact log · 41 in Wave 8");
+  assert.equal(feedHeading("all", 261), "Contact log · 261 so far");
+});
+
+test("sortByDay: days in order, the busiest Clan first, takes before losses, then by name", () => {
+  const ev = (date, by, type, world) => ({ date, by, type, world });
+  const evs = [
+    ev("3050-04-02", "CW", "taken", "Zeta"),
+    ev("3050-04-01", "CJF", "taken", "Beta"),
+    ev("3050-04-01", "CW", "retaken", "Alpha"),
+    ev("3050-04-01", "CW", "taken", "Gamma"),
+    ev("3050-04-01", "CW", "taken", "Delta"),
+  ];
+  const order = sortByDay(evs, (e) => e.by, (e) => e.world).map((e) => e.world);
+  assert.deepEqual(order, ["Zeta", "Delta", "Gamma", "Alpha", "Beta"], "the first day listed stays first");
+  assert.equal(evs[0].world, "Zeta", "the input isn't changed");
+});
+
+test("clanTally sums a Clan's events, leaving zeros out", () => {
+  const t = (type) => ({ type });
+  assert.equal(clanTally([t("taken"), t("taken"), t("contested"), t("retaken"), t("defended")]), "2 taken · 1 attacked · 1 lost · 1 repulsed");
+  assert.equal(clanTally([t("retaken")]), "1 lost");
+  assert.equal(clanTally([]), "");
+});
+
+test("groupHeld lists Inner Sphere and Clan powers, totals the rest", () => {
+  const group = { FC: "is", CW: "clan", OA: "periphery", TC: "periphery", X: "other" };
+  const g = groupHeld([["FC", 900], ["CW", 70], ["OA", 30], ["TC", 20], ["X", 4]], (c) => group[c]);
+  assert.deepEqual(g, { is: [["FC", 900]], clan: [["CW", 70]], periphery: 50, other: 4 });
+});
+
+// ---------- Corridor ribbons ----------
+test("detour runs straight when nothing is in the way, and bends around a world that is", () => {
+  const SX = [0, 100, 50, 50], SY = [0, 0, 1, 40], active = [true, true, true, true];
+  const geo = { SX, SY, active, near: makeNear(SX, SY, 30) };
+  // World 2 sits 1 ly off the line from 0 to 100: the ribbon (8 ly wide) must pass it at 4 + 2 ly.
+  const pts = detour(0, 1, new Set([0, 1]), 8, geo);
+  assert.deepEqual(pts.at(-1), [100, 0], "it still ends at world b");
+  assert.ok(pts.length > 1, "it bends");
+  const bend = pts[0];
+  assert.ok(Math.abs(Math.hypot(bend[0] - 50, bend[1] - 1) - 6) < 1e-9, `bends 6 ly from the world: ${bend}`);
+  assert.ok(bend[1] < 1, "on the side the line already passed (below the world)");
+  // A corridor's own worlds, and worlds not on the map, are never avoided.
+  assert.deepEqual(detour(0, 1, new Set([0, 1, 2]), 8, geo), [[100, 0]]);
+  assert.deepEqual(detour(0, 1, new Set([0, 1]), 8, { ...geo, active: [true, true, false, true] }), [[100, 0]]);
 });

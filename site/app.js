@@ -4,8 +4,9 @@ import {
   HIDDEN, GEOMETRY, disp, nameIndex, buildWaves, computeTimeline, keystoneEntries, keysAt, chapterNum, chapterAt,
   limitIndex, stepForHash, buildGeometry, areaOwnerOf, chainLines, cellBounds, batchCells, unionBounds, boxesMeet,
   heldCounts as countHeld, boxAround as boxAroundIn, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
-  buildTrackers, steadyViews, worldStory, worldHistoryAt,
-} from "./model.js?v=50";
+  buildTrackers, steadyViews, worldStory, worldHistoryAt, waveOf, hitsIn as hitsInSteps, frontWorlds, gifFrontRange,
+  waveJump, playPress, playLabels, waveLabel, placeTags, feedHeading, sortByDay, clanTally, groupHeld as groupHeldBy, detour as detourAround,
+} from "./model.js?v=51";
 const $ = (id) => document.getElementById(id);
 
 // ---------- Colours & names (follow the thread's fan maps where possible) ----------
@@ -49,7 +50,7 @@ const steps = timeline.steps;
 steps.forEach((st) => { st.events ||= []; });
 steps.forEach((st, si) => { st.label ||= `Chapter ${st.chapter ?? si + 1}`; });
 const waves = buildWaves(steps);
-const waveAt = (si) => waves.find((w) => si >= w.a && si <= w.b) || null;
+const waveAt = (si) => waveOf(waves, si);
 const chShort = (si) => (si < 0 ? "Start" : `Ch ${steps[si].chapter ?? si + 1}`);
 const stepName = (si) => (si < 0 ? timeline.start?.label || "Before the invasion" : `${steps[si].label}${steps[si].wave ? ` · ${steps[si].wave}` : ""}`);
 const N = systems.length;
@@ -225,33 +226,8 @@ let factionPaths = new Map(); // code -> Path2D, only for Clans with corridors (
 const CORRIDOR_W = 11; // light years
 const corridors = (timeline.corridors || []).map((c) => {
   const idx = (c.worlds || []).map((w) => byName.get(w) ?? byName.get(disp(w))).filter((i) => i !== undefined);
-  return { by: c.by, idx, legs: idx.slice(1).map((b, k) => detour(idx[k], b, new Set(idx))) };
+  return { by: c.by, idx, legs: idx.slice(1).map((b, k) => detourAround(idx[k], b, new Set(idx), CORRIDOR_W, { SX, SY, active, near })) };
 });
-// The points a ribbon passes through from world a to world b: bent outward around any other
-// world closer than its half-width plus 2 ly, so other worlds' dots stay outside the ribbon.
-function detour(a, b, own) {
-  const clear = CORRIDOR_W / 2 + 2;
-  const leg = (ax, ay, bx, by, depth) => {
-    const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
-    let hit = -1, best = clear, hu = 0;
-    if (depth < 6 && L2 > 1) near((ax + bx) / 2, (ay + by) / 2, (j) => {
-      if (own.has(j) || !active[j]) return;
-      const u = ((SX[j] - ax) * dx + (SY[j] - ay) * dy) / L2;
-      if (u <= 0.05 || u >= 0.95) return;
-      const d = Math.hypot(ax + u * dx - SX[j], ay + u * dy - SY[j]);
-      if (d < best) { best = d; hit = j; hu = u; }
-    });
-    if (hit < 0) return [[bx, by]];
-    // Step sideways from the world, on the side the line already passes.
-    const L = Math.sqrt(L2);
-    let nx = -dy / L, ny = dx / L;
-    const qx = ax + hu * dx, qy = ay + hu * dy;
-    if ((qx - SX[hit]) * nx + (qy - SY[hit]) * ny < 0) { nx = -nx; ny = -ny; }
-    const wx = SX[hit] + nx * clear, wy = SY[hit] + ny * clear;
-    return [...leg(ax, ay, wx, wy, depth + 1), ...leg(wx, wy, bx, by, depth + 1)];
-  };
-  return leg(SX[a], SY[a], SX[b], SY[b], 0);
-}
 let ribbonPaths = new Map(); // code -> Path2D
 let borderPath = new Path2D();
 let anim = null;       // {t0, dur, cells:[{i, from, to}]}
@@ -386,21 +362,10 @@ function flyTo(target, dur = 700) {
 }
 // The fighting at chapter s: worlds hit so far in its wave (or, outside a wave,
 // the last few worlds hit), so Front frames what is happening now.
-function frontBounds(s = cur) {
-  s = Math.max(0, Math.min(steps.length - 1, s));
-  const pts = [];
-  const take = (k) => steps[k].events.forEach((e) => { if (e.i !== undefined && SX[e.i] ** 2 + SY[e.i] ** 2 < 700 ** 2) pts.push(e.i); });
-  const w = waveAt(s), from = w ? w.a : s;
-  for (let k = from; k <= s; k++) take(k);
-  for (let k = from - 1; k >= 0 && pts.length < 4; k--) take(k);
-  return boxAround(pts) || [-200, 100, 250, 520];
-}
+// The box around the fighting at step s (see frontWorlds in model.js).
+const frontBounds = (s = cur) => boxAround(frontWorlds(steps, waves, s, SX, SY)) || [-200, 100, 250, 520];
 // Inner Sphere worlds hit in chapters a..b.
-function hitsIn(a, b) {
-  const pts = [];
-  for (let k = Math.max(0, a); k <= b; k++) steps[k].events.forEach((e) => { if (e.i !== undefined && SX[e.i] ** 2 + SY[e.i] ** 2 < 700 ** 2) pts.push(e.i); });
-  return pts;
-}
+const hitsIn = (a, b) => hitsInSteps(steps, a, b, SX, SY);
 const boxAround = (pts) => boxAroundIn(pts, SX, SY);
 const ALL_IS = (() => {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -651,19 +616,9 @@ function trackerSpots() {
     if (!path.length) continue;
     const i = path[path.length - 1].i;
     const [x, y] = toScreen(SX[i], SY[i]);
-    spots.push({ t, i, x, y });
+    spots.push({ t, i, x, y, w: textWidth(bctx, TRACKER_FONT, t.label) + 22 });
   }
-  const boxes = spots.map(({ x, y }) => [x - 8, y - 8, x + 8, y + 8]); // the diamonds
-  const meets = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
-  for (const sp of spots) {
-    const { t, x, y } = sp, w = textWidth(bctx, TRACKER_FONT, t.label) + 22;
-    const free = (top) => !boxes.some((b) => meets([x - w / 2, top, x + w / 2, top + 18], b));
-    let top = y - 31;
-    if (!free(top) && free(y + 13)) top = y + 13; // just below the world
-    else for (let n = 0; n < spots.length && !free(top); n++) top -= 21;
-    sp.pill = [x - w / 2, top, x + w / 2, top + 18];
-    boxes.push(sp.pill);
-  }
+  placeTags(spots).forEach((pill, n) => { spots[n].pill = pill; });
   return spots;
 }
 const MAP_FONT = '"Chakra Petch", system-ui, sans-serif';
@@ -1114,15 +1069,7 @@ let feedSort = "date";
 
 // Worlds each faction holds (inside the Inner Sphere area), for the order of battle.
 const heldCounts = (own) => countHeld(own, SX, SY, clanSpace, IS_RADIUS);
-function groupHeld(held) {
-  const g = { is: [], clan: [], periphery: 0, other: 0 };
-  for (const [c, n] of held) {
-    const k = legendGroup(c);
-    if (k === "is" || k === "clan") g[k].push([c, n]);
-    else g[k] += n;
-  }
-  return g;
-}
+const groupHeld = (held) => groupHeldBy(held, legendGroup);
 const startHeld = heldCounts(startOwner);
 const startGroups = groupHeld(startHeld);
 
@@ -1242,22 +1189,13 @@ function renderPanels() {
     `<tr data-i="${ev.i ?? ""}"><td>${fmtDay(ev.date)}</td><td><button type="button" class="w" data-i="${ev.i ?? ""}">${esc(disp(ev.world))}</button></td><td title="${evText(ev)}"><span class="sq" style="background:${evColor(ev)}"></span>${esc(evShort(ev))}</td></tr>`;
   // Date view: dates keep their order, and worlds hit on the same day are grouped by Clan
   // (the Clan with most worlds that day first), its takes before the worlds won back from it, then by name.
-  const TYPE_ORDER = { taken: 0, contested: 1, defended: 2, retaken: 3 };
-  const byDate = (evs) => {
-    const dayAt = new Map(), n = new Map(), key = (ev) => `${ev.date}|${evClan(ev) ?? ""}`;
-    evs.forEach((ev, k) => { if (!dayAt.has(ev.date)) dayAt.set(ev.date, k); n.set(key(ev), (n.get(key(ev)) || 0) + 1); });
-    return [...evs].sort((a, b) => dayAt.get(a.date) - dayAt.get(b.date) || n.get(key(b)) - n.get(key(a))
-      || String(evClan(a) ?? "").localeCompare(String(evClan(b) ?? "")) || (TYPE_ORDER[a.type] ?? 9) - (TYPE_ORDER[b.type] ?? 9)
-      || disp(a.world).localeCompare(disp(b.world)));
-  };
+  const byDate = (evs) => sortByDay(evs, evClan, (ev) => disp(ev.world));
   let html = "";
   if (feedSort === "clan") {
     const groups = new Map();
     for (const r of rows) (groups.get(evClan(r[0])) || groups.set(evClan(r[0]), []).get(evClan(r[0]))).push(r);
     for (const [c, list] of [...groups].sort((a, b) => b[1].length - a[1].length)) {
-      const n = { taken: 0, retaken: 0, defended: 0, contested: 0 };
-      list.forEach(([ev]) => n[ev.type]++);
-      const parts = [n.taken && `${n.taken} taken`, n.contested && `${n.contested} attacked`, n.retaken && `${n.retaken} lost`, n.defended && `${n.defended} repulsed`].filter(Boolean).join(" · ");
+      const parts = clanTally(list.map(([ev]) => ev));
       html += `<tr class="grp"><td colspan="3">${swatch(c)} ${esc(fname(c))}<em>${parts}</em></td></tr>`;
       list.sort((a, b) => (a[0].date < b[0].date ? -1 : a[0].date > b[0].date ? 1 : 0));
       html += list.map(([ev]) => row(ev)).join("");
@@ -1271,9 +1209,7 @@ function renderPanels() {
       html += byDate(steps[si].events).map((ev) => row(ev)).join("");
     }
   }
-  // "Contact log · 3 this chapter", not "· chapter · 3", which reads as a chapter number.
-  const where = scope === "step" ? "this chapter" : scope === "wave" ? `in ${w.label}` : "so far";
-  $("feedTitle").textContent = `Contact log · ${rows.length || "none"} ${where}`;
+  $("feedTitle").textContent = feedHeading(scope, rows.length, w?.label);
   $("feedList").innerHTML = html || `<tr class="empty"><td colspan="3">No worlds changed hands${scope === "step" ? " this chapter" : " yet"}.</td></tr>`;
 
   // Order of battle
@@ -1358,7 +1294,7 @@ function fitWaveLabels() {
   document.querySelectorAll(".band").forEach((b) => {
     const wpx = b.getBoundingClientRect().width;
     const full = b.dataset.full, sh = b.dataset.short;
-    b.textContent = wpx > full.length * 7.5 + 10 ? full : sh && wpx > 24 ? sh : sh && wpx > 9 ? sh.replace(/^W/, "") : "";
+    b.textContent = waveLabel(full, sh, wpx);
     b.title = full;
   });
 }
@@ -1417,10 +1353,8 @@ $("track").addEventListener("pointerup", endScrub);
 $("track").addEventListener("pointercancel", endScrub);
 $("track").addEventListener("pointerleave", () => { if (!scrubbing) $("trackHover").hidden = true; });
 function jumpWave(dir) {
-  const marks = [-1, ...waves.map((w) => w.a)];
-  const next = dir > 0 ? marks.find((m) => m > cur) ?? limit : [...marks].reverse().find((m) => m < cur) ?? -1;
   stopPlay();
-  setStep(next);
+  setStep(waveJump(waves, cur, limit, dir));
 }
 
 // ---------- Interaction ----------
@@ -1432,11 +1366,11 @@ const PLAY_MS = 1700, MAX_SPEED = 3;
 // screen readers aren't read every chapter every 1.7 seconds.
 const statusBar = document.querySelector(".status");
 function setPlayBtn() {
-  const b = $("playBtn");
-  b.textContent = playTimer ? `${playSpeed}×` : "Play";
+  const b = $("playBtn"), l = playLabels({ playing: !!playTimer, speed: playSpeed }, MAX_SPEED);
+  b.textContent = l.text;
   b.classList.toggle("playing", !!playTimer);
-  b.title = !playTimer ? "Play (space)" : playSpeed < MAX_SPEED ? `Playing at ${playSpeed}× · tap for ${playSpeed + 1}× (space pauses)` : `Playing at ${playSpeed}× · tap to pause`;
-  b.setAttribute("aria-label", !playTimer ? "Play" : playSpeed < MAX_SPEED ? `Playing at ${playSpeed} times speed. Play faster` : `Playing at ${playSpeed} times speed. Pause`);
+  b.title = l.title;
+  b.setAttribute("aria-label", l.aria);
 }
 function stopPlay() {
   clearInterval(playTimer); playTimer = null; playSpeed = 1;
@@ -1447,8 +1381,9 @@ const playTick = () => { if (cur >= limit) return stopPlay(); setStep(cur + 1); 
 // The play button: start, then faster, then pause.
 function pressPlay() {
   if (!playTimer) return togglePlay();
-  if (playSpeed >= MAX_SPEED) return stopPlay();
-  playSpeed++;
+  const next = playPress({ playing: true, speed: playSpeed }, MAX_SPEED);
+  if (!next.playing) return stopPlay();
+  playSpeed = next.speed;
   clearInterval(playTimer);
   playTimer = setInterval(playTick, PLAY_MS / playSpeed);
   setPlayBtn();
@@ -1909,16 +1844,8 @@ const GIF_HOLD = 1500; // extra time on the last frame, ms
 // past the end of the GIF are left out, so it can't hint at fighting the reader hasn't reached.
 function gifFrontBox(s, to) {
   if (s < 0) return frontBounds(0);
-  const w = waveAt(s);
-  if (w) return boxAround(hitsIn(w.a, Math.min(w.b, to))) || frontBounds(s);
-  const band = steps[s].interlude;
-  if (band) {
-    let a = s, b = s;
-    while (a > 0 && steps[a - 1].interlude === band && !steps[a - 1].wave) a--;
-    while (b < to && steps[b + 1].interlude === band && !steps[b + 1].wave) b++;
-    return boxAround(hitsIn(a, b)) || frontBounds(s);
-  }
-  return frontBounds(s);
+  const r = gifFrontRange(steps, waves, s, to);
+  return (r && boxAround(hitsIn(r[0], r[1]))) || frontBounds(s);
 }
 // Where the camera points for chapter s.
 function gifCamera(camera, who, s, w, h, to = s) {
