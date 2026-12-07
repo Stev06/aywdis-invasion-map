@@ -6,7 +6,7 @@ import {
   stepForHash, clip, makeNear, buildGeometry, sharedEdges, worldStory, worldHistoryAt, areaOwnerOf, chainLines, cellBounds, batchCells, unionBounds,
   boxesMeet, buildTrackers, steadyViews, heldCounts, boxAround, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
   waveOf, hitsIn, frontWorlds, gifFrontRange, waveJump, playPress, playLabels, waveLabel, placeTags, TAG, feedHeading, sortByDay, clanTally,
-  groupHeld, detour, scaleBar, SCALE_STEPS, inFocus, changedHands, gainsBy,
+  groupHeld, detour, scaleBar, SCALE_STEPS, inFocus, changedHands, gainsBy, journeyLegs,
 } from "../site/model.js";
 
 test("disp drops an alias in brackets", () => {
@@ -539,4 +539,14 @@ test("changedHands finds worlds with a new holder; gainsBy counts them per holde
   assert.deepEqual(gainsBy(idx, to), [["CW", 3], ["CJF", 1]]);
   assert.deepEqual(changedHands(to, to), []);
   assert.deepEqual(gainsBy([], to), []);
+});
+
+test("journeyLegs measures each move and totals the trip", () => {
+  const SX = [0, 30, 30, 100], SY = [0, 0, 40, 40];
+  const path = [{ i: 0, note: "a" }, { i: 1 }, { i: 1 }, { i: 2 }, { i: 3 }];
+  const j = journeyLegs(path, SX, SY);
+  assert.deepEqual(j.legs.map((m) => [m.ly, m.jumps]), [[0, 0], [30, 1], [0, 0], [40, 2], [70, 3]], "exactly 30 ly is one jump; a stay is no move");
+  assert.equal(j.legs[0].note, "a", "each stop keeps its move's details");
+  assert.deepEqual([j.ly, j.jumps, j.worlds], [140, 6, 4]);
+  assert.deepEqual(journeyLegs([], SX, SY), { legs: [], ly: 0, jumps: 0, worlds: 0 });
 });

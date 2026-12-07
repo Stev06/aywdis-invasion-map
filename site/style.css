@@ -160,14 +160,17 @@ button.force[aria-pressed="true"] { background: rgba(255,255,255,.08); box-shado
 .follow-btn.on { color: var(--c); background: rgba(245,197,24,.14); border-color: var(--accent); }
 .hist-btn { flex: none; display: flex; align-items: center; gap: 4px; min-width: 44px; justify-content: center; padding: 0 8px; border: 1px solid rgba(255,255,255,.16); border-left: 0; background: rgba(255,255,255,.04); font-size: 11px; color: var(--muted); cursor: pointer; }
 .hist-btn:hover, .hist-btn.on { color: var(--accent); border-color: var(--accent); }
-.track-hist { list-style: none; margin: 0 0 4px 34px; padding: 4px 0 4px 10px; border-left: 2px solid var(--line2); max-height: 220px; overflow-y: auto; font-size: 12px; }
+.track-hist { margin: 0 0 4px 34px; padding: 4px 0 4px 10px; border-left: 2px solid var(--line2); max-height: 240px; overflow-y: auto; font-size: 12px; }
+.track-hist ol { list-style: none; margin: 0; padding: 0; }
+.hist-total { margin: 0 0 4px; padding-bottom: 5px; border-bottom: 1px solid rgba(255,255,255,.07); color: var(--muted); font-size: 11px; }
 .track-hist li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 3px 0; }
 .hist-ch { flex: none; min-width: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 11px; color: var(--muted); text-align: left; }
 button.hist-ch, .hist-world { cursor: pointer; }
 button.hist-ch:hover { color: var(--accent); text-decoration: underline; }
 .hist-world { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: #e8ebf0; }
 .hist-world:hover { color: var(--accent); text-decoration: underline; }
-.hist-note { flex-basis: 100%; padding-left: 52px; color: var(--muted); font-size: 11px; }
+.hist-meta, .hist-note { flex-basis: 100%; padding-left: 52px; color: var(--muted); font-size: 11px; }
+.hist-note { color: #b9c0cb; }
 .share { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -4px 0 14px; }
 .read-links { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 12px; }
 .read-links .k { color: var(--muted); letter-spacing: .06em; text-transform: uppercase; font-size: 11px; }

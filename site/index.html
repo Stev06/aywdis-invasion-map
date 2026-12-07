@@ -29,9 +29,9 @@
 <link rel="preload" href="fonts/jetbrains-mono-400to700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-600-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="model.js?v=54">
+<link rel="modulepreload" href="model.js?v=55">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="style.css?v=56">
+<link rel="stylesheet" href="style.css?v=57">
 <script>
   // The map has its own pinch zoom; stop the browser zooming the whole page (iOS Safari ignores user-scalable=no).
   ["gesturestart", "gesturechange"].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
@@ -248,6 +248,7 @@
 
   <h3>6 December 2026</h3>
   <ul>
+    <li><b>Dates and distances.</b> A character's list of places (the number on their Tracking row) now gives the date of each move and how far it was in light years and jumps, under a line of totals: stops, worlds, and the distance travelled so far.</li>
     <li><b>Compare.</b> The Compare button (in the Menu on phones) shows which worlds changed hands between an earlier chapter and the one you're on. They're outlined in the colour of whoever holds them now, everything else is dimmed, and a list says how many each power took. It starts from just before the current wave.</li>
     <li><b>Faction highlight.</b> Click a power in the order of battle to dim everyone else's territory and outline its worlds, so you can see where a Clan like the Steel Vipers actually holds. Click it again, the name at the top of the map, or press Esc to see every power.</li>
     <li><b>Scale bar.</b> A bar above the map buttons (bottom left on phones) shows how far a stretch of the map is at the current zoom, such as "90 ly · 3 jumps".</li>
@@ -331,7 +332,7 @@
     <dt>Sitrep</dt>
     <dd>What happens this chapter: click a line to fly to that world. Hide it (or the order of battle) with the arrow in its corner to clear the map; the small tab left on the screen edge brings it back. The <b>Contact log</b> below lists every world that changed hands, for this chapter, this wave or the whole story.</dd>
     <dt>Characters</dt>
-    <dd>Under <b>Tracking</b>, tick a box to show or hide someone, press the crosshair to <b>follow</b> them (the camera stays on them from chapter to chapter until you drag the map or press it again), tap their trail button to switch between <b>Off</b>, <b>Recent</b> (their last few moves) and <b>Full</b> (the whole route), or use <b>All trails</b> to set everyone at once. Open the number to see every place they've been. Everyone is listed from the start; people who haven't appeared yet show as "not yet", and their settings apply once they turn up. The first three are listed; "Show more" lists the rest.</dd>
+    <dd>Under <b>Tracking</b>, tick a box to show or hide someone, press the crosshair to <b>follow</b> them (the camera stays on them from chapter to chapter until you drag the map or press it again), tap their trail button to switch between <b>Off</b>, <b>Recent</b> (their last few moves) and <b>Full</b> (the whole route), or use <b>All trails</b> to set everyone at once. Open the number to see every place they've been, newest first, with the date of each move and how far it was, under the totals so far. Everyone is listed from the start; people who haven't appeared yet show as "not yet", and their settings apply once they turn up. The first three are listed; "Show more" lists the rest.</dd>
     <dt>Order of battle</dt>
     <dd>How many worlds each power holds, and a key to the map's markers<span class="help-phone"> (on phones, in the Menu)</span>. Click a power to dim everyone else's territory and outline its worlds; click it again, or the name at the top of the map, to see every power.</dd>
     <dt>Spoilers</dt>
@@ -391,6 +392,6 @@
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=60"></script>
+<script type="module" src="app.js?v=61"></script>
 </body>
 </html>

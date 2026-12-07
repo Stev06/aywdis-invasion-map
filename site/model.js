@@ -648,3 +648,20 @@ export function gainsBy(idx, toOwn) {
   for (const i of idx) n.set(toOwn[i], (n.get(toOwn[i]) || 0) + 1);
   return [...n].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
 }
+
+// ---------- A character's journey ----------
+// Their moves in order, each with the distance from the stop before: light years, and jumps of up
+// to jumpLy each (rounded up, so the fewest a straight run could take). Plus the totals and how many
+// different worlds they've been to. path: moves with a world index i, as buildTrackers makes them.
+export function journeyLegs(path, SX, SY, jumpLy = 30) {
+  let ly = 0, jumps = 0;
+  const legs = path.map((m, n) => {
+    const p = path[n - 1];
+    const d = p ? Math.hypot(SX[m.i] - SX[p.i], SY[m.i] - SY[p.i]) : 0;
+    const j = d > 0 ? Math.ceil(d / jumpLy - 1e-9) : 0;
+    ly += d;
+    jumps += j;
+    return { ...m, ly: Math.round(d), jumps: j };
+  });
+  return { legs, ly: Math.round(ly), jumps, worlds: new Set(path.map((m) => m.i)).size };
+}

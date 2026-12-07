@@ -6,8 +6,8 @@ import {
   heldCounts as countHeld, boxAround as boxAroundIn, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
   buildTrackers, steadyViews, worldStory, worldHistoryAt, waveOf, hitsIn as hitsInSteps, frontWorlds, gifFrontRange,
   waveJump, playPress, playLabels, waveLabel, placeTags, feedHeading, sortByDay, clanTally, groupHeld as groupHeldBy, detour as detourAround,
-  scaleBar, inFocus, changedHands, gainsBy,
-} from "./model.js?v=54";
+  scaleBar, inFocus, changedHands, gainsBy, journeyLegs,
+} from "./model.js?v=55";
 const $ = (id) => document.getElementById(id);
 
 // ---------- Colours & names (follow the thread's fan maps where possible) ----------
@@ -120,6 +120,9 @@ function setTrailMode(id, mode) {
 }
 // Characters whose list of places is open in the panel (this visit only).
 const openHist = new Set();
+// Distances in the list of places: "1,576 ly", "about 64 jumps".
+const lyText = (n) => `${n.toLocaleString("en-US")} ly`;
+const jumpText = (n) => `${n} jump${n === 1 ? "" : "s"}`;
 // The Tracking list folds down to its header line; remembered between visits.
 const TRACK_OPEN_KEY = "aywdis.trackOpen";
 let trackOpen = true;
@@ -1286,12 +1289,19 @@ function renderPanels() {
     }
     const last = path[path.length - 1], on = isShown(t.id), world = disp(systems[last.i].n);
     const open = openHist.has(t.id), hid = `hist-${esc(t.id)}`;
-    // Every place so far, newest first; the place links fly there, the chapter links jump to that chapter.
-    const hist = open ? `<ol class="track-hist" id="${hid}">${path.slice().reverse().map((m) => {
-      const w = disp(systems[m.i].n);
-      const ch = m.step < 0 ? `<span class="hist-ch">Start</span>` : `<button type="button" class="hist-ch" data-step="${m.step}" title="Go to ${esc(stepName(m.step))}">${esc(chShort(m.step))}</button>`;
-      return `<li>${ch}<button type="button" class="hist-world" data-i="${m.i}" title="Show ${esc(w)} on the map">${esc(w)}</button>${m.note ? `<span class="hist-note">${esc(m.note)}</span>` : ""}</li>`;
-    }).join("")}</ol>` : "";
+    // Every place so far, newest first, under a line of totals. Each gives its date and how far the
+    // move there was; the place links fly there, the chapter links jump to that chapter.
+    let hist = "";
+    if (open) {
+      const j = journeyLegs(path, SX, SY);
+      const total = `<p class="hist-total">${j.legs.length} stop${j.legs.length === 1 ? "" : "s"} · ${j.worlds} world${j.worlds === 1 ? "" : "s"} · ${lyText(j.ly)} travelled, about ${jumpText(j.jumps)}</p>`;
+      hist = `<div class="track-hist" id="${hid}">${total}<ol>${j.legs.map((m, n) => {
+        const w = disp(systems[m.i].n);
+        const ch = m.step < 0 ? `<span class="hist-ch">Start</span>` : `<button type="button" class="hist-ch" data-step="${m.step}" title="Go to ${esc(stepName(m.step))}">${esc(chShort(m.step))}</button>`;
+        const leg = n === 0 ? "" : m.ly ? ` · ${lyText(m.ly)}, ${jumpText(m.jumps)}` : " · same world";
+        return `<li>${ch}<button type="button" class="hist-world" data-i="${m.i}" title="Show ${esc(w)} on the map">${esc(w)}</button><span class="hist-meta">${fmtDate(m.date)}${leg}</span>${m.note ? `<span class="hist-note">${esc(m.note)}</span>` : ""}</li>`;
+      }).reverse().join("")}</ol></div>`;
+    }
     return `<div class="track-row${on ? "" : " off"}">
       <input type="checkbox" data-t="${esc(t.id)}" ${on ? "checked" : ""} aria-label="Show ${esc(t.name)} on the map" style="accent-color:${t.color}">
       <button type="button" class="track-btn" data-i="${last.i}" title="Show ${esc(world)} on the map${last.note ? ` · ${esc(last.note)}` : ""} · ${fmtDate(last.date)}">${iconDiamond(t.color)}<span class="tb-txt"><b title="${esc(t.name)}">${esc(t.label)}</b><span class="where">${esc(world)}</span></span></button>

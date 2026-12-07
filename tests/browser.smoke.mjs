@@ -235,6 +235,22 @@ test("clicking a power in the order of battle highlights it on the map", async (
   assert.ok(await phone.locator("#focusChip").isHidden());
 });
 
+test("a character's list of places gives dates, distances and totals", async (t) => {
+  const page = await open(t, "#40");
+  const btn = page.locator('#nowWhere [data-hist="katanya"]');
+  const stops = Number((await btn.innerText()).match(/\d+/)[0]);
+  await btn.click();
+  const list = page.locator("#hist-katanya");
+  await list.waitFor();
+  assert.equal(await list.locator("li").count(), stops, "one line per stop");
+  assert.match(await list.locator(".hist-total").innerText(), new RegExp(`^${stops} stops? · \\d+ worlds? · [\\d,]+ ly travelled, about \\d+ jumps?$`, "i"));
+  // Newest first: the top line is a move (date and distance), the bottom one where they started (date only).
+  assert.match(await list.locator("li").first().locator(".hist-meta").innerText(), /^\d+ \w+ \d{4} · ([\d,]+ ly, \d+ jumps?|same world)$/);
+  assert.match(await list.locator("li").last().locator(".hist-meta").innerText(), /^\d+ \w+ \d{4}$/);
+  await page.locator('#nowWhere [data-hist="katanya"]').click();
+  assert.equal(await page.locator("#hist-katanya").count(), 0, "the number closes it again");
+});
+
 test("Compare shows which worlds changed hands since an earlier chapter", async (t) => {
   const page = await open(t, "#40");
   const before = await mapBrightness(page);
