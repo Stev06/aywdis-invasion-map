@@ -6922,6 +6922,11 @@
      "world": "Skokie"
     },
     {
+     "text": "Redburn's Uhlans and Thoman Clarke take Harvest.",
+     "world": "Harvest",
+     "tracker": "thoman"
+    },
+    {
      "text": "The Grand Council votes for ilClan Trials.",
      "world": "Terra",
      "tracker": "ragnar"
@@ -6932,6 +6937,13 @@
     {
      "date": "3054-03-29",
      "world": "Skokie",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CW"
+    },
+    {
+     "date": "3054-03-29",
+     "world": "Harvest",
      "type": "retaken",
      "by": "FC",
      "from": "CW"
@@ -6987,7 +6999,7 @@
     {
      "who": "thoman",
      "date": "3054-03-29",
-     "world": "Skokie",
+     "world": "Harvest",
      "note": "With Redburn's Kathil Uhlans"
     },
     {
