@@ -58,6 +58,7 @@
   { "world": "Tamarind", "tier": "rare" },
   { "world": "Twycross", "tier": "rare", "note": "Harjel deposit" },
   { "world": "Addicks", "tier": "critical" },
+  { "world": "Aix-la-Chapelle", "tier": "critical" },
   { "world": "Al Na'ir", "tier": "critical" },
   { "world": "Amity", "tier": "critical" },
   { "world": "Ares", "tier": "critical" },

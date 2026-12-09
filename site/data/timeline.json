@@ -980,6 +980,10 @@
     {
      "text": "Samantha Clees's Jade Falcon Galaxy arrives over Blackjack.",
      "world": "Blackjack"
+    },
+    {
+     "text": "Clan Jade Falcon takes Goat Path.",
+     "world": "Goat Path"
     }
    ],
    "events": [
@@ -987,6 +991,13 @@
      "date": "3050-08-09",
      "world": "Blackjack",
      "type": "contested",
+     "by": "CJF",
+     "from": "FC"
+    },
+    {
+     "date": "3050-08-09",
+     "world": "Goat Path",
+     "type": "taken",
      "by": "CJF",
      "from": "FC"
     }
@@ -1293,7 +1304,7 @@
      "tracker": "katanya"
     },
     {
-     "text": "She moves on to Goat Path.",
+     "text": "She moves on and retakes Goat Path.",
      "world": "Goat Path",
      "tracker": "katanya"
     }
@@ -1302,6 +1313,13 @@
     {
      "date": "3050-09-16",
      "world": "Beta VII",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CJF"
+    },
+    {
+     "date": "3050-09-26",
+     "world": "Goat Path",
      "type": "retaken",
      "by": "FC",
      "from": "CJF"
@@ -1646,6 +1664,10 @@
      "text": "Ulric's Fifth Wave runs far ahead; ilKhan Showers calls a Grand Kurultai.",
      "world": "Thannhausen",
      "tracker": "ulric"
+    },
+    {
+     "text": "The Iron Jarl holds Gunzburg against the Ghost Bears.",
+     "world": "Gunzburg"
     }
    ],
    "events": [
@@ -1662,12 +1684,25 @@
      "type": "taken",
      "by": "CW",
      "from": "FRR"
+    },
+    {
+     "date": "3050-11-25",
+     "world": "Gunzburg",
+     "type": "defended",
+     "by": "CGB",
+     "from": "FRR"
     }
    ],
    "moves": [
     {
      "date": "3050-11-16",
      "world": "Blackjack"
+    },
+    {
+     "who": "redburn",
+     "date": "3050-11-16",
+     "world": "Goat Path",
+     "note": "Holds Goat Path with the 1st Kathil Uhlans"
     },
     {
      "who": "ulric",
@@ -2005,6 +2040,11 @@
      "text": "Natasha fights the Ghost Bears on Maule.",
      "world": "Maule",
      "tracker": "natasha"
+    },
+    {
+     "text": "Redburn retakes Beta VII.",
+     "world": "Beta VII",
+     "tracker": "redburn"
     }
    ],
    "events": [
@@ -2031,6 +2071,12 @@
      "who": "natasha",
      "date": "3051-03-04",
      "world": "Maule"
+    },
+    {
+     "who": "redburn",
+     "date": "3051-03-04",
+     "world": "Beta VII",
+     "note": "Retakes Beta VII with the Kathil Uhlans"
     }
    ]
   },
@@ -2896,7 +2942,11 @@
      "text": "Hohiro returns wounded to Luthien.",
      "world": "Luthien"
     },
-    "The Federated Commonwealth retakes Black Earth and Golandrinas.",
+    {
+     "text": "Redburn and Lautner retake Black Earth and Golandrinas from the Jade Falcons.",
+     "world": "Black Earth",
+     "tracker": "redburn"
+    },
     {
      "text": "Clan Star Adder takes New Samarkand from the Draconis Combine.",
      "world": "New Samarkand"
@@ -2936,6 +2986,12 @@
      "date": "3051-10-10",
      "world": "Luthien",
      "note": "Hurt after ejecting from his 'Mech"
+    },
+    {
+     "who": "redburn",
+     "date": "3051-10-10",
+     "world": "Black Earth",
+     "note": "Leads the strike on Black Earth and Golandrinas"
     }
    ]
   },
