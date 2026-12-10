@@ -260,7 +260,7 @@ button.hist-ch:hover { color: var(--accent); text-decoration: underline; }
 .mapctl button[aria-pressed="true"], .btn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
 
 /* ---------- Tape timeline ---------- */
-.tape { left: 0; right: 0; bottom: 0; min-height: 104px; padding: 12px 20px; display: flex; align-items: center; gap: 14px; background: var(--bar); border-top: 1px solid var(--line); }
+.tape { left: 0; right: 0; bottom: 0; min-height: 104px; padding: 12px 20px; display: flex; align-items: center; gap: 14px; background: var(--bar); border-top: 1px solid var(--line); -webkit-user-select: none; user-select: none; }
 .transport { display: flex; gap: 6px; flex: none; }
 .tbtn { width: 40px; height: 44px; border: 1px solid rgba(255,255,255,.2); background: none; font-size: 16px; cursor: pointer; }
 .tbtn:hover { border-color: var(--accent); color: var(--accent); }

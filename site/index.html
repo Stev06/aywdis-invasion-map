@@ -31,7 +31,7 @@
 <link rel="preload" href="fonts/chakra-petch-600-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="model.js?v=57">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="style.css?v=58">
+<link rel="stylesheet" href="style.css?v=59">
 <script>
   // The map has its own pinch zoom; stop the browser zooming the whole page (iOS Safari ignores user-scalable=no).
   ["gesturestart", "gesturechange"].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
@@ -245,6 +245,11 @@
 <dialog id="changelog" class="changelog" aria-labelledby="changelogHead">
   <h2 id="changelogHead" tabindex="-1" autofocus>Changelog</h2>
   <p class="help-lead">What has changed since the map went up, newest first.</p>
+
+  <h3>10 December 2026</h3>
+  <ul>
+    <li>The timeline at the bottom no longer highlights its text when you drag along it or double-click it.</li>
+  </ul>
 
   <h3>9 December 2026</h3>
   <ul>
