@@ -7,6 +7,7 @@ import {
   boxesMeet, buildTrackers, steadyViews, heldCounts, boxAround, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
   waveOf, hitsIn, frontWorlds, gifFrontRange, waveJump, playPress, playLabels, waveLabel, placeTags, TAG, feedHeading, sortByDay, clanTally,
   groupHeld, detour, scaleBar, SCALE_STEPS, inFocus, changedHands, gainsBy, journeyLegs, matchCharacters,
+  frameDiff, scatterIndex,
 } from "../site/model.js";
 
 test("disp drops an alias in brackets", () => {
@@ -564,4 +565,24 @@ test("matchCharacters finds a short name or any word of the full name first, the
   assert.deepEqual(matchCharacters("ensk", entries), { first: [], rest: ["natasha", "ulric"] });
   assert.deepEqual(matchCharacters("  ", entries), { first: [], rest: [] });
   assert.deepEqual(matchCharacters("Ulríc", entries).first, ["ulric"], "accents and case don't matter");
+});
+
+test("frameDiff keeps only the pixels that changed since the last frame", () => {
+  const px = (...rgba) => Uint8ClampedArray.from(rgba);
+  const prev = px(1, 2, 3, 255, 9, 9, 9, 255, 0, 0, 0, 255);
+  const cur = px(1, 2, 3, 255, 9, 9, 8, 255, 5, 6, 7, 255);
+  const d = frameDiff(prev, cur);
+  assert.deepEqual([...d.mask], [0, 1, 1]);
+  assert.equal(d.changed, 2);
+  assert.deepEqual([...d.pixels], [9, 9, 8, 255, 5, 6, 7, 255], "the changed pixels, packed in order");
+  const same = frameDiff(cur, cur.slice());
+  assert.equal(same.changed, 0);
+  assert.equal(same.pixels.length, 0);
+  assert.equal(frameDiff(null, cur).changed, 3, "no previous frame: every pixel counts as changed");
+});
+
+test("scatterIndex puts the changed pixels' colours back in place, the rest transparent", () => {
+  const mask = Uint8Array.from([0, 1, 1, 0]);
+  assert.deepEqual([...scatterIndex(Uint8Array.from([4, 7]), mask, 255)], [255, 4, 7, 255]);
+  assert.deepEqual([...scatterIndex(new Uint8Array(0), Uint8Array.from([0, 0]), 3)], [3, 3]);
 });

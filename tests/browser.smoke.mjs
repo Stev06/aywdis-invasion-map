@@ -187,6 +187,29 @@ test("the timelapse dialog makes a GIF", async (t) => {
   assert.equal(delays[0], 570, `frame delays ${delays}`);
 });
 
+test("a timelapse stores only what changed, and its last frame still shows the whole map", async (t) => {
+  const page = await open(t, "#12");
+  const r = await page.evaluate(async () => {
+    const decode = async (blob) => {
+      const d = new ImageDecoder({ data: await blob.arrayBuffer(), type: "image/gif" });
+      await d.tracks.ready;
+      const { image } = await d.decode({ frameIndex: d.tracks.selectedTrack.frameCount - 1 });
+      const c = new OffscreenCanvas(image.displayWidth, image.displayHeight);
+      c.getContext("2d").drawImage(image, 0, 0);
+      return c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    };
+    const opts = { camera: "follow", who: "katanya", size: "s", delay: 570 };
+    const run = await window.makeTimelapse({ ...opts, from: 5, to: 15 });
+    const one = await window.makeTimelapse({ ...opts, from: 15, to: 15 });
+    const [a, b] = [await decode(run), await decode(one)];
+    let off = 0;
+    for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 60) off++;
+    return { off: off / (a.length / 4), perFrame: run.size / 11, single: one.size };
+  });
+  assert.ok(r.off < 0.01, `last frame differs from a one-chapter GIF in ${(r.off * 100).toFixed(2)}% of pixels`);
+  assert.ok(r.perFrame < r.single * 0.75, `frames average ${Math.round(r.perFrame)} bytes; one whole frame is ${r.single}`);
+});
+
 test("on a phone the sitrep starts folded and nothing spills sideways", async (t) => {
   const page = await open(t, "#40", { phone: true });
   assert.ok(await page.locator("#sitrep").evaluate((el) => el.classList.contains("collapsed")));

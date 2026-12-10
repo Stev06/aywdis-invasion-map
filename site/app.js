@@ -6,8 +6,8 @@ import {
   heldCounts as countHeld, boxAround as boxAroundIn, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
   buildTrackers, steadyViews, worldStory, worldHistoryAt, waveOf, hitsIn as hitsInSteps, frontWorlds, gifFrontRange,
   waveJump, playPress, playLabels, waveLabel, placeTags, feedHeading, sortByDay, clanTally, groupHeld as groupHeldBy, detour as detourAround,
-  scaleBar, inFocus, changedHands, gainsBy, journeyLegs, matchCharacters,
-} from "./model.js?v=56";
+  scaleBar, inFocus, changedHands, gainsBy, journeyLegs, matchCharacters, frameDiff, scatterIndex,
+} from "./model.js?v=57";
 const $ = (id) => document.getElementById(id);
 
 // ---------- Colours & names (follow the thread's fan maps where possible) ----------
@@ -2075,6 +2075,7 @@ async function makeTimelapse({ from, to, camera, who, size, delay, onProgress, s
   out.height = h + CAPTION_H;
   const c = out.getContext("2d", { willReadFrequently: true });
   const gif = GIFEncoder();
+  let prev = null; // the last frame's pixels
   const frame = (v, ms) => {
     Object.assign(view, v);
     const now = performance.now();
@@ -2088,9 +2089,16 @@ async function makeTimelapse({ from, to, camera, who, size, delay, onProgress, s
     c.setTransform(1, 0, 0, 1, 0, h);
     drawCaption(c, w);
     if (ms == null) return; // warm-up draw
+    // Only the pixels that changed are stored, in colours picked for them; the rest are left
+    // transparent over the frame before (dispose 1 keeps it), which compresses to almost nothing.
     const { data } = c.getImageData(0, 0, out.width, out.height);
-    const palette = quantize(data, 256);
-    gif.writeFrame(applyPalette(data, palette), out.width, out.height, { palette, delay: ms });
+    const d = frameDiff(prev, data);
+    prev = data;
+    const palette = d.changed ? quantize(d.pixels, 255) : [[0, 0, 0]];
+    const index = d.changed ? applyPalette(d.pixels, palette) : new Uint8Array(0);
+    const clear = palette.length; // one more entry, past the colours, for "unchanged"
+    palette.push([0, 0, 0]);
+    gif.writeFrame(scatterIndex(index, d.mask, clear), out.width, out.height, { palette, delay: ms, transparent: true, transparentIndex: clear, dispose: 1 });
   };
   frozen = true;
   W = w; H = h; dpr = 1;

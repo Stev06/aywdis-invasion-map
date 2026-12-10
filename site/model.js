@@ -679,3 +679,30 @@ export function matchCharacters(q, entries) {
   }
   return { first, rest };
 }
+
+// Timelapse GIFs: each frame stores only the pixels that changed since the last one; the rest are
+// transparent, so the frame before shows through. prev and cur are RGBA arrays of the same size
+// (prev null for the first frame). mask: 1 for each changed pixel; pixels: those pixels, packed.
+export function frameDiff(prev, cur) {
+  const n = cur.length >> 2, mask = new Uint8Array(n);
+  let changed = 0;
+  for (let p = 0, i = 0; p < n; p++, i += 4) {
+    if (!prev || prev[i] !== cur[i] || prev[i + 1] !== cur[i + 1] || prev[i + 2] !== cur[i + 2] || prev[i + 3] !== cur[i + 3]) {
+      mask[p] = 1;
+      changed++;
+    }
+  }
+  const pixels = new Uint8ClampedArray(changed * 4);
+  for (let p = 0, i = 0, o = 0; p < n; p++, i += 4) {
+    if (mask[p]) { pixels[o++] = cur[i]; pixels[o++] = cur[i + 1]; pixels[o++] = cur[i + 2]; pixels[o++] = cur[i + 3]; }
+  }
+  return { mask, changed, pixels };
+}
+
+// The frame's colour indices: the changed pixels' indices (in order) where the mask is 1,
+// the transparent index everywhere else.
+export function scatterIndex(index, mask, transparent) {
+  const out = new Uint8Array(mask.length).fill(transparent);
+  for (let p = 0, k = 0; p < mask.length; p++) if (mask[p]) out[p] = index[k++];
+  return out;
+}
