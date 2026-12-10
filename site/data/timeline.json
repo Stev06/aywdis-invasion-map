@@ -2037,7 +2037,7 @@
      "tracker": "hanse"
     },
     {
-     "text": "Natasha fights the Ghost Bears on Maule.",
+     "text": "Natasha beats the Ghost Bears on Maule.",
      "world": "Maule",
      "tracker": "natasha"
     },
@@ -2054,6 +2054,13 @@
      "type": "retaken",
      "by": "FC",
      "from": "CJF"
+    },
+    {
+     "date": "3051-03-04",
+     "world": "Maule",
+     "type": "defended",
+     "by": "CGB",
+     "from": "FRR"
     }
    ],
    "moves": [
@@ -2678,7 +2685,7 @@
      "tracker": "phelan"
     },
     {
-     "text": "Natasha takes on a Wolf Galaxy on Nox.",
+     "text": "Natasha throws a Ghost Bear Galaxy off Nox.",
      "world": "Nox",
      "tracker": "natasha"
     },
@@ -2896,6 +2903,13 @@
      "world": "Wheel",
      "type": "taken",
      "by": "CNC",
+     "from": "FRR"
+    },
+    {
+     "date": "3051-09-04",
+     "world": "Nox",
+     "type": "defended",
+     "by": "CGB",
      "from": "FRR"
     }
    ],
@@ -4913,7 +4927,6 @@
      "tracker": "katanya"
     },
     "Clan Coyote takes Anywhere, Erit Cluster and 2 other worlds.",
-    "The Federated Commonwealth retakes Domain, Ganshoren and 2 other worlds.",
     "Clan Smoke Jaguar takes Avon, Kiesen and Meilen.",
     "Clan Nova Cat takes Gunzburg and Moritz.",
     {
@@ -4949,24 +4962,10 @@
     },
     {
      "date": "3053-03-01",
-     "world": "Domain",
-     "type": "retaken",
-     "by": "FC",
-     "from": "CW"
-    },
-    {
-     "date": "3053-03-01",
      "world": "Erit Cluster",
      "type": "taken",
      "by": "CCO",
      "from": "FC"
-    },
-    {
-     "date": "3053-03-01",
-     "world": "Ganshoren",
-     "type": "retaken",
-     "by": "FC",
-     "from": "CSV"
     },
     {
      "date": "3053-03-01",
@@ -4991,13 +4990,6 @@
     },
     {
      "date": "3053-03-01",
-     "world": "Meacham",
-     "type": "retaken",
-     "by": "FC",
-     "from": "CSV"
-    },
-    {
-     "date": "3053-03-01",
      "world": "Meilen",
      "type": "taken",
      "by": "CSJ",
@@ -5008,13 +5000,6 @@
      "world": "Moritz",
      "type": "taken",
      "by": "CNC",
-     "from": "CSV"
-    },
-    {
-     "date": "3053-03-01",
-     "world": "Morningside",
-     "type": "retaken",
-     "by": "FC",
      "from": "CSV"
     },
     {
@@ -5188,21 +5173,45 @@
    "wave": "Wave 14",
    "plot": [
     {
-     "text": "KaTanya at Kelenfold.",
+     "text": "KaTanya frees Domain, then turns back to the Steel Vipers.",
+     "world": "Domain",
+     "tracker": "katanya"
+    },
+    {
+     "text": "KaTanya retakes Kelenfold and Meacham.",
      "world": "Kelenfold",
      "tracker": "katanya"
     }
    ],
    "events": [
     {
+     "date": "3053-04-08",
+     "world": "Domain",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CW"
+    },
+    {
      "date": "3053-04-19",
      "world": "Kelenfold",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CSV"
+    },
+    {
+     "date": "3053-04-19",
+     "world": "Meacham",
      "type": "retaken",
      "by": "FC",
      "from": "CSV"
     }
    ],
    "moves": [
+    {
+     "date": "3053-04-08",
+     "world": "Domain",
+     "note": "Frees Domain, the last of the three Wolf worlds"
+    },
     {
      "date": "3053-04-19",
      "world": "Kelenfold"
@@ -5321,7 +5330,7 @@
    "wave": "Wave 14",
    "plot": [
     {
-     "text": "KaTanya takes Fatima.",
+     "text": "KaTanya's task force splits and takes Fatima, Morningside and Ganshoren.",
      "world": "Fatima",
      "tracker": "katanya"
     },
@@ -5334,6 +5343,20 @@
     {
      "date": "3053-05-08",
      "world": "Fatima",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CSV"
+    },
+    {
+     "date": "3053-05-08",
+     "world": "Ganshoren",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CSV"
+    },
+    {
+     "date": "3053-05-08",
+     "world": "Morningside",
      "type": "retaken",
      "by": "FC",
      "from": "CSV"
