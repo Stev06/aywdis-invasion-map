@@ -22,7 +22,7 @@
 <!-- Start the map data and fonts with the page instead of waiting for app.js to ask for them.
      Keep the data list in step with DATA_FILES in app.js. -->
 <link rel="preload" href="data/systems.json?v=f36c448b" as="fetch" crossorigin>
-<link rel="preload" href="data/timeline.json?v=f7c7b3c3" as="fetch" crossorigin>
+<link rel="preload" href="data/timeline.json?v=66361179" as="fetch" crossorigin>
 <link rel="preload" href="data/factions.json?v=005f4372" as="fetch" crossorigin>
 <link rel="preload" href="data/keystones.json?v=c79e0722" as="fetch" crossorigin>
 <link rel="preload" href="data/chapter-links.json?v=29810e78" as="fetch" crossorigin>
@@ -31,9 +31,9 @@
 <link rel="preload" href="fonts/jetbrains-mono-400to700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-600-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="model.js?v=58">
+<link rel="modulepreload" href="model.js?v=59">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="style.css?v=60">
+<link rel="stylesheet" href="style.css?v=61">
 <script>
   // The map has its own pinch zoom; stop the browser zooming the whole page (iOS Safari ignores user-scalable=no).
   ["gesturestart", "gesturechange"].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
@@ -268,13 +268,18 @@
 
   <h3>11 December 2026</h3>
   <ul>
+    <li><b>New Help.</b> Help is now a manual with pictures, a page for each topic. Its last topic, <b>The screen</b>, labels the parts of the screen you're looking at (one at a time on phones); click a label to go to its page.</li>
     <li><b>Route planner.</b> The Route button (in the Menu on phones) plans a trip between two or more worlds. Type their names or click them on the map, and it finds the fewest jumps and draws the path. Each jump goes to a real star 30 light years away or less, so the count is what a ship would need, not the distance divided by 30. Besides the worlds on the map it uses about 2,200 other stars from MegaMek, most of them uninhabited, which is how it can plot a course to the Clan homeworlds.</li>
     <li><b>Characters' jumps</b> are counted the same way. The light years and jumps in a character's list of places now follow the best route from star to star instead of a straight line, so most of them went up.</li>
+    <li><b>Battle markers</b> now sit beside a character standing on the same world. Before, the character covered them.</li>
     <li><b>Story corrections</b> from memoryofglory.
-      <details class="spoil"><summary>Show them (spoilers up to chapter 81)</summary>
+      <details class="spoil"><summary>Show them (spoilers up to chapter 83)</summary>
       <ul>
+        <li>Chapter 43: the naval battle of Galax is marked. The Federated Commonwealth beats a ComStar fleet there.</li>
         <li>Chapter 46: Federated Commonwealth agents free Cusset in secret. The map had it retaken in chapter 79.</li>
+        <li>Chapter 78: the WarShip battle at Biota is marked. KaTanya's fleet beats the Steel Vipers and the Federated Commonwealth keeps the world.</li>
         <li>Chapter 81: the last Steel Viper worlds change hands when the Vipers leave the Inner Sphere. Apostica is retaken, and Hyperion, Laurent and Maestu are left behind. The map had these in chapters 86 and 93. The story doesn't say exactly when each one changed hands, so chapter 81 is a best guess.</li>
+        <li>Chapter 83: ComStar's strike on Kathil is marked with crossed swords, a new marker for raids that don't take the world.</li>
       </ul>
       </details></li>
   </ul>
@@ -385,31 +390,182 @@
   <form method="dialog"><button>Close</button></form>
 </dialog>
 
+<!-- Help. It opens on the tour: labels on the real screen, placed by app.js. data-at and data-phone
+     say what each label points at (on a phone, one without data-phone is left out). Behind it is the
+     manual, a page per topic. Its pictures come from tools/help-shots.mjs, and the numbers in a page's
+     list are the numbers on its picture. -->
 <dialog id="help" class="help" aria-labelledby="helpHead">
-  <h2 id="helpHead" tabindex="-1" autofocus>How to use the map</h2>
-  <p class="help-lead">Follow the Clan invasion chapter by chapter. Here's what you can do.</p>
-  <dl class="help-list">
-    <dt>Move through the story</dt>
-    <dd>Press <b>Play</b> (press it again for 2× and 3× speed, once more to pause), or step with <b>‹ ›</b> (a chapter) and <b>« »</b> (a wave). Drag along the timeline at the bottom to jump anywhere. Keys: <kbd>←</kbd> <kbd>→</kbd> chapters, <kbd>Shift</kbd>+arrows waves, <kbd>Space</kbd> play.</dd>
-    <dt>Look around</dt>
-    <dd>Drag to move the map; scroll, pinch or use <b>+ −</b> to zoom. <b>Front</b> frames the current fighting and <b>All</b> shows the whole Inner Sphere<span class="help-phone"> (on phones, both are in the Menu)</span>.</dd>
-    <dt>Worlds</dt>
-    <dd>Hover a world for a summary; click or tap it for its full history and a red dashed circle showing how far one jump (30 light years) reaches. <b>Find</b> searches worlds and tracked characters by name (or press <kbd>/</kbd>).</dd>
-    <dt>Sitrep</dt>
-    <dd>What happens this chapter: click a line to fly to that world. Hide it (or the order of battle) with the arrow in its corner to clear the map; the small tab left on the screen edge brings it back. The <b>Contact log</b> below lists every world that changed hands, for this chapter, this wave or the whole story.</dd>
-    <dt>Characters</dt>
-    <dd>Under <b>Tracking</b>, tick a box to show or hide someone, press the crosshair to <b>follow</b> them (the camera stays on them from chapter to chapter until you drag the map or press it again), tap their trail button to switch between <b>Off</b>, <b>Recent</b> (their last few moves) and <b>Full</b> (the whole route), or use <b>All trails</b> to set everyone at once. Open the number to see every place they've been, newest first, with the date of each move and how far it was, under the totals so far. Everyone is listed from the start; people who haven't appeared yet show as "not yet", and their settings apply once they turn up. The first three are listed; "Show more" lists the rest.</dd>
-    <dt>Order of battle</dt>
-    <dd>How many worlds each power holds, and a key to the map's markers<span class="help-phone"> (on phones, in the Menu)</span>. Click a power to dim everyone else's territory and outline its worlds; click it again, or the name at the top of the map, to see every power.</dd>
-    <dt>Plan a route</dt>
-    <dd>Press <b>Route</b><span class="help-phone"> (in the Menu on phones)</span>, then type worlds or click them on the map, in the order you want to visit them. The map shows the path with the fewest jumps, each one to a star within 30 light years, and the panel lists every star on the way. <b>↑</b> moves a stop up the list and <b>×</b> removes it.</dd>
-    <dt>Spoilers</dt>
-    <dd>Chapters past where you've read stay locked. Change that with the <b>Spoiler guard</b> button (it shows the last chapter you've read, or "off").</dd>
-    <dt>Share</dt>
-    <dd><b>Copy link</b> gives a link to the chapter you're on. The <b>scale bar</b> above the map buttons<span class="help-phone"> (bottom left on phones)</span> shows how far a stretch of the map is at the current zoom, in light years and jumps. <b>Grid</b> lays 30 light-year squares (one jump each) over the map to judge distances<span class="help-phone"> (Grid in the Menu on phones)</span>. <b>Save</b> makes a picture of the map, or a <b>Timelapse</b>: an animated GIF over the chapters you pick, framed on the whole map, the front or a character you follow<span class="help-phone"> (Save map, Save view and Timelapse in the Menu on phones)</span>. <b>Compare</b> picks an earlier chapter and outlines every world that has changed hands since, in the colour of whoever holds it now, with a count of what each power took<span class="help-phone"> (Compare in the Menu)</span>.</dd>
-  </dl>
-  <p class="help-foot">Open this again any time with the <b>Help</b> button.</p>
-  <form method="dialog"><button>Got it</button></form>
+  <h2 id="helpHead" class="sr-only" tabindex="-1" autofocus>How to use the map</h2>
+  <div class="tour" id="tour">
+    <svg class="tour-dim" aria-hidden="true"><mask id="tourMask"><rect width="100%" height="100%" fill="#fff"/><path id="tourHoles"/></mask><rect class="tour-shade" width="100%" height="100%" mask="url(#tourMask)"/><path id="tourLines"/></svg>
+    <div id="tourPins" aria-hidden="true"></div>
+    <div class="tour-card" id="tourCard">
+      <ol class="tour-tags" id="tourTags">
+        <li data-at=".tape" data-phone=".tape"><button type="button" data-page="play"><i aria-hidden="true"></i><span><b>Play the story</b> <span class="help-pc">Play runs through the chapters. Press again to go faster, or drag the timeline to jump.</span><span class="help-phone">Press Play to run through the chapters, or drag along the strip to jump.</span><em>More ›</em></span></button></li>
+        <li data-at="#search" data-phone="#searchToggle"><button type="button" data-page="world"><i aria-hidden="true"></i><span><b>Find</b> Any world or person.<span class="help-pc"> Or press <kbd>/</kbd></span><em>More ›</em></span></button></li>
+        <li data-at="#readBtn" data-phone=""><button type="button" data-page="spoilers"><i aria-hidden="true"></i><span><b>Spoiler guard</b> Set the last chapter you've read. Later ones stay locked.<em>More ›</em></span></button></li>
+        <li data-at="#oob" data-phone="#oobToggle"><button type="button" data-page="powers"><i aria-hidden="true"></i><span><b><span class="help-pc">Who holds what</span><span class="help-phone">Menu</span></b> <span class="help-pc">Click a power to light up only its worlds.</span><span class="help-phone">Who holds what, plus Front, All, Save, Compare, Route, Grid and the spoiler guard.</span><em>More ›</em></span></button></li>
+        <li data-at="#plotBody" data-phone="#sitrep"><button type="button" data-page="sitrep"><i aria-hidden="true"></i><span><b><span class="help-pc">This chapter</span><span class="help-phone">Sitrep</span></b> <span class="help-pc">Click a line to fly to that world.</span><span class="help-phone">What happens this chapter, and the characters you can follow.</span><em>More ›</em></span></button></li>
+        <li data-at="#nowWhere" data-phone=""><button type="button" data-page="people"><i aria-hidden="true"></i><span><b>Characters</b> Show them, follow them, or draw their trail.<em>More ›</em></span></button></li>
+        <li data-at="" data-phone="#map"><button type="button" data-page="world"><i aria-hidden="true"></i><span><b>The map</b> <span class="help-pc">Drag to move. Click a world for its history.</span><span class="help-phone">Drag to move and pinch to zoom. Tap a world for its history.</span><em>More ›</em></span></button></li>
+        <li data-at=".mapctl" data-phone=""><button type="button" data-page="save"><i aria-hidden="true"></i><span><b>Map tools</b> Zoom, frame the front, save, compare chapters, or plan a route.<em>More ›</em></span></button></li>
+      </ol>
+      <div class="tour-step">
+        <button type="button" class="hbtn" id="tourPrev" aria-label="Previous label">‹</button>
+        <span id="tourCount" aria-live="polite"></span>
+        <button type="button" class="hbtn primary" id="tourNext">Next ›</button>
+      </div>
+      <div class="tour-bar">
+        <span>Click a label for more</span>
+        <button type="button" class="hbtn" id="tourManual">All topics</button>
+        <button type="button" class="hbtn primary" id="tourClose">Got it</button>
+      </div>
+    </div>
+  </div>
+  <div class="manual" id="manual" hidden>
+    <nav class="hp-nav" id="helpNav" aria-label="Help topics">
+      <h3>Field manual</h3>
+      <button type="button" data-page="play"><i>1</i><span>Play the story</span></button>
+      <button type="button" data-page="world"><i>2</i><span>The map and worlds</span></button>
+      <button type="button" data-page="sitrep"><i>3</i><span>The sitrep</span></button>
+      <button type="button" data-page="people"><i>4</i><span>Characters</span></button>
+      <button type="button" data-page="powers"><i>5</i><span>Who holds what</span></button>
+      <button type="button" data-page="route"><i>6</i><span>Routes and distance</span></button>
+      <button type="button" data-page="save"><i>7</i><span>Save and share</span></button>
+      <button type="button" data-page="spoilers"><i>8</i><span><span class="help-pc">Spoilers and keys</span><span class="help-phone">Spoilers</span></span></button>
+      <button type="button" data-page="tour"><i>9</i><span>The screen</span></button>
+    </nav>
+    <div class="hp-body" id="helpBody">
+      <section class="hp" id="help-play" hidden>
+        <h3 tabindex="-1"><i>1</i><span>Play the story</span></h3>
+        <p class="hp-lead">Step through the invasion a chapter at a time, or let it run.</p>
+        <picture><source media="(max-width: 820px), (max-height: 500px)" srcset="help/play-phone.webp?v=1906b462" width="375" height="115"><img src="help/play-pc.webp?v=65596c19" width="560" height="104" loading="lazy" alt="The Play button, the chapter and wave buttons, and the timeline"></picture>
+        <ol class="hp-keys">
+          <li><div><strong>Play</strong>Runs through the chapters. Press it again for 2× and 3× speed, and once more to pause.</div></li>
+          <li><div><strong>One chapter</strong><b>‹ ›</b> go back or on a chapter.</div></li>
+          <li><div><strong>One wave</strong><b>« »</b> go back or on a wave.</div></li>
+          <li><div><strong>The timeline</strong>Drag along it, or <span class="help-pc">click</span><span class="help-phone">tap</span> it, to jump anywhere.</div></li>
+        </ol>
+        <dl class="hp-tips">
+          <div><dt>Red diamonds</dt><dd>A character you're showing on the map moves in that chapter.</dd></div>
+          <div><dt>Striped chapters</dt><dd>They're past where you've read, so they're locked.</dd></div>
+        </dl>
+      </section>
+      <section class="hp" id="help-world" hidden>
+        <h3 tabindex="-1"><i>2</i><span>The map and worlds</span></h3>
+        <p class="hp-lead"><span class="help-pc">Click</span><span class="help-phone">Tap</span> any world to see who has held it.</p>
+        <picture><source media="(max-width: 820px), (max-height: 500px)" srcset="help/world-phone.webp?v=6796af9f" width="375" height="557"><img src="help/world-pc.webp?v=eee32d83" width="700" height="340" loading="lazy" alt="Tharkad picked on the map, with a circle one jump wide around it and a card with its history"></picture>
+        <ol class="hp-keys">
+          <li><div><strong>A world</strong><span class="help-pc">Click</span><span class="help-phone">Tap</span> it to open its card.<span class="help-pc"> Point at it for a quick summary.</span></div></li>
+          <li><div><strong>One jump</strong>The red circle is as far as a ship gets in one jump, 30 light years.</div></li>
+          <li><div><strong>Its history</strong>Who has held it, up to the chapter on screen.</div></li>
+          <li><div><strong>Route from here</strong>Plans a trip that starts at this world.</div></li>
+        </ol>
+        <dl class="hp-tips">
+          <div><dt>Move and zoom</dt><dd>Drag to move. <span class="help-pc">Scroll, or press <b>+</b> and <b>−</b>, to zoom.</span><span class="help-phone">Pinch to zoom.</span></dd></div>
+          <div><dt>Front and All</dt><dd><b>Front</b> frames the current fighting, and <b>All</b> shows the whole Inner Sphere.<span class="help-phone"> Both are in the Menu.</span></dd></div>
+          <div><dt>Find</dt><dd>Searches worlds and tracked characters by name.<span class="help-pc"> Press <kbd>/</kbd> to start typing.</span></dd></div>
+        </dl>
+      </section>
+      <section class="hp hp-side" id="help-sitrep" hidden>
+        <h3 tabindex="-1"><i>3</i><span>The sitrep</span></h3>
+        <p class="hp-lead">What happens in this chapter, and where.</p>
+        <picture><source media="(max-width: 820px), (max-height: 500px)" srcset="help/sitrep-phone.webp?v=3b468837" width="359" height="338"><img src="help/sitrep-pc.webp?v=23cd91e5" width="380" height="579" loading="lazy" alt="The sitrep panel for chapter 10"></picture>
+        <ol class="hp-keys">
+          <li><div><strong>What happens</strong><span class="help-pc">Click</span><span class="help-phone">Tap</span> a line to fly to that world.</div></li>
+          <li><div><strong>Hide the panel</strong>This clears the map. The small tab left on the edge of the screen brings it back.</div></li>
+          <li><div><strong>Read the chapter</strong>Links to it on AO3 and SpaceBattles.</div></li>
+          <li><div><strong>Copy link</strong>Copies a link that opens the map at this chapter.</div></li>
+          <li><div><strong>Contact log</strong>Every world that changed hands, in this chapter, this wave or the whole story.</div></li>
+        </ol>
+      </section>
+      <section class="hp hp-five" id="help-people" hidden>
+        <h3 tabindex="-1"><i>4</i><span>Characters</span></h3>
+        <p class="hp-lead">Each person under Tracking in the sitrep has five controls.</p>
+        <picture><source media="(max-width: 820px), (max-height: 500px)" srcset="help/people-phone.webp?v=e2ba72d2" width="325" height="68"><img src="help/people-pc.webp?v=ef168f99" width="658" height="107" loading="lazy" alt="KaTanya's row in the Tracking list"></picture>
+        <ol class="hp-keys">
+          <li><div><strong>Show or hide</strong>Tick to put them on the map.</div></li>
+          <li><div><strong>Where they are</strong><span class="help-pc">Click</span><span class="help-phone">Tap</span> to fly there.</div></li>
+          <li><div><strong>Follow</strong>The camera stays with them until you drag the map or press this again.</div></li>
+          <li><div><strong>Trail</strong><span class="help-pc">Click</span><span class="help-phone">Tap</span> to switch between the three below.</div></li>
+          <li><div><strong>Places been</strong>Every stop so far, with dates, distances and jumps.</div></li>
+        </ol>
+        <div class="hp-trails">
+          <figure><svg viewBox="0 0 136 60" aria-hidden="true"><path fill="#dcb216" d="M0 0h136v60H0z"/><path fill="#74d4d9" stroke="#0b0e13" d="M96 0l8 22-12 16 16 22h28V0z"/><path fill="#0b0e13" stroke="#fff" stroke-width="1.6" d="M122 21l9 9-9 9-9-9z"/><circle cx="122" cy="30" r="3" fill="#e3262b"/></svg><figcaption><b>Off</b></figcaption></figure>
+          <figure><svg viewBox="0 0 136 60" aria-hidden="true"><path fill="#dcb216" d="M0 0h136v60H0z"/><path fill="#74d4d9" stroke="#0b0e13" d="M96 0l8 22-12 16 16 22h28V0z"/><path class="tr-o" d="M66 40L92 16L122 30"/><path class="tr" d="M66 40L92 16L122 30"/><path fill="#0b0e13" stroke="#fff" stroke-width="1.6" d="M122 21l9 9-9 9-9-9z"/><circle cx="122" cy="30" r="3" fill="#e3262b"/></svg><figcaption><b>Recent</b>: last few moves</figcaption></figure>
+          <figure><svg viewBox="0 0 136 60" aria-hidden="true"><path fill="#dcb216" d="M0 0h136v60H0z"/><path fill="#74d4d9" stroke="#0b0e13" d="M96 0l8 22-12 16 16 22h28V0z"/><path class="tr-o" d="M12 46L38 20L66 40L92 16L122 30"/><path class="tr" d="M12 46L38 20L66 40L92 16L122 30"/><path fill="#0b0e13" stroke="#fff" stroke-width="1.6" d="M122 21l9 9-9 9-9-9z"/><circle cx="122" cy="30" r="3" fill="#e3262b"/></svg><figcaption><b>Full</b>: the whole route</figcaption></figure>
+        </div>
+        <dl class="hp-tips">
+          <div><dt>All trails</dt><dd>Sets everyone's trail at once.</dd></div>
+          <div><dt>Not yet</dt><dd>They haven't appeared in the story. What you set now applies once they do.</dd></div>
+          <div><dt>Show more</dt><dd>Lists everyone else.</dd></div>
+        </dl>
+      </section>
+      <section class="hp hp-three" id="help-powers" hidden>
+        <h3 tabindex="-1"><i>5</i><span>Who holds what</span></h3>
+        <p class="hp-lead">The order of battle counts every power's worlds.<span class="help-phone"> It's in the Menu.</span></p>
+        <picture><source media="(max-width: 820px), (max-height: 500px)" srcset="help/powers-phone.webp?v=b457547f" width="359" height="320"><img src="help/powers-pc.webp?v=cbadb2f9" width="700" height="318" loading="lazy" alt="The order of battle"></picture>
+        <ol class="hp-keys">
+          <li><div><strong>A power</strong><span class="help-pc">Click</span><span class="help-phone">Tap</span> it to light up its worlds and dim everyone else's. <span class="help-pc">Click</span><span class="help-phone">Tap</span> it again to see every power.</div></li>
+          <li><div><strong>Worlds held</strong>The number now, and the change since the invasion began.</div></li>
+          <li class="help-pc"><div><strong>On the map</strong>Its worlds are outlined. The name at the top of the map turns this off too.</div></li>
+        </ol>
+        <dl class="hp-tips">
+          <div><dt>Map markers</dt><dd>The key to them is at the bottom of this list.</dd></div>
+          <div><dt>Compare</dt><dd><span class="help-phone">In the Menu. </span>Pick an earlier chapter to outline every world that has changed hands since, in the colour of whoever holds it now, and count what each power took.</dd></div>
+        </dl>
+      </section>
+      <section class="hp" id="help-route" hidden>
+        <h3 tabindex="-1"><i>6</i><span>Routes and distance</span></h3>
+        <p class="hp-lead">Press <b>Route</b><span class="help-phone"> in the Menu</span> to plan a trip, jump by jump.</p>
+        <picture><source media="(max-width: 820px), (max-height: 500px)" srcset="help/route-phone.webp?v=abce34b5" width="375" height="500"><img src="help/route-pc.webp?v=ab12550b" width="700" height="336" loading="lazy" alt="A route from Tharkad to Terra, drawn on the map star by star"></picture>
+        <ol class="hp-keys">
+          <li><div><strong>Add worlds</strong>Type names, or <span class="help-pc">click</span><span class="help-phone">tap</span> worlds on the map, in the order you want to visit them.</div></li>
+          <li><div><strong>The count</strong>The fewest jumps possible, each to a real star within 30 light years.</div></li>
+          <li><div><strong>Change the stops</strong><b>↑</b> moves one up the list and <b>×</b> removes it.</div></li>
+          <li><div><strong>The path</strong>Every dot is a jump.</div></li>
+        </ol>
+        <dl class="hp-tips">
+          <div><dt>Scale bar</dt><dd><span class="help-pc">Above the map buttons.</span><span class="help-phone">At the bottom left of the map.</span> It gives the length of the line in light years and jumps.</dd></div>
+          <div><dt>Grid</dt><dd><span class="help-phone">In the Menu. </span>Lays squares over the map, each one jump wide.</dd></div>
+        </dl>
+      </section>
+      <section class="hp hp-three" id="help-save" hidden>
+        <h3 tabindex="-1"><i>7</i><span>Save and share</span></h3>
+        <p class="hp-lead"><span class="help-pc">Press <b>Save</b> to make a picture of the map.</span><span class="help-phone">The Menu can make a picture of the map.</span></p>
+        <picture><source media="(max-width: 820px), (max-height: 500px)" srcset="help/save-phone.webp?v=75934acd" width="357" height="213"><img src="help/save-pc.webp?v=d0164158" width="560" height="206" loading="lazy" alt="The choices for saving the map"></picture>
+        <ol class="hp-keys">
+          <li><div><strong><span class="help-pc">Whole map</span><span class="help-phone">Save map</span></strong>The whole Inner Sphere, with every world named.</div></li>
+          <li><div><strong><span class="help-pc">This view</span><span class="help-phone">Save view</span></strong>Just what's on your screen.</div></li>
+          <li><div><strong>Timelapse</strong>An animated GIF over the chapters you pick, framed on the whole map, the front or a character.</div></li>
+        </ol>
+        <dl class="hp-tips">
+          <div><dt>Send someone a chapter</dt><dd><b>Copy link</b> in the sitrep copies a link that opens the map at the chapter you're on.</dd></div>
+        </dl>
+      </section>
+      <section class="hp hp-side" id="help-spoilers" hidden>
+        <h3 tabindex="-1"><i>8</i><span><span class="help-pc">Spoilers and keys</span><span class="help-phone">Spoilers</span></span></h3>
+        <p class="hp-lead">The <b>Spoiler guard</b> button<span class="help-pc"> at the top</span><span class="help-phone"> in the Menu</span> keeps later chapters out of sight.</p>
+        <picture><source media="(max-width: 820px), (max-height: 500px)" srcset="help/spoilers-phone.webp?v=8f203628" width="375" height="308"><img src="help/spoilers-pc.webp?v=b1b3dc6e" width="537" height="240" loading="lazy" alt="The question about how far you've read"></picture>
+        <ol class="hp-keys">
+          <li><div><strong>How far you've read</strong>Pick the last chapter you've read.</div></li>
+          <li><div><strong>Lock the rest</strong>The map won't go past that chapter.</div></li>
+          <li><div><strong>Show everything</strong>Turns the guard off.</div></li>
+        </ol>
+        <div class="hp-kbd help-pc">
+          <h4>Keys</h4>
+          <ul><li><kbd>←</kbd> <kbd>→</kbd> chapter</li><li><kbd>Shift</kbd> + <kbd>←</kbd> <kbd>→</kbd> wave</li><li><kbd>Home</kbd> <kbd>End</kbd> first, last</li><li><kbd>Space</kbd> play, pause</li><li><kbd>+</kbd> <kbd>−</kbd> zoom</li><li><kbd>/</kbd> find</li><li><kbd>Esc</kbd> close</li></ul>
+        </div>
+      </section>
+    </div>
+    <div class="hp-foot">
+      <button type="button" class="hbtn" id="helpPrev" aria-label="Previous topic">‹<span class="help-pc"> Back</span></button>
+      <button type="button" class="hbtn hp-all" id="helpAll" aria-controls="helpNav" aria-expanded="false">All topics</button>
+      <span class="hp-count" id="helpCount" aria-live="polite"></span>
+      <button type="button" class="hbtn primary" id="helpNext">Next ›</button>
+    </div>
+    <button type="button" class="icon-btn hp-x" id="helpClose" aria-label="Close help">×</button>
+  </div>
 </dialog>
 
 <dialog id="gif" class="gif-dlg" aria-labelledby="gifHead">
@@ -460,6 +616,6 @@
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=64"></script>
+<script type="module" src="app.js?v=65"></script>
 </body>
 </html>

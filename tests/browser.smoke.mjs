@@ -79,6 +79,95 @@ test("a first visit asks how far you've read, then shows the help", async (t) =>
   await page.locator("#spoiler[open]").waitFor();
   await page.click("#spoilerAll");
   await page.locator("#help[open]").waitFor();
+  // It opens on the manual. The screen is its last topic, and the parts lit there are where the
+  // panels really are.
+  assert.equal(await text(page, "#helpCount"), "1 of 9");
+  await page.click('#helpNav [data-page="tour"]');
+  await page.waitForTimeout(300);
+  const [lit, top] = await page.evaluate(() => [document.getElementById("tourHoles").getAttribute("d"), document.getElementById("oob").getBoundingClientRect().top]);
+  assert.ok(lit.includes(` ${top - 4}H`), `the order of battle starts at ${top}, the lit parts are ${lit}`);
+  await page.click("#tourClose");
+  assert.ok(await page.locator("#help").isHidden());
+});
+
+const helpPictures = (page) => page.evaluate(() => performance.getEntriesByType("resource").filter((e) => e.name.includes("/help/")).map((e) => e.name.split("/").at(-1)));
+// Boxes of the labels on screen, to check that none hides another or runs off the edge.
+const labelBoxes = (page) => page.locator("#tourTags button:visible").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, r: r.right, b: r.bottom }; }));
+test("Help opens on the manual, whose last topic labels the real screen", async (t) => {
+  const page = await open(t, "#40");
+  for (const [width, height] of [[1280, 800], [1440, 900], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(200);
+    await page.click("#helpBtn");
+    await page.click('#helpNav [data-page="tour"]');
+    const boxes = await labelBoxes(page);
+    assert.equal(boxes.length, 8, `all the labels at once at ${width}×${height}`);
+    boxes.forEach((p, n) => {
+      assert.ok(p.x >= 0 && p.y >= 0 && p.r <= width && p.b <= height, `label ${n + 1} is on the screen`);
+      boxes.slice(n + 1).forEach((q) => assert.ok(p.r <= q.x || q.r <= p.x || p.b <= q.y || q.b <= p.y, `label ${n + 1} clear of the others at ${width}×${height}`));
+    });
+    await page.keyboard.press("Escape");
+  }
+  assert.match((await helpPictures(page)).join(), /^play-pc\.webp\?v=[0-9a-f]{8}$/, "only the page that was open has loaded its picture");
+  await page.click("#helpBtn");
+  await page.click('#helpNav [data-page="tour"]');
+  await page.click('#tourTags [data-page="people"]');
+  assert.match(await page.locator("#help-people h3").innerText(), /Characters/);
+  await page.waitForFunction(() => document.querySelector("#help-people img").naturalWidth > 0);
+  assert.match((await helpPictures(page)).join(), /^play-pc[^,]*,people-pc\.webp\?v=[0-9a-f]{8}$/);
+  // Every topic in turn, the screen last. Nothing in a page is wider than it.
+  await page.click('#helpNav [data-page="play"]');
+  for (let n = 1; n <= 8; n++) {
+    assert.equal(await text(page, "#helpCount"), `${n} of 9`);
+    assert.equal(await page.locator(".hp:visible").count(), 1);
+    assert.ok(await page.evaluate(() => { const e = document.getElementById("helpBody"); return e.scrollWidth <= e.clientWidth; }));
+    await page.click("#helpNext");
+  }
+  assert.equal((await labelBoxes(page)).length, 8);
+  // The arrow keys turn pages, into the screen and out of it, and leave the map's chapter alone.
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(await text(page, "#helpCount"), "8 of 9");
+  await page.keyboard.press("ArrowRight");
+  assert.equal((await labelBoxes(page)).length, 8);
+  await page.click("#tourClose");
+  assert.ok(await page.locator("#help").isHidden());
+  await page.click("#helpBtn");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await text(page, "#helpCount"), "3 of 9");
+  assert.equal(await text(page, "#nowStep"), "CH 40");
+});
+
+test("Help shows one label at a time where they don't all fit", async (t) => {
+  const page = await open(t, "#40");
+  await page.setViewportSize({ width: 1024, height: 700 });
+  await page.waitForTimeout(200);
+  await page.click("#helpBtn");
+  await page.click('#helpNav [data-page="tour"]');
+  assert.equal((await labelBoxes(page)).length, 1);
+  assert.equal(await text(page, "#tourCount"), "1 of 8");
+  for (const size of [null, { width: 812, height: 375 }]) {
+    const phone = await open(t, "#40", { phone: true });
+    if (size) await phone.setViewportSize(size);
+    await phone.waitForTimeout(200);
+    await phone.click("#oobToggle");
+    await phone.click("#helpBtn2");
+    // It opens on the list of topics; a topic has phone pictures and says "tap".
+    await phone.click('#helpNav [data-page="world"]');
+    assert.ok(await phone.locator("#helpNav").isHidden());
+    await phone.waitForFunction(() => /world-phone/.test(document.querySelector("#help-world img").currentSrc));
+    assert.match(await phone.locator("#help-world").innerText(), /^(?!.*[Cc]lick)[\s\S]*Tap any world/);
+    assert.ok(await phone.evaluate(() => { const e = document.getElementById("helpBody"); return e.scrollWidth <= e.clientWidth; }));
+    await phone.click("#helpAll");
+    await phone.click('#helpNav [data-page="tour"]');
+    for (let n = 1; n <= 5; n++) {
+      assert.equal(await text(phone, "#tourCount"), `${n} of 5`);
+      const card = await phone.locator("#tourCard").boundingBox(), win = phone.viewportSize();
+      assert.ok(card.x >= 0 && card.y >= 0 && card.x + card.width <= win.width && card.y + card.height <= win.height, `card ${n} is on the screen`);
+      await phone.click("#tourNext");
+    }
+    assert.ok(await phone.locator("#help").isHidden(), "Got it on the last label closes it");
+  }
 });
 
 test("every chapter can be shown, one after another", async (t) => {

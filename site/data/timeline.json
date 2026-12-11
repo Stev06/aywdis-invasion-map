@@ -3306,13 +3306,17 @@
   },
   {
    "chapter": 43,
-   "date": "3051-12-12",
+   "date": "3051-12-21",
    "wave": "Wave 9",
    "plot": [
     {
      "text": "Loxley holds: the Snow Ravens may not attack it for two years.",
      "world": "Loxley",
      "tracker": "kai"
+    },
+    {
+     "text": "Naval battle of Galax: a ComStar fleet is beaten, and one of its WarShips captured.",
+     "world": "Galax"
     }
    ],
    "events": [
@@ -3321,6 +3325,13 @@
      "world": "Loxley",
      "type": "defended",
      "by": "CSR",
+     "from": "FC"
+    },
+    {
+     "date": "3051-12-21",
+     "world": "Galax",
+     "type": "defended",
+     "by": "CS",
      "from": "FC"
     }
    ]
@@ -5875,7 +5886,15 @@
      "tracker": "katanya"
     }
    ],
-   "events": [],
+   "events": [
+    {
+     "date": "3053-07-17",
+     "world": "Biota",
+     "type": "defended",
+     "by": "CSV",
+     "from": "FC"
+    }
+   ],
    "moves": [
     {
      "date": "3053-07-17",
@@ -6090,11 +6109,19 @@
    "interlude": "After REVIVAL",
    "plot": [
     {
-     "text": "ComStar's fleet strikes Kathil.",
+     "text": "ComStar's fleet strikes Kathil and destroys its shipyards.",
      "world": "Kathil"
     }
    ],
-   "events": []
+   "events": [
+    {
+     "date": "3053-09-15",
+     "world": "Kathil",
+     "type": "raided",
+     "by": "CS",
+     "from": "FC"
+    }
+   ]
   },
   {
    "chapter": 84,

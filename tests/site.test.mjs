@@ -8,7 +8,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as model from "../site/model.js";
-import { dataStamp, PRELOAD, LAZY } from "../tools/stamp-data.mjs";
+import { dataStamp, PRELOAD, LAZY, PICTURES } from "../tools/stamp-data.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const site = (f) => path.join(ROOT, "site", f);
@@ -64,10 +64,10 @@ test("index.html preloads exactly the data files app.js loads", () => {
   for (const f of files) assert.ok(fs.existsSync(site(f)), f);
 });
 
-test("each data file's link is stamped with its current contents", () => {
+test("each data file's and Help picture's link is stamped with its current contents", () => {
   // Without a stamp that changes with the file, a browser can mix a new page with old data
   // for up to 10 minutes after a deploy (GitHub Pages lets it keep files that long).
-  const stale = [...html.matchAll(PRELOAD), ...html.matchAll(LAZY)].filter(([, f, v]) => v !== dataStamp(f)).map(([, f, v]) => `${f}?v=${v ?? ""} (now ${dataStamp(f)})`);
+  const stale = [...html.matchAll(PRELOAD), ...html.matchAll(LAZY), ...html.matchAll(PICTURES)].filter(([, f, v]) => v !== dataStamp(f)).map(([, f, v]) => `${f}?v=${v ?? ""} (now ${dataStamp(f)})`);
   assert.deepEqual(stale, [], "run: node tools/stamp-data.mjs");
 });
 
@@ -75,6 +75,26 @@ test("the stars for the Route planner are fetched from their stamped address, an
   assert.deepEqual([...html.matchAll(LAZY)].map((m) => m[1]), ["data/stars.json"]);
   assert.ok(app.includes('querySelector(\'meta[name="lazy-data"]\')'), "app.js reads the address from index.html");
   assert.ok(!app.includes("data/stars.json\""), "no unstamped address in app.js");
+});
+
+test("every Help topic has its page, its pictures and a label that leads to it", () => {
+  const help = html.slice(html.indexOf('<dialog id="help"')), dialog = help.slice(0, help.indexOf("</dialog>"));
+  const nav = dialog.slice(dialog.indexOf("<nav"), dialog.indexOf("</nav>"));
+  const topics = [...nav.matchAll(/data-page="(\w+)"/g)].map((m) => m[1]);
+  assert.equal(topics.pop(), "tour", "the labelled screen comes after the pages");
+  assert.deepEqual([...dialog.matchAll(/id="help-(\w+)"/g)].map((m) => m[1]), topics, "the pages, in the list's order");
+  const pictures = [...dialog.matchAll(PICTURES)].map((m) => m[1]).sort();
+  assert.deepEqual(pictures, topics.flatMap((t) => [`help/${t}-pc.webp`, `help/${t}-phone.webp`]).sort(), "one for PCs and one for phones each");
+  assert.deepEqual(fs.readdirSync(site("help")).map((f) => `help/${f}`).sort(), pictures, "no pictures left over in site/help");
+  const tags = dialog.slice(dialog.indexOf("tourTags"), dialog.indexOf("</ol>"));
+  for (const [, page] of tags.matchAll(/data-page="(\w+)"/g)) assert.ok(topics.includes(page), page);
+  // A picture's size is in the page, so the words under it don't jump when it loads. WebP keeps it
+  // at bytes 26-29 (these are plain lossy files, taken at twice the size or sharper).
+  for (const [, f, , w, h] of dialog.matchAll(/(?:src|srcset)="(help\/[^"?]+)(\?[^"]*)?" width="(\d+)" height="(\d+)"/g)) {
+    const b = fs.readFileSync(site(f)), at = b.indexOf(Buffer.from([0x9d, 0x01, 0x2a])) + 3;
+    const real = (b.readUInt16LE(at) & 0x3fff) / (b.readUInt16LE(at + 2) & 0x3fff);
+    assert.ok(Math.abs(real - w / h) < .02 * real, `${f} is ${real.toFixed(3)} wide to high, the page says ${w}×${h}`);
+  }
 });
 
 test("local files index.html links to exist", () => {

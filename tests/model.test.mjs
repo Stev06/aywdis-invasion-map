@@ -7,7 +7,7 @@ import {
   boxesMeet, buildTrackers, steadyViews, heldCounts, boxAround, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
   waveOf, hitsIn, frontWorlds, gifFrontRange, waveJump, playPress, playLabels, waveLabel, placeTags, TAG, feedHeading, sortByDay, clanTally,
   groupHeld, detour, scaleBar, SCALE_STEPS, inFocus, changedHands, gainsBy, journeyLegs, matchCharacters,
-  frameDiff, scatterIndex, jumpNet, jumpPath, planRoute,
+  frameDiff, scatterIndex, jumpNet, jumpPath, planRoute, stackBoxes,
 } from "../site/model.js";
 
 test("disp drops an alias in brackets", () => {
@@ -478,6 +478,7 @@ test("sortByDay: days in order, the busiest Clan first, takes before losses, the
 test("clanTally sums a Clan's events, leaving zeros out", () => {
   const t = (type) => ({ type });
   assert.equal(clanTally([t("taken"), t("taken"), t("contested"), t("retaken"), t("defended")]), "2 taken · 1 attacked · 1 lost · 1 repulsed");
+  assert.equal(clanTally([t("raided")]), "1 raided");
   assert.equal(clanTally([t("retaken")]), "1 lost");
   assert.equal(clanTally([]), "");
 });
@@ -555,6 +556,15 @@ test("journeyLegs measures each move and totals the trip", () => {
   const part = journeyLegs(path, measure);
   assert.deepEqual([part.ly, part.jumps, part.legs[4].jumps], [149, null, 4]);
   assert.deepEqual(journeyLegs([], measure), { legs: [], ly: 0, jumps: 0, worlds: 0 });
+});
+
+test("stackBoxes keeps Help's labels apart and near where they want to be", () => {
+  const at = (...ys) => ys.map((y) => ({ y, h: 50 }));
+  assert.deepEqual(stackBoxes(at(100, 300), 0, 600, 10), [100, 300], "room for both");
+  assert.deepEqual(stackBoxes(at(100, 120), 0, 600, 10), [100, 160], "the lower one moves down");
+  assert.deepEqual(stackBoxes(at(500, 560), 0, 600, 10), [490, 550], "pushed back up from the bottom");
+  assert.deepEqual(stackBoxes(at(-40), 20, 600, 10), [20], "and down from the top");
+  assert.equal(stackBoxes(at(0, 0, 0), 0, 160, 10), null, "too many to fit");
 });
 
 test("matchCharacters finds a short name or any word of the full name first, then anything containing it", () => {

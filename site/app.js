@@ -7,8 +7,8 @@ import {
   buildTrackers, steadyViews, worldStory, worldHistoryAt, waveOf, hitsIn as hitsInSteps, frontWorlds, gifFrontRange,
   waveJump, playPress, playLabels, waveLabel, placeTags, feedHeading, sortByDay, clanTally, groupHeld as groupHeldBy, detour as detourAround,
   scaleBar, inFocus, changedHands, gainsBy, journeyLegs, matchCharacters, frameDiff, scatterIndex,
-  jumpNet, jumpPath, planRoute,
-} from "./model.js?v=58";
+  jumpNet, jumpPath, planRoute, stackBoxes,
+} from "./model.js?v=59";
 const $ = (id) => document.getElementById(id);
 
 // ---------- Colours & names (follow the thread's fan maps where possible) ----------
@@ -830,6 +830,7 @@ function drawLabels(vis, dotR, markR) {
   const marked = (i) => onRoute.has(i) || at.has(i) || i === pinned || evNow.has(i) || markR.has(i);
   for (const [i, x, y] of vis) { const m = radius(i); add([x - m, y - m, x + m, y + m], marked(i) ? hard : soft); }
   for (const sp of spots) add(sp.pill);
+  for (const [i, x, y] of vis) if (evNow.has(i) && at.has(i)) add([x - BESIDE - 10, y - 10, x - 12, y + 10]);
   // Stars on the route that the map doesn't otherwise show.
   const bare = [...onRoute.keys()].filter((i) => !onMap(i)).map((i) => [i, ...toScreen(nodeX(i), nodeY(i))]);
   for (const [i, x, y] of bare) { const m = radius(i); add([x - m, y - m, x + m, y + m]); }
@@ -891,6 +892,7 @@ function drawLabels(vis, dotR, markR) {
 }
 
 let hot = -1, hotUntil = 0, hover = -1, pinned = -1;
+const BESIDE = 22; // how far left of a world its battle mark goes when a character is standing on it
 function drawMarkers(now, c = ctx) {
   if (cur < 0) return;
   const st = steps[cur];
@@ -910,10 +912,11 @@ function drawMarkers(now, c = ctx) {
     }
     c.globalAlpha = 1;
   }
-  const seen = new Set();
+  const seen = new Set(), at = new Set(trackerSpots().map((sp) => sp.i));
   for (const ev of st.events) {
     if (ev.i === undefined) continue;
-    const [x, y] = toScreen(SX[ev.i], SY[ev.i]);
+    const [wx, y] = toScreen(SX[ev.i], SY[ev.i]);
+    const x = ev.type !== "taken" && at.has(ev.i) ? wx - BESIDE : wx;
     if (x < -30 || y < -30 || x > W + 30 || y > H + 30) continue;
     if (ev.type === "taken") {
       c.beginPath();
@@ -925,13 +928,13 @@ function drawMarkers(now, c = ctx) {
     } else if (ev.type === "defended") {
       if (seen.has(ev.i)) continue;
       drawShield(c, x, y - 1, 7.5);
-    } else if (ev.type === "contested") {
+    } else if (ev.type === "contested" || ev.type === "raided") {
       drawSwords(c, x, y, 6.5, fcolor(ev.by));
     }
     seen.add(ev.i);
   }
 }
-// Two crossed blades: fighting has started but the world hasn't fallen.
+// Two crossed blades: fighting has started but the world hasn't fallen, or a raid on it.
 function drawSwords(c, x, y, s, color) {
   c.lineCap = "round";
   c.beginPath();
@@ -1198,7 +1201,7 @@ const iconSwords = (c) => `<svg width="14" height="14" viewBox="0 0 14 14" aria-
 const ICON_FOLLOW = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg>`;
 const ICON_STRIPES = `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><defs><pattern id="stp" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#e3262b"/><rect width="2.2" height="5" fill="#f4b6c0"/></pattern></defs><rect x="1" y="1" width="12" height="12" fill="url(#stp)" stroke="#f4b6c0" stroke-width="1.2"/></svg>`;
 function evIcon(ev) {
-  return ev.type === "taken" || ev.type === "transfer" ? iconRing(ev.by) : ev.type === "retaken" ? ICON_X : ev.type === "contested" ? iconSwords(ev.by) : ICON_SHIELD;
+  return ev.type === "taken" || ev.type === "transfer" ? iconRing(ev.by) : ev.type === "retaken" ? ICON_X : ev.type === "contested" || ev.type === "raided" ? iconSwords(ev.by) : ICON_SHIELD;
 }
 function evText(ev) {
   if (ev.type === "transfer") {
@@ -1208,15 +1211,17 @@ function evText(ev) {
   if (ev.type === "taken") return `Taken by ${esc(fname(ev.by))} from ${esc(fname(ev.from))}`;
   if (ev.type === "retaken") return `Retaken by ${esc(fname(ev.by))} from ${esc(fname(ev.from))}`;
   if (ev.type === "contested") return `${esc(fname(ev.by))} attacks; ${esc(fname(ev.from))} fights on`;
+  if (ev.type === "raided") return `Raided by ${esc(fname(ev.by))}; still held by ${esc(fname(ev.from))}`;
   return `${esc(fname(ev.by))} attack held off by ${esc(fname(ev.from))}`;
 }
 // Short faction names for the contact log: "WOLF ← FC".
-const SHORT = { CCS: "Sun-Tzu", CJF: "Falcon", CGB: "Bear", CSJ: "Jaguar", CSV: "Viper", CDS: "Shark", CHH: "Horses", CSR: "Raven", CCO: "Coyote", CIH: "Ice Hellion", CGS: "Goliath" };
+const SHORT = { CS: "ComStar", CCS: "Sun-Tzu", CJF: "Falcon", CGB: "Bear", CSJ: "Jaguar", CSV: "Viper", CDS: "Shark", CHH: "Horses", CSR: "Raven", CCO: "Coyote", CIH: "Ice Hellion", CGS: "Goliath" };
 const short = (c) => (SHORT[c] || (isClan(c) ? fname(c).replace(/^Clan\s+/, "") : c)).toUpperCase();
 function evShort(ev) {
   if (ev.type === "taken") return `${short(ev.by)} ← ${short(ev.from)}`;
   if (ev.type === "retaken") return `${short(ev.by)} retakes`.toUpperCase();
   if (ev.type === "contested") return `${short(ev.by)} vs ${short(ev.from)}`.toUpperCase();
+  if (ev.type === "raided") return `${short(ev.by)} raid`.toUpperCase();
   return `${short(ev.from)} holds`.toUpperCase();
 }
 const evColor = (ev) => fcolor(ev.type === "defended" ? ev.from : ev.by);
@@ -1395,7 +1400,7 @@ function renderPanels() {
   ob += `<h3>Markers · this chapter</h3>
     <div class="keyrow">${iconRing("CW")}Taken by a Clan</div>
     <div class="keyrow">${ICON_EARLIER}Taken earlier this wave</div>
-    <div class="keyrow">${iconSwords("CW")}Attack begins</div>
+    <div class="keyrow">${iconSwords("CW")}Attack</div>
     <div class="keyrow">${ICON_STRIPES}Under attack, not yet fallen</div>
     <div class="keyrow">${ICON_X}Retaken</div>
     <div class="keyrow">${ICON_SHIELD}Attack held off</div>`;
@@ -2482,8 +2487,195 @@ function helpSeen() { try { return localStorage.getItem(HELP_KEY) === "1"; } cat
 function openHelp() {
   stopPlay();
   try { localStorage.setItem(HELP_KEY, "1"); } catch { /* shows again next visit */ }
-  $("help").showModal();
+  tourAt = 0;
+  help.showModal();
+  openManual();
 }
+// It opens on the manual's first page (on a phone, its list of topics). The last topic is the
+// tour, which labels the real screen.
+const help = $("help"), tour = $("tour"), manual = $("manual");
+const PAGES = [...$("helpNav").querySelectorAll("[data-page]")].map((b) => b.dataset.page);
+const phoneLayout = matchMedia("(max-width: 820px), (max-height: 500px)");
+const TOPICS = PAGES.filter((id) => id !== "tour"); // the ones with a page of their own
+let helpPage = PAGES[0], tourAt = 0;
+function showHelp(page) {
+  helpPage = page;
+  const n = PAGES.indexOf(page), touring = page === "tour";
+  help.classList.toggle("touring", touring);
+  tour.hidden = !touring;
+  manual.hidden = touring;
+  if (touring) {
+    if (!$("worldCard").hidden) $("wcClose").click(); // it covers parts the labels point at
+    layTour();
+    return holdFocus();
+  }
+  helpList(false);
+  for (const id of TOPICS) $(`help-${id}`).hidden = id !== page;
+  for (const b of $("helpNav").querySelectorAll("button")) {
+    if (b.dataset.page === page) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  }
+  $("helpCount").textContent = `${n + 1} of ${PAGES.length}`;
+  $("helpPrev").disabled = n === 0;
+  $("helpBody").scrollTop = 0;
+  holdFocus();
+}
+// A button that goes away takes the focus with it, and then the arrow keys would reach the map.
+function holdFocus() {
+  const el = document.activeElement;
+  if (!el || el.offsetParent === null || el.disabled) $("helpHead").focus();
+}
+// Phones have no room for the list of topics beside a page, so there it takes the page's place.
+function helpList(on) {
+  manual.classList.toggle("list", on);
+  $("helpAll").setAttribute("aria-expanded", on);
+  holdFocus();
+}
+function turnPage(d) {
+  if (manual.classList.contains("list") && !manual.hidden) return d > 0 && helpList(false);
+  const page = PAGES[PAGES.indexOf(helpPage) + d];
+  if (page) showHelp(page);
+}
+
+// What a label points at, as a box on the screen: the part of it that shows, or the tab left by a
+// folded panel. Null when none of it shows.
+const NUBS = { "#oob": "oobNub", "#sitrep": "sitrepNub", "#plotBody": "sitrepNub", "#nowWhere": "sitrepNub" };
+function tourBox(sel) {
+  if (!sel) return null;
+  if (sel === "#map") { // between the bars (held sideways, a phone has one, at the bottom)
+    const bar = document.querySelector(".topbar").getBoundingClientRect(), b = document.querySelector(".tape").getBoundingClientRect().top;
+    return { x: 0, y: bar.top < b ? bar.bottom : 0, r: innerWidth, b };
+  }
+  const nub = NUBS[sel] && $(NUBS[sel]);
+  const el = nub && !nub.hidden ? nub : document.querySelector(sel);
+  const q = el.getBoundingClientRect(), p = (el.closest(".panel-body") || document.body).getBoundingClientRect();
+  const box = { x: Math.max(q.left, p.left, 0), y: Math.max(q.top, p.top, 0), r: Math.min(q.right, p.right, innerWidth), b: Math.min(q.bottom, p.bottom, innerHeight) };
+  return box.r - box.x < 8 || box.b - box.y < 24 ? null : box;
+}
+const LIT = 4; // clear space around a part that stays lit
+const ringAround = (q) => `M${q.x - LIT} ${q.y - LIT}H${q.r + LIT}V${q.b + LIT}H${q.x - LIT}Z`;
+// Dims the screen except for the boxes, and draws the lines.
+function shadeTour(boxes, lines) {
+  $("tourHoles").setAttribute("d", boxes.map(ringAround).join(""));
+  $("tourLines").setAttribute("d", lines.join(""));
+}
+function layTour() {
+  const phone = phoneLayout.matches, tags = [...$("tourTags").children];
+  for (const li of tags) { li.hidden = phone && !li.dataset.phone; li.style.cssText = ""; }
+  const shown = tags.filter((li) => !li.hidden);
+  shown.forEach((li, n) => { li.querySelector("i").textContent = n + 1; });
+  const at = shown.map((li) => tourBox(phone ? li.dataset.phone : li.dataset.at));
+  $("tourCard").style.cssText = "";
+  $("tourClose").hidden = false;
+  tour.classList.add("all");
+  if (phone || !labelAll(shown, at)) { tour.classList.remove("all"); stepTour(shown, at); }
+}
+// Every label at once, in two columns between the side panels. False when they don't fit, as with
+// a side panel folded away (the map buttons move, or two labels share one small tab).
+function labelAll(tags, at) {
+  const oob = $("oob").getBoundingClientRect(), sit = $("sitrep").getBoundingClientRect();
+  if (oob.right < 100 || !$("sitrepNub").hidden) return false;
+  const [play, find, spoil, powers, plot, people, map, tools] = tags;
+  const box = new Map(tags.map((li, n) => [li, at[n]])), put = new Map(), lines = [];
+  const W = 232, GAP = 14, top = tourBox("#map").y, floor = box.get(play).y - LIT;
+  const left = oob.right + 20, right = sit.left - 28 - W;
+  if (right < left + W + GAP) return false;
+  const height = (li, w) => { li.style.width = `${w}px`; return li.firstElementChild.offsetHeight; };
+  const place = (li, x, y, w) => put.set(li, { x, y, r: x + w, b: y + height(li, w) });
+  // Two under the top bar, and one just above the timeline.
+  for (const [li, w] of [[find, 210], [spoil, 290]]) {
+    const q = box.get(li), x = li === spoil ? q.x - 20 : Math.min((q.x + q.r - w) / 2, box.get(spoil).x - 20 - GAP - w);
+    place(li, x, top + 12, w);
+    lines.push(`M${(q.x + q.r) / 2} ${q.b + LIT}V${top + 12}`);
+  }
+  place(play, 20, floor - 14 - height(play, 290), 290);
+  lines.push(`M160 ${floor - 14}V${floor}`);
+  // The map buttons and the scale bar above them are one part.
+  const bar = $("scaleBar").getBoundingClientRect(), btns = box.get(tools);
+  box.set(tools, { x: Math.min(btns.x, bar.left), y: bar.top, r: btns.r, b: btns.b });
+  // The columns, clear of the two labels above them.
+  const column = (x, list) => {
+    const above = [find, spoil].map((li) => put.get(li)).filter((p) => p.r > x - GAP && p.x < x + W + GAP);
+    const boxes = list.map(([li, y]) => { const h = height(li, W); return { h, y: y(h) }; });
+    const tops = stackBoxes(boxes, Math.max(top + 12, ...above.map((p) => p.b + GAP)), bar.top - 18, GAP);
+    tops?.forEach((y, n) => place(list[n][0], x, y, W));
+    return !!tops;
+  };
+  const level = (li, or) => (h) => { const q = box.get(li); return (q ? (q.y + q.b) / 2 : or) - h / 2; };
+  if (!column(left, [[powers, () => top + 90], [map, () => top + 220], [tools, (h) => bar.top - 18 - h]])) return false;
+  if (!column(right, [[plot, level(plot, top + 200)], [people, level(people, floor - 120)]])) return false;
+  const all = [...put.values()];
+  if (all.some((p, n) => p.r > innerWidth || all.slice(n + 1).some((q) => p.x < q.r && q.x < p.r && p.y < q.b && q.y < p.b))) return false;
+  // A line from each label to its panel, where the two are level.
+  for (const li of [powers, plot, people]) {
+    const q = box.get(li), p = put.get(li), y = q && Math.max(q.y, Math.min(q.b, (p.y + p.b) / 2));
+    if (q && y > p.y && y < p.b) lines.push(li === powers ? `M${q.r + LIT} ${y}H${p.x}` : `M${p.r} ${y}H${q.x - LIT}`);
+  }
+  lines.push(`M${left + 60} ${put.get(tools).b}V${bar.top - LIT}`);
+  for (const [li, p] of put) { li.style.left = `${p.x}px`; li.style.top = `${p.y}px`; }
+  const boxes = [...box.values()].filter(Boolean);
+  shadeTour(boxes, [...boxes.map(ringAround), ...lines]);
+  return true;
+}
+// One label at a time: a card near the part it's about, and numbers on all of them.
+function stepTour(tags, at) {
+  tourAt = Math.min(tourAt, tags.length - 1);
+  tags.forEach((li, n) => { li.style.cssText = ""; li.classList.toggle("on", n === tourAt); });
+  const area = tourBox("#map"), isMap = (n) => !tags[n].dataset.at; // the map itself has no box to outline
+  const here = (!isMap(tourAt) && at[tourAt]) || area;
+  shadeTour(isMap(tourAt) ? [here] : at.filter((q, n) => q && !isMap(n)), [ringAround(here)]);
+  const last = tourAt === tags.length - 1, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  $("tourCount").textContent = `${tourAt + 1} of ${tags.length}`;
+  $("tourPrev").disabled = tourAt === 0;
+  $("tourNext").textContent = last ? "Got it" : "Next ›";
+  $("tourClose").hidden = last;
+  $("tourPins").innerHTML = at.map((q, n) => (q && !isMap(n) ? `<i data-n="${n}" class="${n === tourAt ? "on" : ""}" style="left:${clamp(q.x - LIT, 15, innerWidth - 15)}px;top:${clamp(q.y - LIT, 15, innerHeight - 15)}px">${n + 1}</i>` : "")).join("");
+  // Beside a tall part, above or below any other, and in the middle of the map.
+  const card = $("tourCard"), w = card.offsetWidth, h = card.offsetHeight, GAP = 22;
+  let x = (innerWidth - w) / 2, y = (here.y + here.b - h) / 2;
+  if (here !== area) {
+    if (here.b - here.y > innerHeight * .35 && Math.max(here.x, innerWidth - here.r) > w + GAP + 10) x = here.x > innerWidth - here.r ? here.x - GAP - w : here.r + GAP;
+    else { x = (here.x + here.r - w) / 2; y = here.y + here.b < innerHeight ? here.b + GAP : here.y - GAP - h; }
+  }
+  card.style.left = `${clamp(x, 10, innerWidth - w - 10)}px`;
+  card.style.top = `${clamp(y, 10, innerHeight - h - 10)}px`;
+}
+function tourGo(n) { tourAt = Math.max(0, n); layTour(); }
+// The list of topics: a page with the list beside it, or on a phone the list itself.
+function openManual() { showHelp(PAGES[0]); helpList(phoneLayout.matches); }
+$("tourPrev").onclick = () => tourGo(tourAt - 1);
+$("tourNext").onclick = () => {
+  const count = [...$("tourTags").children].filter((li) => !li.hidden).length;
+  if (tourAt < count - 1) tourGo(tourAt + 1); else help.close();
+};
+$("tourPins").onclick = (e) => { const i = e.target.closest("[data-n]"); if (i) tourGo(+i.dataset.n); };
+$("tourTags").onclick = (e) => {
+  const b = e.target.closest("[data-page]");
+  if (!b) return;
+  showHelp(b.dataset.page);
+  document.querySelector(`#help-${b.dataset.page} h3`).focus();
+};
+$("tourManual").onclick = openManual;
+$("tourClose").onclick = $("helpClose").onclick = () => help.close();
+$("helpNav").onclick = (e) => { const b = e.target.closest("[data-page]"); if (b) showHelp(b.dataset.page); };
+$("helpAll").onclick = () => helpList(true);
+$("helpPrev").onclick = () => turnPage(-1);
+$("helpNext").onclick = () => turnPage(1);
+help.addEventListener("keydown", (e) => {
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (!d || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault();
+  // On the tour they step through the labels, where those show one at a time, and back out of it.
+  const stepping = helpPage === "tour" && !tour.classList.contains("all");
+  if (stepping && d > 0) { if (!$("tourClose").hidden) tourGo(tourAt + 1); }
+  else if (stepping && tourAt > 0) tourGo(tourAt - 1);
+  else turnPage(d);
+});
+const relayTour = () => { if (help.open && helpPage === "tour") layTour(); };
+window.addEventListener("resize", relayTour);
+// The bars and panels can change size just after Help opens (a first visit sets the chapter and
+// the spoiler button as it does).
+const tourWatch = new ResizeObserver(() => requestAnimationFrame(relayTour));
+for (const el of [document.querySelector(".topbar"), document.querySelector(".tape"), $("oob"), $("sitrep")]) tourWatch.observe(el);
 $("spoilerSet").onclick = () => { setReadTo($("spoilerSel").value); spoiler.close(); };
 $("spoilerAll").onclick = () => { setReadTo("all"); spoiler.close(); };
 spoiler.addEventListener("close", finishSpoiler);

@@ -560,7 +560,7 @@ export function feedHeading(scope, count, waveName) {
 // The contact log's date order: days keep their order; on one day the Clan with most worlds
 // comes first, then by Clan, its takes before the worlds won back from it, then by world name.
 // clanOf(ev) gives the Clan an event belongs to; nameOf(ev) the world's name.
-const TYPE_ORDER = { taken: 0, contested: 1, defended: 2, retaken: 3 };
+const TYPE_ORDER = { taken: 0, contested: 1, raided: 2, defended: 3, retaken: 4 };
 export function sortByDay(evs, clanOf, nameOf) {
   const dayAt = new Map(), n = new Map(), key = (ev) => `${ev.date}|${clanOf(ev) ?? ""}`;
   evs.forEach((ev, k) => { if (!dayAt.has(ev.date)) dayAt.set(ev.date, k); n.set(key(ev), (n.get(key(ev)) || 0) + 1); });
@@ -568,11 +568,11 @@ export function sortByDay(evs, clanOf, nameOf) {
     || String(clanOf(a) ?? "").localeCompare(String(clanOf(b) ?? "")) || (TYPE_ORDER[a.type] ?? 9) - (TYPE_ORDER[b.type] ?? 9)
     || nameOf(a).localeCompare(nameOf(b)));
 }
-// One Clan's line in the by-Clan view: "3 taken · 1 attacked · 2 lost · 1 repulsed" (zeros left out).
+// One Clan's line in the by-Clan view: "3 taken · 1 attacked · 1 raided · 2 lost · 1 repulsed" (zeros left out).
 export function clanTally(evs) {
-  const n = { taken: 0, retaken: 0, defended: 0, contested: 0 };
+  const n = { taken: 0, retaken: 0, defended: 0, contested: 0, raided: 0 };
   for (const ev of evs) if (ev.type in n) n[ev.type]++;
-  return [n.taken && `${n.taken} taken`, n.contested && `${n.contested} attacked`, n.retaken && `${n.retaken} lost`, n.defended && `${n.defended} repulsed`].filter(Boolean).join(" · ");
+  return [n.taken && `${n.taken} taken`, n.contested && `${n.contested} attacked`, n.raided && `${n.raided} raided`, n.retaken && `${n.retaken} lost`, n.defended && `${n.defended} repulsed`].filter(Boolean).join(" · ");
 }
 
 // Order of battle: Inner Sphere and Clan powers listed one by one, Periphery and the rest as totals.
@@ -664,6 +664,18 @@ export function journeyLegs(path, measure) {
     return { ...m, ly: Math.round(d.ly), jumps: d.jumps };
   });
   return { legs, ly: Math.round(ly), jumps, worlds: new Set(path.map((m) => m.i)).size };
+}
+
+// Help's labels: a column of boxes, each as near as it can be to where it wants to sit.
+// boxes: [{y: the top it wants, h: height}], top to bottom. Gives their tops, kept between min and
+// max and at least gap apart, or null when they don't fit.
+export function stackBoxes(boxes, min, max, gap) {
+  const tops = [];
+  let edge = min;
+  for (const b of boxes) { tops.push(Math.max(b.y, edge)); edge = tops.at(-1) + b.h + gap; }
+  edge = max;
+  for (let n = boxes.length - 1; n >= 0; n--) { tops[n] = Math.min(tops[n], edge - boxes[n].h); edge = tops[n] - gap; }
+  return tops.some((y) => y < min) ? null : tops;
 }
 
 // Search: tracked characters. entries: [id, normalised short name, normalised full name (words

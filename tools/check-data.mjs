@@ -24,7 +24,7 @@ try {
 
 const owner = new Map(systems.map((s) => [s.n, s.o]));
 const worldNames = new Set(owner.keys());
-const TYPES = new Set(["taken", "retaken", "defended", "contested"]);
+const TYPES = new Set(["taken", "retaken", "defended", "contested", "raided"]);
 const isDate = (d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d));
 
 // Suggest a close name when a world isn't found (case, spacing, parentheses).
@@ -176,6 +176,10 @@ checkPlot("start", tl.start?.plot);
     } else if (e.type === "defended") {
       if (cur !== e.from) err(w, `"from" (the defender) is ${e.from} but the world belongs to ${cur}`);
       contested.delete(e.world);
+    } else if (e.type === "raided") {
+      if (cur !== e.from) err(w, `"from" (the defender) is ${e.from} but the world belongs to ${cur}`);
+      if (e.by === cur) err(w, `${e.by} can't raid its own world`);
+      if (contested.has(e.world)) err(w, `${e.world} is already contested, and a raid would end that fight`);
     } else if (e.type === "contested") {
       if (cur !== e.from) err(w, `"from" (the defender) is ${e.from} but the world belongs to ${cur}`);
       if (e.by === cur) err(w, `${e.by} can't contest its own world`);
