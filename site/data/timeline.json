@@ -3525,6 +3525,10 @@
     {
      "text": "Clan Nova Cat takes Tukayyid from the Free Rasalhague Republic.",
      "world": "Tukayyid"
+    },
+    {
+     "text": "Federated Commonwealth agents and the local militia free Cusset in secret; the Steel Vipers don't notice.",
+     "world": "Cusset"
     }
    ],
    "events": [
@@ -3576,6 +3580,13 @@
      "type": "taken",
      "by": "CC",
      "from": "FC"
+    },
+    {
+     "date": "3052-03-19",
+     "world": "Cusset",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CSV"
     }
    ]
   },
@@ -5884,15 +5895,7 @@
      "world": "Blackjack"
     }
    ],
-   "events": [
-    {
-     "date": "3053-07-24",
-     "world": "Cusset",
-     "type": "retaken",
-     "by": "FC",
-     "from": "CSV"
-    }
-   ]
+   "events": []
   },
   {
    "chapter": 80,
@@ -5974,15 +5977,40 @@
     {
      "text": "The Ice Hellions are beaten on Griffith.",
      "world": "Griffith"
-    }
+    },
+    "The Steel Vipers leave the Inner Sphere and face a Trial of Absorption. The Federated Commonwealth retakes Apostica and takes over Hyperion, Laurent and Maestu."
    ],
    "events": [
+    {
+     "date": "3053-08-06",
+     "world": "Apostica",
+     "type": "retaken",
+     "by": "FC",
+     "from": "CSV"
+    },
     {
      "date": "3053-08-10",
      "world": "Griffith",
      "type": "defended",
      "by": "CIH",
      "from": "FWL"
+    }
+   ],
+   "transfers": [
+    {
+     "world": "Hyperion",
+     "to": "FC",
+     "note": "left to the FedCom when the Steel Vipers pulled out of the Inner Sphere"
+    },
+    {
+     "world": "Laurent",
+     "to": "FC",
+     "note": "left to the FedCom when the Steel Vipers pulled out of the Inner Sphere"
+    },
+    {
+     "world": "Maestu",
+     "to": "FC",
+     "note": "left to the FedCom when the Steel Vipers pulled out of the Inner Sphere"
     }
    ],
    "moves": [
@@ -6190,8 +6218,7 @@
     "Clan Star Adder takes Hagiwawa, Kitalpha and Waddesdon.",
     "Clan Wolf takes Corridan IV, Baxter and Yed Posterior.",
     "Clan Ghost Bear takes Lambrecht and Courchevel.",
-    "Clan Nova Cat takes Dawn and Memmingen.",
-    "The Steel Vipers are gone from the Inner Sphere, facing a Trial of Absorption; Apostica and Hyperion fall to the Federated Commonwealth by default."
+    "Clan Nova Cat takes Dawn and Memmingen."
    ],
    "events": [
     {
@@ -6263,18 +6290,6 @@
      "type": "taken",
      "by": "CW",
      "from": "FC"
-    }
-   ],
-   "transfers": [
-    {
-     "world": "Apostica",
-     "to": "FC",
-     "note": "left to the FedCom when the Steel Vipers were driven out"
-    },
-    {
-     "world": "Hyperion",
-     "to": "FC",
-     "note": "left to the FedCom when the Steel Vipers were driven out"
     }
    ],
    "moves": [
@@ -6535,7 +6550,10 @@
      "world": "Loxley",
      "tracker": "kai"
     },
-    "The Federated Commonwealth retakes Laurent, Maestu and Paris.",
+    {
+     "text": "The Federated Commonwealth takes Paris from the Draconis Combine.",
+     "world": "Paris"
+    },
     "Clan Smoke Jaguar takes Awano and Kajikazawa.",
     "Clan Hell's Horses takes Kagoshima and Unity.",
     {
@@ -6548,20 +6566,6 @@
     }
    ],
    "events": [
-    {
-     "date": "3053-12-25",
-     "world": "Laurent",
-     "type": "retaken",
-     "by": "FC",
-     "from": "CSV"
-    },
-    {
-     "date": "3053-12-25",
-     "world": "Maestu",
-     "type": "retaken",
-     "by": "FC",
-     "from": "CSV"
-    },
     {
      "date": "3053-12-25",
      "world": "Paris",
