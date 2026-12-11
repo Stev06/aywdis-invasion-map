@@ -11,16 +11,19 @@ import { fileURLToPath } from "node:url";
 const SITE = fileURLToPath(new URL("../site/", import.meta.url));
 export const dataStamp = (file) => crypto.createHash("sha256").update(fs.readFileSync(path.join(SITE, file))).digest("hex").slice(0, 8);
 export const PRELOAD = /<link rel="preload" href="(data\/[^"?]+)(?:\?v=([^"]*))?" as="fetch"/g;
+// Data fetched only when it's needed (the Route planner's stars): a <meta> holds its address.
+export const LAZY = /<meta name="lazy-data" content="(data\/[^"?]+)(?:\?v=([^"]*))?"/g;
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const file = path.join(SITE, "index.html");
   const html = fs.readFileSync(file, "utf8");
   const changed = [];
-  const out = html.replace(PRELOAD, (m, f, old) => {
+  const stamp = (m, f, old) => {
     const v = dataStamp(f);
     if (v !== old) changed.push(`${f} ${old ?? "(none)"} → ${v}`);
-    return m.replace(/href="[^"]*"/, `href="${f}?v=${v}"`);
-  });
+    return m.replace(/"data\/[^"]*"/, `"${f}?v=${v}"`);
+  };
+  const out = html.replace(PRELOAD, stamp).replace(LAZY, stamp);
   if (changed.length) fs.writeFileSync(file, out);
   console.log(changed.length ? changed.join("\n") : "All data stamps are up to date.");
 }

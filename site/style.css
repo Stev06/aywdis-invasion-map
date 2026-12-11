@@ -253,6 +253,42 @@ button.hist-ch:hover { color: var(--accent); text-decoration: underline; }
 .compare-list[hidden] { display: none; }
 .compare-list .gain { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .compare-list .gain b { color: #9be27c; }
+/* Route planner, in the same corner as Compare (they take turns): stops, with the jumps between them. */
+.routebar { z-index: 2; top: calc(var(--top-h) + var(--gap)); left: calc(var(--gap) * 2 + 300px); width: 320px; display: flex; flex-direction: column;
+  max-height: calc(100dvh - var(--top-h) - var(--tape-h) - 3 * var(--gap) - 84px); padding: 8px 10px 10px; background: var(--bar); border: 1px solid var(--accent); font-size: 12px; }
+.routebar[hidden] { display: none; }
+.oob.collapsed ~ .routebar { left: calc(var(--gap) * 2 + 36px); }
+.route-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.route-head h2 { flex: 1; margin: 0; font: 700 13px var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.route-head .mini-btn[hidden] { display: none; }
+.r-btn { width: 30px; height: 30px; flex: none; padding: 0; background: none; border: 1px solid var(--line2); color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+.r-btn:hover { color: var(--accent); border-color: var(--accent); }
+.route-add { position: relative; }
+.route-add input { width: 100%; height: 36px; padding: 0 10px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.03); color: var(--text); font: inherit; outline: none; }
+.route-add input:focus { border-color: var(--accent); }
+.route-add .search-list { left: 0; right: 0; width: auto; }
+.route-sum { margin: 9px 0 2px; color: var(--muted); }
+.route-sum b { color: var(--text); font-size: 15px; }
+.route-sum span { display: block; margin-top: 2px; }
+.route-stops { flex: 0 1 auto; min-height: 0; margin: 6px 0 0; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; }
+.route-stops:empty { display: none; }
+.r-stop { display: flex; align-items: center; gap: 6px; min-height: 34px; }
+.r-num { flex: none; min-width: 22px; height: 22px; display: grid; place-items: center; border: 2px solid #00e5ff; border-radius: 11px; font-size: 11px; font-weight: 700; }
+.r-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 4px; border: 0; background: none; color: var(--text); font: inherit; font-weight: 700; text-align: left; text-transform: uppercase; }
+button.r-name { cursor: pointer; }
+button.r-name:hover { color: var(--accent); }
+.r-stop.off { color: var(--muted); }
+.r-stop.off .r-num { border-color: var(--line2); }
+.r-stop.off em { font-weight: 400; text-transform: none; }
+.r-leg { margin-left: 10px; padding: 3px 4px 5px 18px; border-left: 2px solid #00e5ff; color: #c4cad4; }
+.r-leg p { margin: 0; line-height: 1.55; }
+.r-leg summary { cursor: pointer; padding: 2px 0; }
+.r-leg summary:hover { color: var(--accent); }
+.r-leg details p { color: var(--muted); }
+.r-leg i { white-space: nowrap; }
+.route-note { margin: 8px 0 0; color: var(--muted); font-size: 11px; }
+.route-note[hidden] { display: none; }
+.wc-acts { display: flex; flex-wrap: wrap; gap: 6px; }
 /* Scale bar, just above the map buttons: a bracket as long as the distance written beside it. */
 .scalebar { left: calc(var(--gap) * 2 + 300px); bottom: calc(var(--tape-h) + var(--gap) + 50px); display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 10px;
   background: var(--panel); border: 1px solid var(--line); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
@@ -413,10 +449,10 @@ dialog.gif-dlg .field[hidden] { display: none; }
   .drawer-actions { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--line2); }
   .drawer-actions .btn { grid-column: span 3; min-width: 0; min-height: 40px; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #saveMap2, #saveView2, #gifBtn2 { grid-column: span 4; }
-  #gridBtn2 { grid-column: span 4; }
-  #readBtn2 { grid-column: span 8; }
+  #compareBtn2, #routeBtn2, #gridBtn2 { grid-column: span 4; }
+  #readBtn2 { grid-column: 1 / -1; }
   @container (max-width: 22.5em) {
-    .drawer-actions .btn, #gifBtn2, #gridBtn2 { grid-column: span 6; }
+    .drawer-actions .btn, #gifBtn2, #gridBtn2, #routeBtn2 { grid-column: span 6; }
     #readBtn2 { grid-column: 1 / -1; }
   }
   .card-open .sitrep { display: none; }
@@ -436,6 +472,9 @@ dialog.gif-dlg .field[hidden] { display: none; }
   .scalebar { left: var(--gap); bottom: calc(var(--tape-h) + var(--gap)); }
   .focuschip, .oob.collapsed ~ .focuschip { left: var(--gap); }
   .comparebar, .oob.collapsed ~ .comparebar, .sitrep.collapsed ~ .comparebar { left: var(--gap); right: var(--gap); width: auto; max-width: none; }
+  .routebar, .oob.collapsed ~ .routebar { left: var(--gap); right: var(--gap); width: auto; max-height: 42dvh; }
+  .route-add input { height: 40px; font-size: 16px; } /* 16px: iPhones zoom in on smaller boxes */
+  .r-btn { width: 36px; height: 36px; }
   .tape { flex-direction: column-reverse; align-items: stretch; gap: 8px; padding: 10px 10px 12px; }
   .transport .tbtn { flex: 1; }
   .transport .tbtn.play { flex: 2; }
@@ -455,6 +494,11 @@ dialog.gif-dlg .field[hidden] { display: none; }
   .chip.wave { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .search input { width: 150px; }
   .btn { padding: 0 10px; }
+}
+/* The row of map buttons stays clear of the sitrep. */
+@media (min-width: 821px) and (max-width: 1279px) and (min-height: 501px) {
+  .mapctl { gap: 4px; }
+  .mapctl button { min-width: 40px; padding: 0 8px; font-size: 12px; }
 }
 /* Narrower still, the title makes way for the chips and the Spoiler guard button. */
 @media (min-width: 821px) and (max-width: 979px) and (min-height: 501px) {
@@ -487,6 +531,7 @@ dialog.gif-dlg .field[hidden] { display: none; }
   .nub-r { top: calc(var(--top-h) + var(--gap)); bottom: auto; }
   .comparebar, .oob.collapsed ~ .comparebar { right: calc(var(--gap) * 2 + min(340px, 44vw)); }
   .sitrep.collapsed ~ .comparebar { right: calc(var(--gap) * 2 + 36px); }
+  .routebar, .oob.collapsed ~ .routebar { right: auto; width: min(300px, 44vw); max-height: calc(100dvh - var(--tape-h) - 2 * var(--gap)); }
   .oob { right: auto; width: min(420px, 70vw); }
   /* The menu scrolls as one piece, buttons first, so the list isn't squeezed to nothing. */
   .oob.open { overflow-y: auto; overscroll-behavior: contain; }

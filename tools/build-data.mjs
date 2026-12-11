@@ -1,7 +1,7 @@
 // Builds the site's map data from MegaMek's mm-data (CC BY-NC-SA 4.0).
 // Usage: node tools/build-data.mjs
-// Reads  vendor/mm-data/data/universe/{planetary_systems/canon_systems,factions}
-// Writes site/data/systems.json, factions.json, canon-events.json
+// Reads  vendor/mm-data/data/universe/{planetary_systems/{canon_systems,connector_systems},factions}
+// Writes site/data/systems.json, stars.json, factions.json, canon-events.json
 import fs from "node:fs";
 import path from "node:path";
 
@@ -202,6 +202,20 @@ const STORY_SYSTEMS = [
 ];
 for (const s of STORY_SYSTEMS) if (!mapSystems.some((m) => m.n === s.n)) mapSystems.push(s);
 mapSystems.sort((a, b) => a.n.localeCompare(b.n));
+// Every other star a ship can jump to, for the Route planner: canon systems the map leaves out
+// (empty, abandoned or too far off) and MegaMek's connector systems, the uninhabited stars it
+// adds so jump routes join up across deep space. [name, x, y] each.
+const onMap = new Set(mapSystems.map((s) => s.n));
+const stars = systems.filter((s) => !onMap.has(s.n));
+const connectors = path.join(SRC, "planetary_systems/connector_systems");
+for (const f of fs.readdirSync(connectors)) {
+  if (!f.endsWith(".yml")) continue;
+  const sys = parseSystem(fs.readFileSync(path.join(connectors, f), "utf8"));
+  if (sys.id == null || sys.x == null || sys.y == null) continue;
+  stars.push({ n: sys.id, x: +sys.x.toFixed(2), y: +sys.y.toFixed(2) });
+}
+stars.sort((a, b) => a.n.localeCompare(b.n));
+fs.writeFileSync(path.join(OUT, "stars.json"), JSON.stringify(stars.map((s) => [s.n, s.x, s.y])));
 // States the story creates.
 factions.CCS = { name: "Capellan Confederation (Sun-Tzu)", tags: ["MAJOR", "IS", "STORY"], mm: "rgb(111,143,31)" };
 fs.writeFileSync(path.join(OUT, "systems.json"), JSON.stringify(mapSystems));

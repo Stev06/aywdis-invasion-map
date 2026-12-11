@@ -7,7 +7,8 @@ import {
   buildTrackers, steadyViews, worldStory, worldHistoryAt, waveOf, hitsIn as hitsInSteps, frontWorlds, gifFrontRange,
   waveJump, playPress, playLabels, waveLabel, placeTags, feedHeading, sortByDay, clanTally, groupHeld as groupHeldBy, detour as detourAround,
   scaleBar, inFocus, changedHands, gainsBy, journeyLegs, matchCharacters, frameDiff, scatterIndex,
-} from "./model.js?v=57";
+  jumpNet, jumpPath, planRoute,
+} from "./model.js?v=58";
 const $ = (id) => document.getElementById(id);
 
 // ---------- Colours & names (follow the thread's fan maps where possible) ----------
@@ -372,6 +373,7 @@ const lit = (i) => inFocus(areaOwner(i), focus, legendGroup);
 // Pick a power (or null for everyone), and bring its worlds into view.
 function setFocus(f) {
   if (f && comparing()) setCompare(null);
+  if (f && route.on) setRoute(false);
   focus = f;
   rebuildSpot();
   baseDirty = true;
@@ -400,6 +402,7 @@ function compareDefault() {
 const compareOption = (si) => `${stepLabel(si)}${si >= 0 && waves.some((w) => w.a === si + 1) ? ` · before ${steps[si + 1].wave}` : ""}`;
 function setCompare(from) {
   if (from !== null && focus) setFocus(null);
+  if (from !== null && route.on) setRoute(false);
   compareFrom = from === null ? null : Math.max(-1, Math.min(limit - 1, from));
   $("compareBar").hidden = !comparing();
   $("compareBtn").setAttribute("aria-pressed", comparing());
@@ -484,8 +487,7 @@ function visibleArea() {
   }
   return { l: (oob ? oob.right : 0) + 12, r: (sit ? sit.left : W) - 12, t: top + 12, b: tape - 12 };
 }
-function frame(x0, y0, x1, y1) {
-  const a = visibleArea();
+function frame(x0, y0, x1, y1, a = visibleArea()) {
   const k = Math.min((a.r - a.l) / (x1 - x0), (a.b - a.t) / (y1 - y0));
   const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
   return { k, cx: mx - ((a.l + a.r) / 2 - W / 2) / k, cy: my + ((a.t + a.b) / 2 - H / 2) / k };
@@ -652,6 +654,7 @@ function drawBase(now) {
     }
   }
   if (spot) drawSpot(k);
+  if (routeShown()) drawRoute(bctx);
   drawLabels(vis, r, markR);
 }
 
@@ -739,7 +742,7 @@ function keyRadius(kw, sc) {
   return st.o * sc + (kw.capital === "regional" ? 5 : 1);
 }
 // When each kind of world gets a name (zoom level k)
-const LABEL_FROM = { tracker: 0.5, major: 0.5, event: 1.0, minor: 0.8, regional: 1.0, rare: 1.25, critical: 1.4, useful: 1.55, other: 1.7 };
+const LABEL_FROM = { tracker: 0.5, route: 0.5, major: 0.5, event: 1.0, minor: 0.8, regional: 1.0, rare: 1.25, critical: 1.4, useful: 1.55, other: 1.7 };
 const labelFont = (k) => Math.round(Math.max(11, Math.min(15, 10 + k * 0.6)) * mapScale());
 
 // Where each shown character is now, with the box of their name tag. A tag that would
@@ -820,23 +823,28 @@ function drawLabels(vis, dotR, markR) {
   if (cur >= 0) for (const ev of steps[cur].events) if (ev.i !== undefined) evNow.add(ev.i);
   const spots = trackerSpots();
   const at = new Set(spots.map((sp) => sp.i));
-  const radius = (i) => (at.has(i) || i === pinned ? Math.max(14, markR.get(i) || 0) : evNow.has(i) ? Math.max(11, markR.get(i) || 0) : markR.get(i) || dotR + 1);
+  const onRoute = routeShown() ? route.nodes : new Map(); // star -> the radius drawn on it
+  const radius = (i) => (onRoute.has(i) ? Math.max(onRoute.get(i), at.has(i) ? 14 : 0, markR.get(i) || 0) : at.has(i) || i === pinned ? Math.max(14, markR.get(i) || 0) : evNow.has(i) ? Math.max(11, markR.get(i) || 0) : markR.get(i) || dotR + 1);
   // Names don't hide under the panels; they flip to the open side instead.
   if (!exporting) for (const b of uiRects) add(b);
-  const marked = (i) => at.has(i) || i === pinned || evNow.has(i) || markR.has(i);
+  const marked = (i) => onRoute.has(i) || at.has(i) || i === pinned || evNow.has(i) || markR.has(i);
   for (const [i, x, y] of vis) { const m = radius(i); add([x - m, y - m, x + m, y + m], marked(i) ? hard : soft); }
   for (const sp of spots) add(sp.pill);
+  // Stars on the route that the map doesn't otherwise show.
+  const bare = [...onRoute.keys()].filter((i) => !onMap(i)).map((i) => [i, ...toScreen(nodeX(i), nodeY(i))]);
+  for (const [i, x, y] of bare) { const m = radius(i); add([x - m, y - m, x + m, y + m]); }
 
   // Who gets a name, most important first.
   const kindOf = (i) => {
     if (at.has(i)) return "tracker";
+    if (onRoute.has(i)) return "route";
     const kw = showKeys ? keyOf.get(i) : null;
     if (kw?.capital === "major") return "major";
     if (evNow.has(i)) return "event";
     if (kw) return kw.capital || kw.tier || "other";
     return "other";
   };
-  const rank = { tracker: -1, major: 0, event: 1, minor: 2, regional: 3, rare: 4, critical: 5, useful: 6, other: 7 };
+  const rank = { tracker: -1, route: -0.5, major: 0, event: 1, minor: 2, regional: 3, rare: 4, critical: 5, useful: 6, other: 7 };
   const list = [];
   const quick = !exporting && busy();
   for (const v of vis) {
@@ -846,6 +854,7 @@ function drawLabels(vis, dotR, markR) {
     if (quick && rank[kind] > 3) continue;
     list.push([rank[kind], kind, ...v]);
   }
+  if (k >= LABEL_FROM.other && !quick) for (const v of bare) list.push([rank.other, "star", ...v]);
   list.sort((a, b) => a[0] - b[0]);
 
   const fs = labelFont(k);
@@ -856,7 +865,7 @@ function drawLabels(vis, dotR, markR) {
     const big = rk <= 3;
     const size = kind === "major" ? fs + 2 : big ? fs + 1 : fs;
     const font = `${big || kind === "rare" ? 700 : 600} ${size}px ${MAP_FONT}`;
-    const label = disp(systems[i].n);
+    const label = nodeName(i);
     const w = textWidth(bctx, font, label), h = size + 2;
     bctx.font = font;
     const m = radius(i), gap = 3;
@@ -874,7 +883,7 @@ function drawLabels(vis, dotR, markR) {
       bctx.lineWidth = 3.5;
       bctx.strokeStyle = "rgba(4,6,10,0.85)";
       bctx.strokeText(label, lx, ty);
-      bctx.fillStyle = kind === "major" || big && kind !== "event" ? "#ffe9a8" : kind === "event" || kind === "tracker" ? "#ffffff" : rk <= 6 ? "#f3f0e4" : "rgba(255,255,255,0.86)";
+      bctx.fillStyle = kind === "major" || big && kind !== "event" && kind !== "route" ? "#ffe9a8" : kind === "event" || kind === "route" || kind === "tracker" ? "#ffffff" : rk <= 6 ? "#f3f0e4" : "rgba(255,255,255,0.86)";
       bctx.fillText(label, lx, ty);
       break;
     }
@@ -1165,6 +1174,7 @@ function setStep(next, { animate = true } = {}) {
   renderPanels();
   renderFollow();
   followCamera();
+  if (route.on) planStops(); // worlds can appear or change hands
 }
 
 // ---------- Panels ----------
@@ -1293,12 +1303,12 @@ function renderPanels() {
     // move there was; the place links fly there, the chapter links jump to that chapter.
     let hist = "";
     if (open) {
-      const j = journeyLegs(path, SX, SY);
-      const total = `<p class="hist-total">${j.legs.length} stop${j.legs.length === 1 ? "" : "s"} · ${j.worlds} world${j.worlds === 1 ? "" : "s"} · ${lyText(j.ly)} travelled, about ${jumpText(j.jumps)}</p>`;
+      const j = journeyLegs(path, moveLength);
+      const total = `<p class="hist-total">${j.legs.length} stop${j.legs.length === 1 ? "" : "s"} · ${j.worlds} world${j.worlds === 1 ? "" : "s"} · ${lyText(j.ly)} ${j.jumps !== null ? `travelled, at least ${jumpText(j.jumps)}` : `in straight lines${route.state === "loading" ? ", counting jumps…" : ""}`}</p>`;
       hist = `<div class="track-hist" id="${hid}">${total}<ol>${j.legs.map((m, n) => {
         const w = disp(systems[m.i].n);
         const ch = m.step < 0 ? `<span class="hist-ch">Start</span>` : `<button type="button" class="hist-ch" data-step="${m.step}" title="Go to ${esc(stepName(m.step))}">${esc(chShort(m.step))}</button>`;
-        const leg = n === 0 ? "" : m.ly ? ` · ${lyText(m.ly)}, ${jumpText(m.jumps)}` : " · same world";
+        const leg = n === 0 ? "" : m.ly ? ` · ${lyText(m.ly)}${m.jumps !== null ? `, ${jumpText(m.jumps)}` : ""}` : " · same world";
         return `<li>${ch}<button type="button" class="hist-world" data-i="${m.i}" title="Show ${esc(w)} on the map">${esc(w)}</button><span class="hist-meta">${fmtDate(m.date)}${leg}</span>${m.note ? `<span class="hist-note">${esc(m.note)}</span>` : ""}</li>`;
       }).reverse().join("")}</ol></div>`;
     }
@@ -1639,7 +1649,7 @@ const endPointer = (e) => {
     // A click or tap on a world pins its card; on empty space it closes the card.
     if (!moved && e.type === "pointerup") {
       const i = nearestWorld(e.clientX, e.clientY, e.pointerType === "mouse" ? 12 : 22);
-      if (i >= 0) { openCard(i); tip.hidden = true; } else { closeCard(); if (e.pointerType !== "mouse") hideTip(); }
+      if (i >= 0) { if (route.on) addStop(i); else openCard(i); tip.hidden = true; } else { closeCard(); if (e.pointerType !== "mouse") hideTip(); }
     }
     drag = null;
     canvas.classList.remove("dragging");
@@ -1679,7 +1689,7 @@ function updateHover(sx, sy, tap = false) {
     ${kw ? `<div class="k">${KEY_ICON(kw)}<span>${esc(keyText(kw))}${kw.note ? ` · ${esc(kw.note)}` : ""}</span></div>` : ""}
     ${visitLines(i, "k")}
     ${hist.length ? `<ul>${hist.slice(-4).map((h) => `<li><b>${esc(stepName(h.step))}</b> · ${fmtDate(h.ev.date)}<br>${evText(h.ev)}</li>`).join("")}</ul>` : ""}
-    <div class="hint">Click for the full history</div>`;
+    <div class="hint">${route.on ? "Click to add to the route" : "Click for the full history"}</div>`;
   tip.hidden = false;
   const tw = tip.offsetWidth, th = tip.offsetHeight;
   let x = sx + 14, y = sy + 14;
@@ -1790,7 +1800,8 @@ function renderCard() {
   }).join("");
   h += `</ol>`;
   if (!hist.length) h += `<p class="wc-none">No fighting here so far.</p>`;
-  h += `<button type="button" class="mini-btn" id="wcGo">Show on map</button>`;
+  h += `<div class="wc-acts"><button type="button" class="mini-btn" id="wcGo">Show on map</button>`;
+  h += `<button type="button" class="mini-btn" id="wcRoute">${route.stops.length ? "Add to route" : "Route from here"}</button></div>`;
   keepFocus($("wcBody"), () => { $("wcBody").innerHTML = h; });
 }
 $("wcClose").onclick = closeCard;
@@ -1798,6 +1809,7 @@ $("wcBody").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
   if (b.id === "wcGo") focusWorld(pinned);
+  else if (b.id === "wcRoute") { const i = pinned; setRoute(true); addStop(i); }
   else if (b.dataset.s !== undefined) { stopPlay(); setStep(+b.dataset.s); }
 });
 
@@ -1885,6 +1897,210 @@ function setSearchOpen(open) {
   if (open) searchIn.focus();
 }
 $("searchToggle").onclick = () => setSearchOpen(!$("search").classList.contains("open"));
+
+// ---------- Route planner ----------
+// Stops picked by name or by clicking worlds, joined by the fewest jumps of 30 ly or less from star
+// to star (jumpPath in model.js). Besides the worlds on the map it can use every other star MegaMek
+// has (data/stars.json: empty, abandoned and far-off systems), fetched when the planner, or a
+// character's list of places (which counts jumps the same way), first opens.
+// Stars are numbered worlds first (0 to N-1), then the extra ones.
+const route = { on: false, stops: [], plan: null, nodes: new Map(), stars: null, net: null, state: "" };
+const ROUTE_COLOR = "#00e5ff";
+const routeShown = () => route.on && !frozen && route.nodes.size > 0; // timelapses leave it out
+const nodeX = (i) => (i < N ? SX[i] : route.stars[i - N][1]);
+const nodeY = (i) => (i < N ? SY[i] : route.stars[i - N][2]);
+const nodeName = (i) => disp(i < N ? systems[i].n : route.stars[i - N][0]);
+const onMap = (i) => i < N && !HIDDEN.has(owner[i]);
+async function loadStars() {
+  if (route.net || route.state === "loading") return;
+  route.state = "loading";
+  try {
+    const r = await fetch(document.querySelector('meta[name="lazy-data"]').content);
+    if (!r.ok) throw new Error(r.status);
+    route.stars = await r.json();
+    route.net = jumpNet([...SX, ...route.stars.map((s) => s[1])], [...SY, ...route.stars.map((s) => s[2])], JUMP_LY);
+    route.state = "";
+  } catch { route.state = "failed"; }
+  planStops(true);
+  if (openHist.size) keepFocus($("nowWhere"), renderPanels); // the lists of places count jumps too
+}
+// Which stars a route may use. Worlds the story hides are no help to a navigator (and their places
+// are guesses), and between equal routes those with fewer empty stars win.
+const JUMP_RULES = { closed: (i) => i < N && startOwner[i] === "UND", costly: (i) => i >= N || HIDDEN.has(startOwner[i]) };
+// How far a character's move was: the best route's light years and jumps, or the straight line
+// with no jump count until the stars have loaded. Moves never change, so each is worked out once.
+const moves = new Map();
+function moveLength(a, b) {
+  const key = a * N + b;
+  if (route.net && !moves.has(key)) moves.set(key, jumpPath(route.net, a, b, JUMP_RULES));
+  return moves.get(key) || { ly: Math.hypot(SX[a] - SX[b], SY[a] - SY[b]), jumps: null };
+}
+function setRoute(on) {
+  if (on && comparing()) setCompare(null);
+  if (on && focus) setFocus(null);
+  if (on) closeCard();
+  route.on = on;
+  $("routeBar").hidden = !on;
+  $("routeBtn").setAttribute("aria-pressed", on);
+  if (on) {
+    if (narrow() && !$("sitrep").classList.contains("collapsed")) $("sitrepCollapse").onclick(); // room for the map
+    if (route.state === "failed") route.state = "";
+    loadStars();
+  }
+  planStops();
+  refreshUiRects();
+}
+// The same world twice in a row isn't a leg.
+function setStops(stops) {
+  route.stops = stops.filter((i, n) => i !== stops[n - 1]);
+  planStops(true);
+}
+const addStop = (i) => setStops([...route.stops, i]);
+// Works the route out again and shows it; show: also bring it into view.
+function planStops(show = false) {
+  // A stop the story hasn't put on the map yet (after stepping back) is skipped until it has.
+  const stops = route.stops.filter(onMap);
+  route.plan = route.net && stops.length > 1 ? planRoute(route.net, stops, JUMP_RULES) : null;
+  const small = Math.max(4, 4 * mapScale());
+  route.nodes = new Map();
+  for (const l of route.plan?.legs || []) for (const i of l.path || []) route.nodes.set(i, small);
+  for (const i of stops) route.nodes.set(i, 10);
+  renderRoute();
+  baseDirty = true;
+  if (show && route.on) frameRoute();
+}
+// Moves the map only when some of the route is off screen or under the planner.
+function frameRoute() {
+  const pts = [...route.nodes.keys()];
+  if (!pts.length) return;
+  const a = visibleArea(), r = $("routeBar").getBoundingClientRect();
+  if (narrow() && !shortScreen()) a.t = Math.min(r.bottom + 8, a.b - 80); else if (a.r - r.right > 240) a.l = r.right + 12;
+  const pad = 24;
+  const seen = pts.every((i) => { const [x, y] = toScreen(nodeX(i), nodeY(i)); return x >= a.l + pad / 2 && x <= a.r - pad / 2 && y >= a.t + pad / 2 && y <= a.b - pad / 2; });
+  if (seen) return;
+  const xs = pts.map(nodeX), ys = pts.map(nodeY);
+  // Never closer than 60 ly across, so a single stop or a short hop keeps its surroundings.
+  const mid = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  const hw = Math.max(30, (Math.max(...xs) - Math.min(...xs)) / 2), hh = Math.max(30, (Math.max(...ys) - Math.min(...ys)) / 2);
+  stopFollow();
+  const to = frame(mid[0] - hw, mid[1] - hh, mid[0] + hw, mid[1] + hh, { l: a.l + pad, r: a.r - pad, t: a.t + pad, b: a.b - pad });
+  flyTo(pts.length > 1 || to.k < view.k ? to : { ...to, ...centerIn(a, mid, view.k) });
+}
+const centerIn = (a, [x, y], k) => ({ k, cx: x - ((a.l + a.r) / 2 - W / 2) / k, cy: y + ((a.t + a.b) / 2 - H / 2) / k });
+// The route on the map: a line through every star it stops at, a dot for each (hollow where the map
+// shows no world) and a number for each stop picked.
+function drawRoute(c) {
+  c.save();
+  c.lineJoin = c.lineCap = "round";
+  const line = new Path2D();
+  for (const l of route.plan?.legs || []) {
+    if (l.path) l.path.forEach((i, n) => { const p = toScreen(nodeX(i), nodeY(i)); if (n) line.lineTo(...p); else line.moveTo(...p); });
+  }
+  c.strokeStyle = "rgba(0,0,0,.85)"; c.lineWidth = 6.5; c.stroke(line);
+  c.strokeStyle = ROUTE_COLOR; c.lineWidth = 3; c.stroke(line);
+  for (const [i, r] of route.nodes) {
+    const [x, y] = toScreen(nodeX(i), nodeY(i));
+    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
+    c.fillStyle = onMap(i) ? ROUTE_COLOR : "#0b0e13"; c.fill();
+    c.strokeStyle = "#000"; c.lineWidth = 3; c.stroke();
+    if (!onMap(i)) { c.strokeStyle = ROUTE_COLOR; c.lineWidth = 1.6; c.stroke(); }
+  }
+  // A world stopped at twice shows both numbers.
+  const nums = new Map();
+  route.stops.filter(onMap).forEach((i, n) => nums.set(i, [...(nums.get(i) || []), n + 1]));
+  c.font = `700 12px ${MAP_FONT}`;
+  c.textAlign = "center"; c.textBaseline = "middle";
+  for (const [i, ns] of nums) {
+    const [x, y] = toScreen(nodeX(i), nodeY(i)), t = ns.join(" · "), w = Math.max(20, c.measureText(t).width + 10);
+    c.beginPath(); c.roundRect(x - w / 2, y - 10, w, 20, 10);
+    c.fillStyle = "#0b0e13"; c.fill();
+    c.strokeStyle = "#000"; c.lineWidth = 4; c.stroke();
+    c.strokeStyle = ROUTE_COLOR; c.lineWidth = 2; c.stroke();
+    c.fillStyle = "#fff"; c.fillText(t, x, y + 1);
+  }
+  c.restore();
+}
+const legOpen = new Map(); // which legs' jump lists the reader has opened or closed
+function renderRoute() {
+  if (!route.on) return;
+  const { stops, plan } = route;
+  const shown = stops.filter(onMap);
+  $("routeClear").hidden = !stops.length;
+  $("routeSum").innerHTML = route.state === "failed" ? `Couldn't load the star chart. <button type="button" class="mini-btn" id="routeRetry">Try again</button>`
+    : shown.length < 2 ? (shown.length ? "Now pick where to go." : "Type a world's name, or click one on the map, to start.")
+    : !plan ? "Loading the star chart…"
+    : `<b>${jumpText(plan.jumps)}</b> · ${lyText(Math.round(plan.ly))}<span>${lyText(Math.round(plan.direct))} in a straight line</span>`;
+  let leg = 0, num = 0, bare = false;
+  const rows = stops.map((i, n) => {
+    const here = onMap(i);
+    const tools = `${n ? `<button type="button" class="r-btn" data-up="${n}" aria-label="Move ${esc(nodeName(i))} up" title="Move up">↑</button>` : ""}<button type="button" class="r-btn" data-del="${n}" aria-label="Remove ${esc(nodeName(i))}" title="Remove">×</button>`;
+    if (!here) return `<li class="r-stop off"><span class="r-num">–</span><span class="r-name">${esc(nodeName(i))} <em>not on the map yet</em></span>${tools}</li>`;
+    let way = "";
+    if (num && plan) {
+      const l = plan.legs[leg++], key = `${l.from}-${l.to}`;
+      if (!l.path) way = `<li class="r-leg"><p>No way through: no star within one jump</p></li>`;
+      else {
+        const sum = `${jumpText(l.jumps)} · ${lyText(Math.round(l.ly))}`;
+        const via = l.path.slice(1, -1).map((j) => { if (onMap(j)) return esc(nodeName(j)); bare = true; return `<i>◇ ${esc(nodeName(j))}</i>`; });
+        way = via.length ? `<li class="r-leg"><details data-leg="${key}"${(legOpen.get(key) ?? !narrow()) ? " open" : ""}><summary>${sum}</summary><p>via ${via.join(", ")}</p></details></li>` : `<li class="r-leg"><p>${sum}</p></li>`;
+      }
+    }
+    num++;
+    return `${way}<li class="r-stop"><span class="r-num">${num}</span><button type="button" class="r-name" data-go="${i}" title="Show on the map">${swatch(owner[i])}${esc(nodeName(i))}</button>${tools}</li>`;
+  }).join("");
+  keepFocus($("routeStops"), () => { $("routeStops").innerHTML = rows; });
+  $("routeNote").hidden = !bare;
+}
+$("routeStops").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const s = [...route.stops];
+  if (b.dataset.go !== undefined) return focusWorld(+b.dataset.go);
+  if (b.dataset.up !== undefined) { const n = +b.dataset.up; [s[n - 1], s[n]] = [s[n], s[n - 1]]; }
+  else s.splice(+b.dataset.del, 1);
+  setStops(s);
+  if (!$("routeStops").contains(document.activeElement) && !narrow()) $("routeIn").focus({ preventScroll: true });
+});
+// "toggle" doesn't bubble, so listen on the way down.
+$("routeStops").addEventListener("toggle", (e) => { if (e.target.isConnected) legOpen.set(e.target.dataset.leg, e.target.open); }, true);
+$("routeSum").addEventListener("click", (e) => { if (e.target.id === "routeRetry") { route.state = ""; loadStars(); renderRoute(); } });
+$("routeClear").onclick = () => { setStops([]); if (!narrow()) $("routeIn").focus({ preventScroll: true }); };
+$("routeClose").onclick = () => { setRoute(false); $("routeBtn").focus({ preventScroll: true }); };
+$("routeBtn").onclick = () => { setRoute(!route.on); if (route.on) $("routeIn").focus({ preventScroll: true }); };
+$("routeBtn2").onclick = () => { setMenu(false); setRoute(!route.on); };
+// Adding a stop by name: worlds only, with the same matching as Find.
+const routeIn = $("routeIn"), routeList = $("routeList");
+let routeHits = [], routeSel = -1;
+function renderRouteHits() {
+  const open = !!routeIn.value.trim();
+  routeList.hidden = !open;
+  routeIn.setAttribute("aria-expanded", open);
+  routeList.innerHTML = routeHits.length ? routeHits.map((i, n) => `<li role="option" id="rr${n}" data-n="${n}" aria-selected="${n === routeSel}"><span class="nm">${esc(disp(systems[i].n))}</span><span class="ow">${swatch(owner[i])}${esc(short(owner[i]))}</span></li>`).join("") : `<li class="none">No world called that</li>`;
+  if (routeSel >= 0) routeIn.setAttribute("aria-activedescendant", `rr${routeSel}`); else routeIn.removeAttribute("aria-activedescendant");
+}
+function pickRouteHit(n) {
+  if (routeHits[n] === undefined) return;
+  const i = routeHits[n];
+  routeIn.value = ""; routeHits = []; routeSel = -1;
+  renderRouteHits();
+  addStop(i);
+}
+routeIn.addEventListener("input", () => { routeHits = searchWorlds(routeIn.value); routeSel = routeHits.length ? 0 : -1; renderRouteHits(); });
+routeIn.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    if (!routeHits.length) return;
+    routeSel = (routeSel + (e.key === "ArrowDown" ? 1 : routeHits.length - 1)) % routeHits.length;
+    renderRouteHits();
+  } else if (e.key === "Enter") pickRouteHit(routeSel);
+  else if (e.key === "Escape") { if (routeIn.value) { routeIn.value = ""; routeHits = []; renderRouteHits(); } else $("routeClose").onclick(); }
+});
+routeList.addEventListener("pointerdown", (e) => {
+  const li = e.target.closest("li[data-n]");
+  if (li) { e.preventDefault(); pickRouteHit(+li.dataset.n); }
+});
+routeIn.addEventListener("blur", () => setTimeout(() => { routeList.hidden = true; routeIn.setAttribute("aria-expanded", false); }, 120));
+routeIn.addEventListener("focus", () => { if (routeIn.value.trim()) renderRouteHits(); });
 
 // ---------- Save the map as a picture ----------
 // "view": the current view without the panels. "whole": the whole Inner Sphere at a
@@ -2345,6 +2561,7 @@ $("nowWhere").addEventListener("click", (e) => {
   if (h) {
     const id = h.dataset.hist;
     openHist.has(id) ? openHist.delete(id) : openHist.add(id);
+    if (openHist.has(id)) loadStars(); // to count the jumps
     renderPanels();
     document.querySelector(`#nowWhere [data-hist="${CSS.escape(id)}"]`)?.focus();
     return;
@@ -2411,6 +2628,7 @@ window.addEventListener("keydown", (e) => {
   else if (e.key === "Escape" && pinned >= 0) closeCard();
   else if (e.key === "Escape" && focus) setFocus(null);
   else if (e.key === "Escape" && comparing()) setCompare(null);
+  else if (e.key === "Escape" && route.on) setRoute(false);
   else if (e.key === "/" && !narrow()) { e.preventDefault(); searchIn.focus(); }
   else if ((e.key === "ArrowRight" && e.shiftKey) || e.key === "PageDown") jumpWave(1);
   else if ((e.key === "ArrowLeft" && e.shiftKey) || e.key === "PageUp") jumpWave(-1);

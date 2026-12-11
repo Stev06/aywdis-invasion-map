@@ -286,7 +286,10 @@ test("a character's list of places gives dates, distances and totals", async (t)
   const list = page.locator("#hist-katanya");
   await list.waitFor();
   assert.equal(await list.locator("li").count(), stops, "one line per stop");
-  assert.match(await list.locator(".hist-total").innerText(), new RegExp(`^${stops} stops? · \\d+ worlds? · [\\d,]+ ly travelled, about \\d+ jumps?$`, "i"));
+  // The jumps are counted star to star, once the star chart has loaded.
+  await page.waitForFunction(() => /jump/.test(document.querySelector("#hist-katanya .hist-total").textContent) && !/counting/.test(document.querySelector("#hist-katanya .hist-total").textContent));
+  assert.match(await list.locator(".hist-total").innerText(), new RegExp(`^${stops} stops? · \\d+ worlds? · [\\d,]+ ly travelled, at least \\d+ jumps?$`, "i"));
+  assert.equal(await page.evaluate(() => document.activeElement?.dataset?.hist), "katanya", "focus stays on the button when the count arrives");
   // Newest first: the top line is a move (date and distance), the bottom one where they started (date only).
   assert.match(await list.locator("li").first().locator(".hist-meta").innerText(), /^\d+ \w+ \d{4} · ([\d,]+ ly, \d+ jumps?|same world)$/);
   assert.match(await list.locator("li").last().locator(".hist-meta").innerText(), /^\d+ \w+ \d{4}$/);
@@ -321,6 +324,80 @@ test("Compare shows which worlds changed hands since an earlier chapter", async 
   await page.locator("#oobBody button.force", { hasText: "Clan Wolf" }).click();
   assert.ok(await page.locator("#compareBar").isHidden());
   assert.ok(await page.locator("#focusChip").isVisible());
+});
+
+const addStop = async (page, name) => { await page.fill("#routeIn", name); await page.keyboard.press("Enter"); };
+test("Route plans a trip jump by jump and draws it", async (t) => {
+  const page = await open(t, "#81");
+  const asked = () => page.evaluate(() => performance.getEntriesByType("resource").filter((e) => e.name.includes("data/stars.json")).map((e) => e.name));
+  assert.deepEqual(await asked(), [], "the extra stars wait until they're needed");
+  await page.click("#routeBtn");
+  assert.ok(await page.locator("#routeBar").isVisible());
+  await addStop(page, "Tharkad");
+  assert.match(await text(page, "#routeSum"), /pick where to go/);
+  await addStop(page, "Terra");
+  await page.waitForFunction(() => /\d+ jumps/.test(document.getElementById("routeSum").textContent));
+  assert.match((await asked())[0], /\?v=[0-9a-f]{8}$/);
+  // Every jump named: one star fewer on the way than there are jumps.
+  const jumps = parseInt(await text(page, "#routeSum"));
+  const via = await page.locator(".r-leg p").first().innerText();
+  assert.equal(via.split(",").length, jumps - 1, via);
+  assert.ok(jumps > Math.ceil(262 / 30), `${jumps} jumps, more than the straight line divided by 30`);
+  // The line is on the map.
+  const cyan = () => page.evaluate(() => {
+    const c = document.getElementById("map"), { data } = c.getContext("2d").getImageData(0, 0, c.width, c.height);
+    let n = 0;
+    for (let k = 0; k < data.length; k += 4) if (data[k] === 0 && data[k + 1] === 229 && data[k + 2] === 255) n++;
+    return n;
+  });
+  await page.waitForTimeout(1000); // the map glides to the route
+  assert.ok(await cyan() > 300, "the path is drawn");
+  // A third stop, then reorder and remove.
+  await addStop(page, "Luthien");
+  assert.equal(await page.locator(".r-leg").count(), 2);
+  assert.ok(parseInt(await text(page, "#routeSum")) > jumps);
+  await page.click('[data-up="2"]');
+  assert.deepEqual(await page.locator("#routeStops button.r-name").allInnerTexts(), ["THARKAD", "LUTHIEN", "TERRA"]);
+  await page.click('[data-del="1"]');
+  assert.equal(parseInt(await text(page, "#routeSum")), jumps);
+  // Comparing takes over; Route comes back with its stops; Esc closes it.
+  await page.click("#compareBtn");
+  assert.ok(await page.locator("#routeBar").isHidden());
+  await page.click("#routeBtn");
+  assert.ok(await page.locator("#compareBar").isHidden());
+  assert.equal(await page.locator(".r-stop").count(), 2);
+  await page.keyboard.press("Escape");
+  assert.ok(await page.locator("#routeBar").isHidden());
+  assert.equal(await page.locator("#routeBtn").getAttribute("aria-pressed"), "false");
+  await page.waitForTimeout(200);
+  assert.equal(await cyan(), 0, "the path goes with it");
+});
+
+test("clicking worlds on the map adds them to the route, and a world's card can start one", async (t) => {
+  const page = await open(t, "#81");
+  await page.fill("#searchIn", "New Avalon");
+  await page.keyboard.press("Enter");
+  await page.locator("#worldCard").waitFor();
+  assert.equal(await text(page, "#wcRoute"), "ROUTE FROM HERE");
+  await page.click("#wcRoute");
+  assert.ok(await page.locator("#worldCard").isHidden());
+  assert.deepEqual(await page.locator("#routeStops button.r-name").allInnerTexts(), ["NEW AVALON"]);
+  await page.waitForTimeout(1000);
+  // Click around the middle of the map until a world is hit.
+  for (let n = 0; n < 12 && await page.locator(".r-stop").count() < 2; n++) await page.mouse.click(700 + n * 23, 420 + (n % 3) * 31);
+  assert.equal(await page.locator(".r-stop").count(), 2, "a click on a world adds it");
+  assert.ok(await page.locator("#worldCard").isHidden(), "and doesn't open its card");
+});
+
+test("the map buttons stay clear of the sitrep on small laptops", async (t) => {
+  const page = await open(t, "#40");
+  for (const width of [1440, 1280, 1200, 1024, 900]) {
+    await page.setViewportSize({ width, height: 720 });
+    await page.reload();
+    await page.waitForFunction(() => window.mapReady === true);
+    const [ctl, sit] = await page.evaluate(() => [document.querySelector(".mapctl").getBoundingClientRect().right, document.getElementById("sitrep").getBoundingClientRect().left]);
+    assert.ok(ctl <= sit, `at ${width} px the buttons end at ${ctl}, the sitrep starts at ${sit}`);
+  }
 });
 
 // How many times the map canvas is redrawn in 2 seconds with nobody touching it.

@@ -650,18 +650,18 @@ export function gainsBy(idx, toOwn) {
 }
 
 // ---------- A character's journey ----------
-// Their moves in order, each with the distance from the stop before: light years, and jumps of up
-// to jumpLy each (rounded up, so the fewest a straight run could take). Plus the totals and how many
-// different worlds they've been to. path: moves with a world index i, as buildTrackers makes them.
-export function journeyLegs(path, SX, SY, jumpLy = 30) {
+// Their moves in order, each with how far it was from the stop before. measure(a, b) gives a move's
+// {ly, jumps}; jumps is null when they can't be counted (yet), and then so is the total.
+// Plus the totals and how many different worlds they've been to.
+// path: moves with a world index i, as buildTrackers makes them.
+export function journeyLegs(path, measure) {
   let ly = 0, jumps = 0;
   const legs = path.map((m, n) => {
     const p = path[n - 1];
-    const d = p ? Math.hypot(SX[m.i] - SX[p.i], SY[m.i] - SY[p.i]) : 0;
-    const j = d > 0 ? Math.ceil(d / jumpLy - 1e-9) : 0;
-    ly += d;
-    jumps += j;
-    return { ...m, ly: Math.round(d), jumps: j };
+    const d = p && p.i !== m.i ? measure(p.i, m.i) : { ly: 0, jumps: 0 };
+    ly += d.ly;
+    jumps = jumps === null || d.jumps === null ? null : jumps + d.jumps;
+    return { ...m, ly: Math.round(d.ly), jumps: d.jumps };
   });
   return { legs, ly: Math.round(ly), jumps, worlds: new Set(path.map((m) => m.i)).size };
 }
@@ -705,4 +705,68 @@ export function scatterIndex(index, mask, transparent) {
   const out = new Uint8Array(mask.length).fill(transparent);
   for (let p = 0, k = 0; p < mask.length; p++) if (mask[p]) out[p] = index[k++];
   return out;
+}
+
+// ---------- Jump routes ----------
+// Ships jump from star to star, at most 30 light years at a time, so a route has to find a star to
+// stop at for every jump. X, Y: the position of every star.
+// net.from(i) lists the stars one jump from star i, found through a grid of jump-sized squares.
+export function jumpNet(X, Y, range = 30) {
+  const squares = new Map(), key = (a, b) => a * 100003 + b;
+  const sq = (v) => Math.floor(v / range);
+  for (let i = 0; i < X.length; i++) {
+    const k = key(sq(X[i]), sq(Y[i]));
+    if (!squares.has(k)) squares.set(k, []);
+    squares.get(k).push(i);
+  }
+  const dist = (i, j) => Math.hypot(X[i] - X[j], Y[i] - Y[j]);
+  const known = new Map(); // worked out once per star
+  const from = (i) => {
+    if (known.has(i)) return known.get(i);
+    const out = [], a = sq(X[i]), b = sq(Y[i]);
+    for (let da = -1; da <= 1; da++) for (let db = -1; db <= 1; db++) {
+      for (const j of squares.get(key(a + da, b + db)) || []) if (j !== i && dist(i, j) <= range) out.push(j);
+    }
+    known.set(i, out);
+    return out;
+  };
+  return { from, dist };
+}
+// The best route from a to b: the fewest jumps, then the fewest stops at costly(i) stars, then the
+// fewest light years. closed(i) stars can't be passed through (but can be a or b).
+// Works outwards one jump at a time, keeping each star's best way in from the jump before.
+// {path, jumps, ly}, or null if no stars join the two.
+const COSTLY = 1e5; // more than any route's light years
+export function jumpPath(net, a, b, { closed = () => false, costly = () => false } = {}) {
+  if (a === b) return { path: [a], jumps: 0, ly: 0 };
+  const best = new Map([[a, { prev: -1, cost: 0, ly: 0 }]]);
+  let ring = [a];
+  while (ring.length && !best.has(b)) {
+    const next = new Map();
+    for (const i of ring) {
+      const at = best.get(i);
+      for (const j of net.from(i)) {
+        if (best.has(j) || (j !== b && closed(j))) continue;
+        const d = net.dist(i, j), cost = at.cost + d + (j !== b && costly(j) ? COSTLY : 0);
+        if (!next.has(j) || cost < next.get(j).cost) next.set(j, { prev: i, cost, ly: at.ly + d });
+      }
+    }
+    for (const [j, way] of next) best.set(j, way);
+    ring = [...next.keys()];
+  }
+  if (!best.has(b)) return null;
+  const path = [];
+  for (let i = b; i >= 0; i = best.get(i).prev) path.push(i);
+  path.reverse();
+  return { path, jumps: path.length - 1, ly: best.get(b).ly };
+}
+// A trip through several stops: one leg between each pair, and the totals over the legs that work.
+// direct: light years in straight lines from stop to stop. A leg with no way through has path null.
+export function planRoute(net, stops, opts) {
+  const legs = stops.slice(1).map((to, n) => {
+    const from = stops[n];
+    return { from, to, direct: net.dist(from, to), ...(jumpPath(net, from, to, opts) || { path: null, jumps: 0, ly: 0 }) };
+  });
+  const sum = (k) => legs.reduce((t, l) => t + l[k], 0);
+  return { legs, jumps: sum("jumps"), ly: sum("ly"), direct: sum("direct"), broken: legs.some((l) => !l.path) };
 }

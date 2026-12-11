@@ -26,12 +26,14 @@
 <link rel="preload" href="data/factions.json?v=005f4372" as="fetch" crossorigin>
 <link rel="preload" href="data/keystones.json?v=c79e0722" as="fetch" crossorigin>
 <link rel="preload" href="data/chapter-links.json?v=29810e78" as="fetch" crossorigin>
+<!-- Fetched only when the Route planner or a character's list of places is first opened. -->
+<meta name="lazy-data" content="data/stars.json?v=6e777845">
 <link rel="preload" href="fonts/jetbrains-mono-400to700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-600-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="model.js?v=57">
+<link rel="modulepreload" href="model.js?v=58">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="style.css?v=59">
+<link rel="stylesheet" href="style.css?v=60">
 <script>
   // The map has its own pinch zoom; stop the browser zooming the whole page (iOS Safari ignores user-scalable=no).
   ["gesturestart", "gesturechange"].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
@@ -108,6 +110,7 @@
     <button type="button" class="btn" id="saveView2">Save view</button>
     <button type="button" class="btn" id="gifBtn2" aria-haspopup="dialog">Timelapse</button>
     <button type="button" class="btn" id="compareBtn2" aria-controls="compareBar">Compare</button>
+    <button type="button" class="btn" id="routeBtn2" aria-controls="routeBar">Route</button>
     <button type="button" class="btn" id="gridBtn2" aria-pressed="false">Grid: off</button>
     <button type="button" class="btn" id="readBtn2">Spoiler guard (off)</button>
   </div>
@@ -188,6 +191,7 @@
   </div>
   <button type="button" id="gridBtn" aria-pressed="false" title="Show a grid of 30 light-year squares (one jump each)">Grid</button>
   <button type="button" id="compareBtn" aria-pressed="false" aria-controls="compareBar" title="See which worlds changed hands since an earlier chapter">Compare</button>
+  <button type="button" id="routeBtn" aria-pressed="false" aria-controls="routeBar" title="Plan a trip, jump by jump">Route</button>
 </div>
 <!-- Scale bar: how far that stretch of the map is at the current zoom (app.js sets its width and text). -->
 <div class="ui scalebar" id="scaleBar" aria-hidden="true"><i id="scaleLine"></i><span id="scaleText"></span></div>
@@ -202,6 +206,22 @@
   <div class="compare-sum" id="compareSum" aria-live="polite"></div>
   <div class="compare-list" id="compareList"></div>
 </div>
+<!-- Route planner: stops, and the jumps between them (app.js fills it). -->
+<section class="ui routebar" id="routeBar" aria-labelledby="routeHead" hidden>
+  <div class="route-head">
+    <h2 id="routeHead">Route</h2>
+    <button type="button" class="mini-btn" id="routeClear" hidden>Clear</button>
+    <button type="button" class="r-btn" id="routeClose" aria-label="Close the route planner" title="Close (Esc)">✕</button>
+  </div>
+  <div class="route-add">
+    <input id="routeIn" type="search" placeholder="Add a world" aria-label="Add a world to the route" autocomplete="off" spellcheck="false"
+      role="combobox" aria-expanded="false" aria-controls="routeList" aria-autocomplete="list">
+    <ul class="search-list" id="routeList" role="listbox" aria-label="Worlds" hidden></ul>
+  </div>
+  <div class="route-sum" id="routeSum" aria-live="polite"></div>
+  <ol class="route-stops" id="routeStops"></ol>
+  <p class="route-note" id="routeNote" hidden>◇ a star with no world shown on this map</p>
+</section>
 
 <footer class="ui tape">
   <div class="transport">
@@ -248,6 +268,8 @@
 
   <h3>11 December 2026</h3>
   <ul>
+    <li><b>Route planner.</b> The Route button (in the Menu on phones) plans a trip between two or more worlds. Type their names or click them on the map, and it finds the fewest jumps and draws the path. Each jump goes to a real star 30 light years away or less, so the count is what a ship would need, not the distance divided by 30. Besides the worlds on the map it uses about 2,200 other stars from MegaMek, most of them uninhabited, which is how it can plot a course to the Clan homeworlds.</li>
+    <li><b>Characters' jumps</b> are counted the same way. The light years and jumps in a character's list of places now follow the best route from star to star instead of a straight line, so most of them went up.</li>
     <li><b>Story corrections</b> from memoryofglory.
       <details class="spoil"><summary>Show them (spoilers up to chapter 81)</summary>
       <ul>
@@ -379,6 +401,8 @@
     <dd>Under <b>Tracking</b>, tick a box to show or hide someone, press the crosshair to <b>follow</b> them (the camera stays on them from chapter to chapter until you drag the map or press it again), tap their trail button to switch between <b>Off</b>, <b>Recent</b> (their last few moves) and <b>Full</b> (the whole route), or use <b>All trails</b> to set everyone at once. Open the number to see every place they've been, newest first, with the date of each move and how far it was, under the totals so far. Everyone is listed from the start; people who haven't appeared yet show as "not yet", and their settings apply once they turn up. The first three are listed; "Show more" lists the rest.</dd>
     <dt>Order of battle</dt>
     <dd>How many worlds each power holds, and a key to the map's markers<span class="help-phone"> (on phones, in the Menu)</span>. Click a power to dim everyone else's territory and outline its worlds; click it again, or the name at the top of the map, to see every power.</dd>
+    <dt>Plan a route</dt>
+    <dd>Press <b>Route</b><span class="help-phone"> (in the Menu on phones)</span>, then type worlds or click them on the map, in the order you want to visit them. The map shows the path with the fewest jumps, each one to a star within 30 light years, and the panel lists every star on the way. <b>↑</b> moves a stop up the list and <b>×</b> removes it.</dd>
     <dt>Spoilers</dt>
     <dd>Chapters past where you've read stay locked. Change that with the <b>Spoiler guard</b> button (it shows the last chapter you've read, or "off").</dd>
     <dt>Share</dt>
@@ -436,6 +460,6 @@
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=63"></script>
+<script type="module" src="app.js?v=64"></script>
 </body>
 </html>

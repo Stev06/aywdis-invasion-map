@@ -7,7 +7,7 @@ import {
   boxesMeet, buildTrackers, steadyViews, heldCounts, boxAround, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
   waveOf, hitsIn, frontWorlds, gifFrontRange, waveJump, playPress, playLabels, waveLabel, placeTags, TAG, feedHeading, sortByDay, clanTally,
   groupHeld, detour, scaleBar, SCALE_STEPS, inFocus, changedHands, gainsBy, journeyLegs, matchCharacters,
-  frameDiff, scatterIndex,
+  frameDiff, scatterIndex, jumpNet, jumpPath, planRoute,
 } from "../site/model.js";
 
 test("disp drops an alias in brackets", () => {
@@ -543,13 +543,18 @@ test("changedHands finds worlds with a new holder; gainsBy counts them per holde
 });
 
 test("journeyLegs measures each move and totals the trip", () => {
-  const SX = [0, 30, 30, 100], SY = [0, 0, 40, 40];
+  const way = { "0-1": { ly: 30, jumps: 1 }, "1-2": { ly: 48.4, jumps: 3 }, "2-3": { ly: 70.3, jumps: 4 } };
+  const measure = (a, b) => way[`${a}-${b}`];
   const path = [{ i: 0, note: "a" }, { i: 1 }, { i: 1 }, { i: 2 }, { i: 3 }];
-  const j = journeyLegs(path, SX, SY);
-  assert.deepEqual(j.legs.map((m) => [m.ly, m.jumps]), [[0, 0], [30, 1], [0, 0], [40, 2], [70, 3]], "exactly 30 ly is one jump; a stay is no move");
+  const j = journeyLegs(path, measure);
+  assert.deepEqual(j.legs.map((m) => [m.ly, m.jumps]), [[0, 0], [30, 1], [0, 0], [48, 3], [70, 4]], "a stay is no move, and isn't measured");
   assert.equal(j.legs[0].note, "a", "each stop keeps its move's details");
-  assert.deepEqual([j.ly, j.jumps, j.worlds], [140, 6, 4]);
-  assert.deepEqual(journeyLegs([], SX, SY), { legs: [], ly: 0, jumps: 0, worlds: 0 });
+  assert.deepEqual([j.ly, j.jumps, j.worlds], [149, 8, 4]);
+  // One move whose jumps can't be counted leaves the total uncounted, but not its light years.
+  way["1-2"] = { ly: 48.4, jumps: null };
+  const part = journeyLegs(path, measure);
+  assert.deepEqual([part.ly, part.jumps, part.legs[4].jumps], [149, null, 4]);
+  assert.deepEqual(journeyLegs([], measure), { legs: [], ly: 0, jumps: 0, worlds: 0 });
 });
 
 test("matchCharacters finds a short name or any word of the full name first, then anything containing it", () => {
@@ -585,4 +590,55 @@ test("scatterIndex puts the changed pixels' colours back in place, the rest tran
   const mask = Uint8Array.from([0, 1, 1, 0]);
   assert.deepEqual([...scatterIndex(Uint8Array.from([4, 7]), mask, 255)], [255, 4, 7, 255]);
   assert.deepEqual([...scatterIndex(new Uint8Array(0), Uint8Array.from([0, 0]), 3)], [3, 3]);
+});
+
+test("jumpNet lists every star within one jump, up to exactly 30 ly", () => {
+  const net = jumpNet([0, 30, 30.01, -29, 0], [0, 0, 0, 0, -30]);
+  assert.deepEqual([...net.from(0)].sort(), [1, 3, 4]);
+  assert.deepEqual([...net.from(1)].sort(), [0, 2]);
+});
+
+test("jumpPath goes star to star: a gap with no star in it can't be crossed straight", () => {
+  // 50 ly apart is two jumps as the crow flies, but the only stars between are off to one side.
+  const X = [0, 50, 5, 25, 45], Y = [0, 0, 28, 40, 28];
+  const net = jumpNet(X, Y);
+  const r = jumpPath(net, 0, 1);
+  assert.deepEqual(r.path, [0, 2, 3, 4, 1]);
+  assert.equal(r.jumps, 4);
+  assert.ok(r.ly > 90 && r.ly < 110);
+});
+
+test("jumpPath takes the fewest jumps, then the fewest costly stars, then the shortest way", () => {
+  // 0 to 1 is two jumps through 2 (longer), 3 (shorter) or 4 (shortest, but marked as costly).
+  const X = [0, 40, 20, 20, 20], Y = [0, 0, 20, 10, 0];
+  const net = jumpNet(X, Y);
+  assert.deepEqual(jumpPath(net, 0, 1).path, [0, 4, 1]);
+  assert.deepEqual(jumpPath(net, 0, 1, { costly: (i) => i === 4 }).path, [0, 3, 1]);
+  // Three short hops never beat two long ones.
+  const line = jumpNet([0, 60, 20, 30, 40], [0, 0, 0, 0, 0]);
+  assert.deepEqual(jumpPath(line, 0, 1, { costly: (i) => i === 3 }).path, [0, 3, 1]);
+});
+
+test("jumpPath keeps out of closed stars, except as the place you're going to or from", () => {
+  const net = jumpNet([0, 40, 20, 20], [0, 0, 0, 15]);
+  const closed = (i) => i === 2;
+  assert.deepEqual(jumpPath(net, 0, 1, { closed }).path, [0, 3, 1]);
+  assert.deepEqual(jumpPath(net, 0, 2, { closed }).path, [0, 2]);
+  assert.deepEqual(jumpPath(net, 2, 1, { closed }).path, [2, 1]);
+  assert.equal(jumpPath(jumpNet([0, 100], [0, 0]), 0, 1), null, "nowhere to jump");
+  assert.deepEqual(jumpPath(net, 1, 1), { path: [1], jumps: 0, ly: 0 });
+});
+
+test("planRoute adds up the legs, and says which one has no way through", () => {
+  const net = jumpNet([0, 25, 50, 500], [0, 0, 0, 0]);
+  const r = planRoute(net, [0, 2, 1]);
+  assert.deepEqual(r.legs.map((l) => [l.from, l.to, l.jumps]), [[0, 2, 2], [2, 1, 1]]);
+  assert.equal(r.jumps, 3);
+  assert.equal(Math.round(r.ly), 75);
+  assert.equal(Math.round(r.direct), 75);
+  assert.equal(r.broken, false);
+  const cut = planRoute(net, [0, 3, 1]);
+  assert.equal(cut.broken, true);
+  assert.deepEqual(cut.legs.map((l) => l.path), [null, null]);
+  assert.deepEqual(planRoute(net, [0]).legs, []);
 });

@@ -20,14 +20,15 @@ Things to know before changing the repo:
 ## Site
 
 - [index.html](https://raw.githubusercontent.com/Stev06/aywdis-invasion-map/main/site/index.html): the page, the help and about dialogs, and the changelog
-- [app.js](https://raw.githubusercontent.com/Stev06/aywdis-invasion-map/main/site/app.js): canvas drawing, panels, timeline, search, saving pictures and timelapse GIFs
-- [model.js](https://raw.githubusercontent.com/Stev06/aywdis-invasion-map/main/site/model.js): who holds each world after each chapter, territory geometry, search matching, camera framing and other logic with no DOM
+- [app.js](https://raw.githubusercontent.com/Stev06/aywdis-invasion-map/main/site/app.js): canvas drawing, panels, timeline, search, the Route planner, saving pictures and timelapse GIFs
+- [model.js](https://raw.githubusercontent.com/Stev06/aywdis-invasion-map/main/site/model.js): who holds each world after each chapter, territory geometry, search matching, jump routes (`jumpNet`, `jumpPath`, `planRoute`), camera framing and other logic with no DOM
 - [style.css](https://raw.githubusercontent.com/Stev06/aywdis-invasion-map/main/site/style.css): the look, with the phone layouts under `@media (max-width: 820px), (max-height: 500px)`
 
 ## Data
 
 - [timeline.json](https://raw.githubusercontent.com/Stev06/aywdis-invasion-map/main/site/data/timeline.json): the chapters with their waves, plot points, worlds that changed hands, and the tracked characters' moves
 - [systems.json](https://raw.githubusercontent.com/Stev06/aywdis-invasion-map/main/site/data/systems.json): the 2,207 star systems on the map, with positions and owners at the start
+- [stars.json](https://raw.githubusercontent.com/Stev06/aywdis-invasion-map/main/site/data/stars.json): 2,217 more stars, not shown on the map, that ships can jump through: `[name, x, y]`. Used by the Route planner and the jump counts in a character's list of places, and loaded only when one of them is opened
 - [factions.json](https://raw.githubusercontent.com/Stev06/aywdis-invasion-map/main/site/data/factions.json): faction codes (`CW` Clan Wolf, `FC` Federated Commonwealth, ...), names and tags
 - [keystones.json](https://raw.githubusercontent.com/Stev06/aywdis-invasion-map/main/site/data/keystones.json): capitals and important industrial worlds
 - [chapter-links.json](https://raw.githubusercontent.com/Stev06/aywdis-invasion-map/main/site/data/chapter-links.json): where to read each chapter on AO3 and SpaceBattles
@@ -44,7 +45,7 @@ Things to know before changing the repo:
 - [serve.mjs](https://raw.githubusercontent.com/Stev06/aywdis-invasion-map/main/tools/serve.mjs): local preview server, `node tools/serve.mjs`, then http://localhost:8642
 - [check-data.mjs](https://raw.githubusercontent.com/Stev06/aywdis-invasion-map/main/tools/check-data.mjs): checks `timeline.json` for mistakes
 - [stamp-data.mjs](https://raw.githubusercontent.com/Stev06/aywdis-invasion-map/main/tools/stamp-data.mjs): stamps the data links in `index.html` with a hash of each file
-- [build-data.mjs](https://raw.githubusercontent.com/Stev06/aywdis-invasion-map/main/tools/build-data.mjs): rebuilds `systems.json`, `factions.json` and `canon-events.json` from MegaMek data and adds the story's own worlds
+- [build-data.mjs](https://raw.githubusercontent.com/Stev06/aywdis-invasion-map/main/tools/build-data.mjs): rebuilds `systems.json`, `stars.json`, `factions.json` and `canon-events.json` from MegaMek data and adds the story's own worlds
 
 ## Optional
 

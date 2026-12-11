@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import {
   HIDDEN, nameIndex, computeTimeline, keystoneEntries, keysAt, chapterNum, limitIndex, stepForHash, buildGeometry,
-  areaOwnerOf, chainLines, cellBounds, batchCells, fmtDate, disp, buildTrackers, worldStory,
+  areaOwnerOf, chainLines, cellBounds, batchCells, fmtDate, disp, buildTrackers, worldStory, jumpNet, jumpPath,
 } from "../site/model.js";
 
 const read = (f) => JSON.parse(fs.readFileSync(new URL(`../site/data/${f}`, import.meta.url), "utf8"));
@@ -246,4 +246,35 @@ test("a drawn world always has an area (nothing shows as a dot on empty space)",
   ownersByStep.forEach((o, s) => {
     for (let i = 0; i < N; i++) if (!HIDDEN.has(o[i])) assert.ok(active[i] && cells[i].px.length, `${systems[i].n} at step ${s - 1}`);
   });
+});
+
+// ---------- Route planner ----------
+const stars = read("stars.json");
+const net = jumpNet([...SX, ...stars.map((s) => s[1])], [...SY, ...stars.map((s) => s[2])]);
+
+test("the extra stars are all placed and none repeats a world on the map", () => {
+  const names = new Set(systems.map((s) => s.n));
+  assert.ok(stars.length > 2000, `${stars.length} stars`);
+  assert.deepEqual(stars.filter(([n, x, y]) => !n || !Number.isFinite(x) || !Number.isFinite(y) || names.has(n)), []);
+});
+
+test("every world on the map can be reached by jumps, the Clan homeworlds included", () => {
+  const seen = new Set([idx("Terra")]);
+  for (const a of seen) for (const b of net.from(a)) seen.add(b);
+  assert.deepEqual(systems.filter((s, i) => !seen.has(i)).map((s) => s.n), []);
+});
+
+test("routes are real: every jump is 30 ly or less, and no route beats the straight line", () => {
+  const at = (i) => (i < N ? [SX[i], SY[i]] : stars[i - N].slice(1));
+  for (const [a, b] of [["Terra", "Tharkad"], ["Tharkad", "New Avalon"], ["Luthien", "Sian"], ["Icar", "Terra"], ["Terra", "Strana Mechty"], ["Terra", "Alphard (MH)"]]) {
+    const [i, j] = [idx(a), idx(b)], r = jumpPath(net, i, j);
+    assert.equal(r.path[0], i); assert.equal(r.path.at(-1), j);
+    assert.equal(r.jumps, r.path.length - 1);
+    for (let n = 1; n < r.path.length; n++) {
+      const [p, q] = [at(r.path[n - 1]), at(r.path[n])], d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+      assert.ok(d > 0 && d <= 30, `${a} to ${b}: a jump of ${d.toFixed(2)} ly`);
+    }
+    const straight = Math.hypot(SX[i] - SX[j], SY[i] - SY[j]);
+    assert.ok(r.jumps >= Math.ceil(straight / 30) && r.ly >= straight, `${a} to ${b}: ${r.jumps} jumps`);
+  }
 });

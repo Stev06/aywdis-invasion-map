@@ -8,7 +8,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as model from "../site/model.js";
-import { dataStamp, PRELOAD } from "../tools/stamp-data.mjs";
+import { dataStamp, PRELOAD, LAZY } from "../tools/stamp-data.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const site = (f) => path.join(ROOT, "site", f);
@@ -67,8 +67,14 @@ test("index.html preloads exactly the data files app.js loads", () => {
 test("each data file's link is stamped with its current contents", () => {
   // Without a stamp that changes with the file, a browser can mix a new page with old data
   // for up to 10 minutes after a deploy (GitHub Pages lets it keep files that long).
-  const stale = [...html.matchAll(PRELOAD)].filter(([, f, v]) => v !== dataStamp(f)).map(([, f, v]) => `${f}?v=${v ?? ""} (now ${dataStamp(f)})`);
+  const stale = [...html.matchAll(PRELOAD), ...html.matchAll(LAZY)].filter(([, f, v]) => v !== dataStamp(f)).map(([, f, v]) => `${f}?v=${v ?? ""} (now ${dataStamp(f)})`);
   assert.deepEqual(stale, [], "run: node tools/stamp-data.mjs");
+});
+
+test("the stars for the Route planner are fetched from their stamped address, and only there", () => {
+  assert.deepEqual([...html.matchAll(LAZY)].map((m) => m[1]), ["data/stars.json"]);
+  assert.ok(app.includes('querySelector(\'meta[name="lazy-data"]\')'), "app.js reads the address from index.html");
+  assert.ok(!app.includes("data/stars.json\""), "no unstamped address in app.js");
 });
 
 test("local files index.html links to exist", () => {
