@@ -484,6 +484,28 @@ test("a chapter link wins over the saved place, and only looking doesn't replace
   assert.equal(await text(page, "#nowStep"), "CH 41");
 });
 
+test("Reset in Help forgets the place and settings but keeps the spoiler guard", async (t) => {
+  const page = await open(t, "#40");
+  await page.evaluate(() => localStorage.setItem("aywdis.readTo", "50"));
+  await page.keyboard.press("ArrowRight");
+  await page.locator("#nowWhere [data-trail]").nth(1).click();
+  await page.click('[data-scope="all"]');
+  await page.click("#helpBtn");
+  await page.click('#helpNav [data-page="save"]');
+  const reset = page.locator("#resetBtn");
+  await reset.click();
+  assert.match(await reset.innerText(), /again/i, "asks first");
+  await page.focus("#helpNext");
+  assert.match(await reset.innerText(), /reset the map/i, "and takes it back");
+  assert.equal((await savedPlace(page)).ch, 41);
+  await reset.click();
+  await Promise.all([page.waitForEvent("load"), reset.click()]);
+  await page.waitForFunction(() => window.mapReady === true);
+  assert.equal(await text(page, "#nowStep"), `CH ${LAST}`);
+  assert.ok(await page.locator("#help").isHidden());
+  assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("aywdis.") && localStorage.getItem(k) !== "0").sort()), ["aywdis.helpSeen", "aywdis.readTo"], "only the grid, written as off");
+});
+
 test("on a phone the map comes back to the same place, with the sitrep folded", async (t) => {
   const page = await open(t, "", { phone: true });
   await page.click("#sitrepNub");

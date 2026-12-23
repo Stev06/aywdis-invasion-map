@@ -453,6 +453,8 @@ dialog.help.touring::backdrop { background: none; }
 .hp-tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 22px; margin: 16px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line2); color: #b9c1cc; font-size: 12.5px; }
 .hp-tips dt { font: 700 14px/1.35 var(--display); color: #fff; }
 .hp-tips dd { margin: 0; }
+.hp-reset { display: block; margin-top: 8px; }
+.hp-reset.sure { border-color: var(--accent); color: var(--accent); }
 .hp-five .hp-keys { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .hp-three .hp-keys { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .hp-trails { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }

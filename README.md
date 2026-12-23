@@ -144,6 +144,8 @@ Everything is in `localStorage`, so it stays on one browser. The plain address o
 
 Compare, a highlighted power and an open world card aren't kept, so the map never opens dimmed.
 
+**Reset the map**, in Help under "Save and share", removes every `aywdis.` key except `aywdis.readTo` and `aywdis.helpSeen`, so a new key is covered as long as it has that prefix.
+
 ## Help
 
 The Help button (in the Menu on phones) opens the `#help` dialog in `index.html`. It has two parts:

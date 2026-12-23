@@ -2696,6 +2696,18 @@ $("tourManual").onclick = openManual;
 $("tourClose").onclick = $("helpClose").onclick = () => help.close();
 $("helpNav").onclick = (e) => { const b = e.target.closest("[data-page]"); if (b) showHelp(b.dataset.page); };
 $("helpAll").onclick = () => helpList(true);
+// Reset forgets everything saved except how far the reader has read and that Help has been seen,
+// then loads the plain address. The first press asks; leaving the button takes the question back.
+const KEEP_ON_RESET = [READ_KEY, HELP_KEY];
+const askReset = (on) => { $("resetBtn").classList.toggle("sure", on); $("resetBtn").textContent = on ? "Press again to reset" : "Reset the map"; };
+$("resetBtn").onblur = () => askReset(false);
+$("resetBtn").onclick = () => {
+  if (!$("resetBtn").classList.contains("sure")) { $("resetBtn").focus(); return askReset(true); } // Safari doesn't focus a pressed button
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith("aywdis.") && !KEEP_ON_RESET.includes(k)) localStorage.removeItem(k); } catch { /* nothing was saved */ }
+  placeSaved = null; // or leaving the page would save the place again
+  history.replaceState(null, "", location.pathname);
+  location.reload();
+};
 $("helpPrev").onclick = () => turnPage(-1);
 $("helpNext").onclick = () => turnPage(1);
 help.addEventListener("keydown", (e) => {
