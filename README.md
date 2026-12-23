@@ -133,6 +133,17 @@ Running the script again overwrites `timeline.json`, so once you've edited the t
 
 On a first visit the map asks how far the reader has got and remembers it in the browser. Chapters past that are locked on the timeline, Next and Play stop there, and a link to a later chapter asks before showing it. The Spoiler guard button in the top bar (in the Menu on phones) changes it; it shows "Spoiler guard (Ch 42)", "(start)" for a reader who hasn't begun, or "(off)" when every chapter is shown.
 
+## What the browser remembers
+
+Everything is in `localStorage`, so it stays on one browser. The plain address opens at `aywdis.place`: the chapter, the camera and the character being followed. It is saved when the chapter changes and when the page is hidden or closed, and only if something moved, so opening a `#40` link and closing it again keeps the reader's own place. A chapter link opens that chapter; with neither, the map opens at the last chapter read. The spoiler guard always wins.
+
+- `aywdis.prefs`: folded side panels (kept apart for windows under 1200px; phones always start with the sitrep folded), the contact log's buttons and whether it's open, and the Important worlds tick
+- `aywdis.routeStops`: the Route planner's stops, by world name
+- `aywdis.trailModes`, `aywdis.hiddenTrackers`, `aywdis.trackOpen`, `aywdis.trackMore`, `aywdis.plotOpen`: the Tracking list and the sitrep's folds
+- the grid, `aywdis.readTo` (spoiler guard) and `aywdis.helpSeen`
+
+Compare, a highlighted power and an open world card aren't kept, so the map never opens dimmed.
+
 ## Help
 
 The Help button (in the Menu on phones) opens the `#help` dialog in `index.html`. It has two parts:

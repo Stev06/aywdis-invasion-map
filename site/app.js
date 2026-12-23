@@ -2,13 +2,13 @@
 // The data and geometry logic lives in model.js (no DOM), which tests/ check under Node.
 import {
   HIDDEN, GEOMETRY, disp, nameIndex, buildWaves, computeTimeline, keystoneEntries, keysAt, chapterNum, chapterAt,
-  limitIndex, stepForHash, buildGeometry, areaOwnerOf, chainLines, cellBounds, batchCells, unionBounds, boxesMeet,
+  limitIndex, stepForHash, readPlace, buildGeometry, areaOwnerOf, chainLines, cellBounds, batchCells, unionBounds, boxesMeet,
   heldCounts as countHeld, boxAround as boxAroundIn, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
   buildTrackers, steadyViews, worldStory, worldHistoryAt, waveOf, hitsIn as hitsInSteps, frontWorlds, gifFrontRange,
   waveJump, playPress, playLabels, waveLabel, placeTags, feedHeading, sortByDay, clanTally, groupHeld as groupHeldBy, detour as detourAround,
   scaleBar, inFocus, changedHands, gainsBy, journeyLegs, matchCharacters, frameDiff, scatterIndex,
   jumpNet, jumpPath, planRoute, stackBoxes,
-} from "./model.js?v=59";
+} from "./model.js?v=60";
 const $ = (id) => document.getElementById(id);
 
 // ---------- Colours & names (follow the thread's fan maps where possible) ----------
@@ -66,7 +66,17 @@ const CAPITAL_ORDER = ["major", "minor", "regional"];
 const keyAll = keystoneEntries(keystones?.worlds, byName, (m) => console.warn(m));
 let keyOf = new Map();
 function refreshKeys(ch) { keyOf = keysAt(keyAll, ch); }
-let showKeys = true;
+
+// Smaller choices, remembered together in the browser: which panels are folded, the contact log's
+// buttons, and the Important worlds tick.
+const PREFS_KEY = "aywdis.prefs";
+let prefs = {};
+try { prefs = JSON.parse(localStorage.getItem(PREFS_KEY)) || {}; } catch { /* use the defaults */ }
+function setPref(name, v) {
+  prefs[name] = v;
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { /* keep for this visit */ }
+}
+let showKeys = prefs.keys !== false;
 
 // Tracked characters (KaTanya, Victor, ...). Each has an id, a name, an optional short
 // label for the map and a colour. Older data with a single "tracker" still works.
@@ -1178,7 +1188,28 @@ function setStep(next, { animate = true } = {}) {
   renderFollow();
   followCamera();
   if (route.on) planStops(); // worlds can appear or change hands
+  savePlace();
 }
+
+// ---------- Where the reader left off ----------
+// The chapter, the camera and who it follows are saved as the chapter changes and when the page is
+// hidden or closed, and the plain address opens there again. Only a change is saved, so opening
+// someone's chapter link and closing it again doesn't lose the reader's own place.
+const PLACE_KEY = "aywdis.place";
+let placeSaved = null; // what was last saved, or the place the page opened at; null until it has opened
+const placeText = () => {
+  const { cx, cy, k } = flight?.to ?? view, round = (n) => +n.toFixed(3);
+  return JSON.stringify({ ch: cur < 0 ? 0 : chNum(cur), view: { cx: round(cx), cy: round(cy), k: round(k) }, follow: following });
+};
+function savePlace() {
+  if (placeSaved === null || frozen) return;
+  const now = placeText();
+  if (now === placeSaved) return;
+  placeSaved = now;
+  try { localStorage.setItem(PLACE_KEY, now); } catch { /* opens at the last chapter read */ }
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) savePlace(); });
+window.addEventListener("pagehide", savePlace);
 
 // ---------- Panels ----------
 // Dates are spelled out: "29 September 3050" (fmtDate, in model.js).
@@ -1228,8 +1259,8 @@ const evColor = (ev) => fcolor(ev.type === "defended" ? ev.from : ev.by);
 const evClan = (ev) => (ev.type === "retaken" ? ev.from : ev.by); // for the by-clan grouping
 const pad2 = (n) => String(n).padStart(2, "0");
 
-let feedScope = "step";
-let feedSort = "date";
+let feedScope = ["step", "wave", "all"].includes(prefs.scope) ? prefs.scope : "step";
+let feedSort = prefs.sort === "clan" ? "clan" : "date";
 
 // Worlds each faction holds (inside the Inner Sphere area), for the order of battle.
 const heldCounts = (own) => countHeld(own, SX, SY, clanSpace, IS_RADIUS);
@@ -1948,7 +1979,7 @@ function setRoute(on) {
   $("routeBar").hidden = !on;
   $("routeBtn").setAttribute("aria-pressed", on);
   if (on) {
-    if (narrow() && !$("sitrep").classList.contains("collapsed")) $("sitrepCollapse").onclick(); // room for the map
+    if (narrow() && !$("sitrep").classList.contains("collapsed")) foldSitrep(true); // room for the map
     if (route.state === "failed") route.state = "";
     loadStars();
   }
@@ -1958,8 +1989,15 @@ function setRoute(on) {
 // The same world twice in a row isn't a leg.
 function setStops(stops) {
   route.stops = stops.filter((i, n) => i !== stops[n - 1]);
+  try { localStorage.setItem(STOPS_KEY, JSON.stringify(route.stops.map((i) => systems[i].n))); } catch { /* keep for this visit */ }
   planStops(true);
 }
+// The stops wait in the planner for the next visit, saved by name.
+const STOPS_KEY = "aywdis.routeStops";
+try {
+  const names = JSON.parse(localStorage.getItem(STOPS_KEY)) || [];
+  route.stops = names.map((n) => systems.findIndex((s) => s.n === n)).filter((i) => i >= 0);
+} catch { /* start empty */ }
 const addStop = (i) => setStops([...route.stops, i]);
 // Works the route out again and shows it; show: also bring it into view.
 function planStops(show = false) {
@@ -2699,9 +2737,10 @@ $("plotList").addEventListener("click", (e) => {
   const li = e.target.closest("li[data-i]");
   if (li) showWorld(+li.dataset.i);
 });
+for (const b of document.querySelectorAll("[data-scope], [data-sort]")) b.classList.toggle("on", b.dataset.scope === feedScope || b.dataset.sort === feedSort);
 document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
-  if (b.dataset.scope) feedScope = b.dataset.scope;
-  if (b.dataset.sort) feedSort = b.dataset.sort;
+  if (b.dataset.scope) setPref("scope", feedScope = b.dataset.scope);
+  if (b.dataset.sort) setPref("sort", feedSort = b.dataset.sort);
   b.parentElement.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
   renderPanels();
 }));
@@ -2711,8 +2750,7 @@ $("oobBody").addEventListener("click", (e) => {
 });
 $("focusChip").onclick = () => setFocus(null);
 $("oobBody").addEventListener("change", (e) => {
-  if (e.target.id === "keysToggle") { showKeys = e.target.checked; baseDirty = true; }
-
+  if (e.target.id === "keysToggle") { setPref("keys", showKeys = e.target.checked); baseDirty = true; }
 });
 $("nowWhere").addEventListener("click", (e) => {
   if (e.target.closest(".track-fold")) {
@@ -2772,7 +2810,9 @@ $("nowWhere").addEventListener("change", (e) => {
 });
 
 // Panels slide off their edge when hidden, leaving a small tab (nub) there to bring them back;
-// the map's labels then use the space.
+// the map's labels then use the space. What the reader folds is remembered, apart for wide windows and
+// for small ones, where both open leave little map. Phones always start with the map clear.
+const panelPref = (id) => (narrow() ? null : `${id}${W < 1200 ? "Small" : "Wide"}`);
 function collapser(btnId, panelId, nubId) {
   const btn = $(btnId), panel = $(panelId), nub = $(nubId);
   const set = (shut, focus) => {
@@ -2783,19 +2823,21 @@ function collapser(btnId, panelId, nubId) {
     baseDirty = true;
     if (focus) (shut ? nub : btn).focus({ preventScroll: true });
   };
-  btn.onclick = (e) => set(!panel.classList.contains("collapsed"), !!e);
-  nub.onclick = () => set(false, true);
+  const pick = (shut) => { set(shut, true); if (panelPref(panelId)) setPref(panelPref(panelId), shut); };
+  btn.onclick = () => pick(!panel.classList.contains("collapsed"));
+  nub.onclick = () => pick(false);
   panel.addEventListener("transitionend", (e) => {
     if (e.target === panel && e.propertyName === "transform") { refreshUiRects(); baseDirty = true; }
   });
+  return set; // folds or opens it without remembering
 }
-collapser("oobCollapse", "oob", "oobNub");
-collapser("sitrepCollapse", "sitrep", "sitrepNub");
+const foldOob = collapser("oobCollapse", "oob", "oobNub");
+const foldSitrep = collapser("sitrepCollapse", "sitrep", "sitrepNub");
 function setLog(open) {
   $("logBody").hidden = !open;
   $("logToggle").setAttribute("aria-expanded", open);
 }
-$("logToggle").onclick = () => { setLog($("logBody").hidden); baseDirty = true; };
+$("logToggle").onclick = () => { setLog($("logBody").hidden); setPref("log", !$("logBody").hidden); baseDirty = true; };
 // Phones: the order of battle opens from the Menu button as an overlay.
 function setMenu(open) {
   $("oob").classList.toggle("open", open);
@@ -2859,20 +2901,23 @@ if (timeline.sample) {
   $("aboutSample").textContent = timeline.note || "This is sample data.";
 }
 resize();
-if (narrow()) setLog(false);
+setLog(prefs.log ?? !narrow());
 buildTrack();
 syncLayout();
-// Opening chapter: a #chapter link, else the last chapter the reader has read.
+// Opening chapter: a #chapter link, else where the reader left off, else the last chapter they've read.
 // First visits ask how far the reader has got, with the map at the start behind the question.
 // A link to a chapter the map doesn't have (#999) opens like a plain link.
 const hashStep = stepForHash(steps, location.hash) ?? -1; // -1: no link, or none we have
+let place = null;
+try { place = readPlace(steps, localStorage.getItem(PLACE_KEY)); } catch { /* none saved */ }
+const leftAt = Math.min(limit, place?.step ?? limit); // the spoiler guard may have been turned down since
 if (readTo === null) {
   setStep(-1, { animate: false });
   openSpoiler({ first: true, want: hashStep >= 0 ? hashStep : null });
 } else if (hashStep > limit) {
   setStep(limit, { animate: false });
   openSpoiler({ want: hashStep });
-} else setStep(hashStep < 0 ? limit : hashStep, { animate: false });
+} else setStep(hashStep < 0 ? leftAt : hashStep, { animate: false });
 // A chapter link opened in a tab that already has the map.
 window.addEventListener("hashchange", () => {
   const si = stepForHash(steps, location.hash);
@@ -2881,10 +2926,19 @@ window.addEventListener("hashchange", () => {
   if (si > limit) { setStep(limit); openSpoiler({ want: si }); } else setStep(si);
 });
 // Phones: the situation report starts folded so the map has room; its header stays to open it.
-if (narrow()) $("sitrepCollapse").onclick();
-// Small laptops and tablets: with both panels open the map is a thin strip, so the order of battle starts folded.
-else if (W < 1200) $("oobCollapse").onclick();
+if (narrow()) foldSitrep(true);
+else {
+  foldSitrep(prefs[panelPref("sitrep")] ?? false);
+  // Small laptops and tablets: with both panels open the map is a thin strip, so the order of battle starts folded.
+  foldOob(prefs[panelPref("oob")] ?? W < 1200);
+}
 Object.assign(view, frame(...frontBounds()));
+// Back where the reader left off (or the page reloaded there): the same camera. A link to another chapter shows its front.
+if (readTo !== null && place && cur === place.step) {
+  if (place.view) Object.assign(view, place.view);
+  if (trackerById.has(place.follow) && isShown(place.follow)) setFollow(place.follow);
+}
+placeSaved = placeText();
 refreshUiRects();
 // Panels that start hidden shouldn't be seen sliding away; animate only from here on.
 requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("ready")));

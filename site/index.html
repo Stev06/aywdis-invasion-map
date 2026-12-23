@@ -31,7 +31,7 @@
 <link rel="preload" href="fonts/jetbrains-mono-400to700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-600-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="model.js?v=59">
+<link rel="modulepreload" href="model.js?v=60">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="style.css?v=61">
 <script>
@@ -265,6 +265,12 @@
 <dialog id="changelog" class="changelog" aria-labelledby="changelogHead">
   <h2 id="changelogHead" tabindex="-1" autofocus>Changelog</h2>
   <p class="help-lead">What has changed since the map went up, newest first.</p>
+
+  <h3>23 December 2026</h3>
+  <ul>
+    <li><b>The map opens where you left it.</b> Coming back to the plain address shows the chapter you were on, with the map in the same spot and still following the same character, instead of the last chapter you've read. A link to a chapter still opens that chapter.</li>
+    <li><b>More of your settings are remembered:</b> folded side panels (not on phones), the contact log's buttons and whether it's open, the Important worlds tick, and the stops in the Route planner. Trails, hidden characters and the grid already were. It's all kept in your browser, so another device starts fresh.</li>
+  </ul>
 
   <h3>11 December 2026</h3>
   <ul>
@@ -541,6 +547,7 @@
         </ol>
         <dl class="hp-tips">
           <div><dt>Send someone a chapter</dt><dd><b>Copy link</b> in the sitrep copies a link that opens the map at the chapter you're on.</dd></div>
+          <div><dt>Come back later</dt><dd>The map opens where you left it, in the same browser.</dd></div>
         </dl>
       </section>
       <section class="hp hp-side" id="help-spoilers" hidden>
@@ -616,6 +623,6 @@
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=65"></script>
+<script type="module" src="app.js?v=66"></script>
 </body>
 </html>

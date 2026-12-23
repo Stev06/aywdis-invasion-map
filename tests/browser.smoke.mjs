@@ -415,6 +415,93 @@ test("Compare shows which worlds changed hands since an earlier chapter", async 
   assert.ok(await page.locator("#focusChip").isVisible());
 });
 
+// The plain address, as from a bookmark (going there from "#40" wouldn't load the page again, so set it and reload).
+async function reopen(page, hash = "") {
+  await page.evaluate((h) => history.replaceState(null, "", `/${h}`), hash);
+  await page.reload();
+  await page.waitForFunction(() => window.mapReady === true);
+}
+const savedPlace = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("aywdis.place")));
+test("the plain address opens where the reader left off, with their settings", async (t) => {
+  const page = await open(t);
+  assert.equal(await text(page, "#nowStep"), `CH ${LAST}`, "with nothing saved, the last chapter read");
+  await page.keyboard.press("Home");
+  for (let n = 0; n < 20; n++) await page.keyboard.press("ArrowRight");
+  const chapter = await text(page, "#nowStep");
+  const trails = () => page.locator("#nowWhere [data-trail]").evaluateAll((els) => els.slice(0, 3).map((e) => e.textContent + e.title));
+  const trail = page.locator("#nowWhere [data-trail]").nth(1);
+  const wasTrail = await trails();
+  await trail.click();
+  const trailsSet = await trails();
+  assert.notDeepEqual(trailsSet, wasTrail);
+  await page.click('[data-scope="all"]');
+  await page.click('[data-sort="clan"]');
+  await page.uncheck("#keysToggle");
+  await page.click("#routeBtn");
+  await page.fill("#routeIn", "Tharkad"); await page.keyboard.press("Enter");
+  await page.click("#routeClose");
+  await page.click("#oobCollapse");
+  await page.click("#zoomIn");
+  await page.waitForTimeout(500);
+  const scale = await text(page, "#scaleText");
+
+  await reopen(page);
+  assert.equal(await text(page, "#nowStep"), chapter);
+  assert.equal(await text(page, "#scaleText"), scale, "same zoom");
+  assert.deepEqual(await trails(), trailsSet);
+  assert.equal(await page.locator("#feedTitle").isVisible(), true);
+  for (const b of ['[data-scope="all"]', '[data-sort="clan"]']) assert.match(await page.locator(b).getAttribute("class"), /\bon\b/);
+  assert.equal(await page.locator(".seg button.on[data-scope]").count(), 1);
+  assert.ok(await page.locator("#oobNub").isVisible(), "the order of battle is still folded");
+  assert.ok(await page.locator("#sitrepNub").isHidden());
+  await page.click("#oobNub");
+  assert.equal(await page.isChecked("#keysToggle"), false);
+  await page.click("#routeBtn");
+  assert.match(await text(page, "#routeStops"), /Tharkad/i);
+  await page.click("#routeClose");
+
+  // Following someone comes back too, and so does the start of the map.
+  await page.locator("#nowWhere [data-follow]").first().click();
+  await page.keyboard.press("Home");
+  await reopen(page);
+  assert.equal(await text(page, "#nowStep"), "START");
+  assert.match(await text(page, "#followText"), /^Following /i);
+});
+
+test("a chapter link wins over the saved place, and only looking doesn't replace it", async (t) => {
+  const page = await open(t);
+  await page.keyboard.press("ArrowLeft");
+  const mine = await savedPlace(page);
+  assert.equal(await text(page, "#nowStep"), `CH ${mine.ch}`);
+  await reopen(page, "#40");
+  assert.equal(await text(page, "#nowStep"), "CH 40");
+  await reopen(page);
+  assert.equal(await text(page, "#nowStep"), `CH ${mine.ch}`);
+  // Moving on from the link does.
+  await reopen(page, "#40");
+  await page.keyboard.press("ArrowRight");
+  await reopen(page);
+  assert.equal(await text(page, "#nowStep"), "CH 41");
+});
+
+test("on a phone the map comes back to the same place, with the sitrep folded", async (t) => {
+  const page = await open(t, "", { phone: true });
+  await page.click("#sitrepNub");
+  await page.click("#prevBtn");
+  const chapter = await text(page, "#nowStep");
+  await reopen(page);
+  assert.equal(await text(page, "#nowStep"), chapter);
+  assert.ok(await page.locator("#sitrepNub").isVisible());
+});
+
+test("the saved place never opens past the spoiler guard", async (t) => {
+  const page = await open(t, "#60");
+  await page.keyboard.press("ArrowRight");
+  await page.addInitScript(() => localStorage.setItem("aywdis.readTo", "42"));
+  await reopen(page);
+  assert.equal(await text(page, "#nowStep"), "CH 42");
+});
+
 const addStop = async (page, name) => { await page.fill("#routeIn", name); await page.keyboard.press("Enter"); };
 test("Route plans a trip jump by jump and draws it", async (t) => {
   const page = await open(t, "#81");

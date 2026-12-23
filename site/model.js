@@ -119,6 +119,22 @@ export function stepForHash(steps, hash) {
   return steps.findIndex((st, si) => chapterNum(steps, si) === n);
 }
 
+// Where the reader left the map, from the text saved in the browser: { step, view, follow }.
+// step is -1 for before the invasion, or null if that chapter isn't on the map any more; view is
+// null unless it's a usable camera. Null when nothing usable was saved.
+export function readPlace(steps, text) {
+  let p;
+  try { p = JSON.parse(text); } catch { return null; }
+  if (!p || typeof p !== "object" || !Number.isFinite(p.ch)) return null;
+  const at = p.ch === 0 ? -1 : steps.findIndex((st, si) => chapterNum(steps, si) === p.ch);
+  const v = p.view, ok = v && [v.cx, v.cy, v.k].every(Number.isFinite) && v.k > 0;
+  return {
+    step: p.ch !== 0 && at < 0 ? null : at,
+    view: ok ? { cx: v.cx, cy: v.cy, k: Math.max(0.15, Math.min(30, v.k)) } : null,
+    follow: typeof p.follow === "string" ? p.follow : null,
+  };
+}
+
 // Tracked characters (KaTanya, Victor, ...): [{id, name, label, color}], and each one's moves in
 // order with the step they happen in (-1 = start): routes, id -> [{i, step, ...move}]. Older data
 // with a single "tracker" still works. A move or plot point names its character with "who" (moves)

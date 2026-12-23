@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  HIDDEN, disp, nameIndex, buildWaves, computeTimeline, keystoneEntries, keysAt, chapterNum, chapterAt, limitIndex,
+  HIDDEN, disp, nameIndex, buildWaves, computeTimeline, keystoneEntries, keysAt, chapterNum, chapterAt, limitIndex, readPlace,
   stepForHash, clip, makeNear, buildGeometry, sharedEdges, worldStory, worldHistoryAt, areaOwnerOf, chainLines, cellBounds, batchCells, unionBounds,
   boxesMeet, buildTrackers, steadyViews, heldCounts, boxAround, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
   waveOf, hitsIn, frontWorlds, gifFrontRange, waveJump, playPress, playLabels, waveLabel, placeTags, TAG, feedHeading, sortByDay, clanTally,
@@ -118,6 +118,18 @@ test("chapter numbers, the spoiler limit and #links", () => {
   assert.equal(stepForHash(steps, "#12"), -1);
   assert.equal(stepForHash(steps, ""), null);
   assert.equal(stepForHash(steps, "#abc"), null);
+});
+
+test("the place a reader left off is read back, and nonsense is ignored", () => {
+  const steps = [{ chapter: 10 }, { chapter: 11 }, { chapter: 13 }];
+  const view = { cx: 5, cy: -20.5, k: 3 };
+  assert.deepEqual(readPlace(steps, JSON.stringify({ ch: 11, view, follow: "kai" })), { step: 1, view, follow: "kai" });
+  assert.equal(readPlace(steps, JSON.stringify({ ch: 0, view })).step, -1, "0 is before the invasion");
+  assert.equal(readPlace(steps, JSON.stringify({ ch: 12, view })).step, null, "a chapter the map doesn't have");
+  assert.equal(readPlace(steps, JSON.stringify({ ch: 10, view: { cx: 1, cy: null, k: 2 } })).view, null);
+  assert.equal(readPlace(steps, JSON.stringify({ ch: 10, view: { ...view, k: 0 } })).view, null);
+  assert.equal(readPlace(steps, JSON.stringify({ ch: 10, view: { ...view, k: 999 } })).view.k, 30, "zoom stays in range");
+  for (const bad of [null, "", "{", "null", "7", "{}", '{"ch":"11"}']) assert.equal(readPlace(steps, bad), null, String(bad));
 });
 
 test("clip keeps the part of a polygon on the near side of a line and tags the cut", () => {
