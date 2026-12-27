@@ -133,6 +133,10 @@ Running the script again overwrites `timeline.json`, so once you've edited the t
 
 On a first visit the map asks how far the reader has got and remembers it in the browser. Chapters past that are locked on the timeline, Next and Play stop there, and a link to a later chapter asks before showing it. The Spoiler guard button in the top bar (in the Menu on phones) changes it; it shows "Spoiler guard (Ch 42)", "(start)" for a reader who hasn't begun, or "(off)" when every chapter is shown.
 
+## Colors
+
+Each power's color is in `COLORS` in `site/model.js`. They follow the thread's fan maps, shifted where two neighbors looked too much alike. `tests/colors.test.mjs` compares every pair of powers that share a border at some point in the story, as normal and as simulated color-blind eyes see them, and fails if a pair is too close. After changing a color, run it, then remake the Help pictures and `og.jpg`.
+
 ## What the browser remembers
 
 Everything is in `localStorage`, so it stays on one browser. The plain address opens at `aywdis.place`: the chapter, the camera and the character being followed. It is saved when the chapter changes and when the page is hidden or closed, and only if something moved, so opening a `#40` link and closing it again keeps the reader's own place. A chapter link opens that chapter; with neither, the map opens at the last chapter read. The spoiler guard always wins.

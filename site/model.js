@@ -1,6 +1,18 @@
 // The map's data and geometry, with no DOM: app.js draws from it, and tests/ check it under Node.
 // Everything here is a plain function of its arguments.
 
+// Each power's colour. Neighbours have to stay apart for colour-blind readers too, which
+// tests/colors.test.mjs checks for every pair that shares a border in the story.
+export const COLORS = {
+  FC: "#f5c518", LA: "#f5c518", FS: "#f5c518",
+  DC: "#e3262b", FWL: "#9b45b2", CC: "#1f8a3c", CCS: "#8fae2e", SIC: "#b5e0b8", FRR: "#55dcfa", CS: "#c3cad6",
+  CW: "#e4a7a9", CJF: "#6ff598", CGB: "#1597e5", CSJ: "#ebebeb", CNC: "#f7ff8a", CSV: "#2f9385",
+  CHH: "#22dcc2", CSR: "#a7c9f5", CSA: "#b52ce8", CDS: "#2e6f8e", CCO: "#8b5a2b", CIH: "#2f2fe8",
+  CB: "#c98a5c", CBS: "#c9605d", CFM: "#d9773a", CCC: "#5d70e0",
+};
+export const PERIPHERY_COLOR = "#949688";
+export const MINOR_COLOR = "#59606f";
+
 // Owners that aren't drawn: undiscovered (a world the story adds later) and abandoned.
 export const HIDDEN = new Set(["UND", "ABN"]);
 

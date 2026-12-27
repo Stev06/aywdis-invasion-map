@@ -1,27 +1,18 @@
 // Clan Invasion Timeline: map + wave timeline. No dependencies.
 // The data and geometry logic lives in model.js (no DOM), which tests/ check under Node.
 import {
-  HIDDEN, GEOMETRY, disp, nameIndex, buildWaves, computeTimeline, keystoneEntries, keysAt, chapterNum, chapterAt,
+  COLORS, PERIPHERY_COLOR, MINOR_COLOR, HIDDEN, GEOMETRY, disp, nameIndex, buildWaves, computeTimeline, keystoneEntries, keysAt, chapterNum, chapterAt,
   limitIndex, stepForHash, readPlace, buildGeometry, areaOwnerOf, chainLines, cellBounds, batchCells, unionBounds, boxesMeet,
   heldCounts as countHeld, clanArrivals, clanCounts, boxAround as boxAroundIn, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
   buildTrackers, steadyViews, worldStory, worldHistoryAt, waveOf, hitsIn as hitsInSteps, frontWorlds, gifFrontRange,
   waveJump, playPress, playLabels, waveLabel, placeTags, feedHeading, sortByDay, clanTally, groupHeld as groupHeldBy, detour as detourAround,
   scaleBar, inFocus, changedHands, gainsBy, journeyLegs, matchCharacters, frameDiff, scatterIndex,
   jumpNet, jumpPath, planRoute, stackBoxes,
-} from "./model.js?v=61";
+} from "./model.js?v=62";
 const $ = (id) => document.getElementById(id);
 
 // ---------- Colours & names (follow the thread's fan maps where possible) ----------
-const COLORS = {
-  FC: "#f5c518", LA: "#f5c518", FS: "#f5c518",
-  DC: "#e3262b", FWL: "#9b45b2", CC: "#1f8a3c", CCS: "#6f8f1f", SIC: "#b5e0b8", FRR: "#7fe9ee", CS: "#c3cad6",
-  CW: "#f4b6c0", CJF: "#9be27c", CGB: "#1597e5", CSJ: "#dedede", CNC: "#fff23a", CSV: "#4ea29f",
-  CHH: "#22dcc2", CSR: "#a7c9f5", CSA: "#b52ce8", CDS: "#2e6f8e", CCO: "#8b5a2b", CIH: "#2f2fe8",
-  CB: "#9c7752", CBS: "#c9605d", CFM: "#d9773a", CCC: "#5d70e0",
-};
 const NAMES = { CCS: "Capellan Confederation (Sun-Tzu)", CDS: "Clan Diamond Shark", CHH: "Clan Hell's Horses", CS: "ComStar", IND: "Independent" };
-const PERIPHERY_COLOR = "#7a7459";
-const MINOR_COLOR = "#59606f";
 const IS_ORDER = ["FC", "DC", "FRR", "FWL", "CC", "CCS", "SIC", "CS"];
 
 const HOLDING_GAP = 2.5;  // light years of empty space between the Clans' pre-invasion Periphery worlds and their neighbours...
@@ -1219,7 +1210,7 @@ const swatch = (c) => `<span class="dot" style="background:${fcolor(c)}"></span>
 const ICON_X = `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="#000" stroke-width="4.5" stroke-linecap="round"/><path d="M3 3l8 8M11 3l-8 8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`;
 const ICON_SHIELD = `<svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><path d="M0-6.2L5.3-3.7 4.6 1.6Q2.8 5.3 0 6.5-2.8 5.3-4.6 1.6L-5.3-3.7Z" fill="#111" stroke="#fff" stroke-width="1.4"/></svg>`;
 const iconRing = (c) => `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="#000" stroke-width="4"/><circle cx="7" cy="7" r="5" fill="none" stroke="${fcolor(c)}" stroke-width="2"/></svg>`;
-const ICON_EARLIER = `<svg width="14" height="14" viewBox="0 0 14 14" opacity=".6" aria-hidden="true"><circle cx="7" cy="7" r="3.5" fill="none" stroke="#000" stroke-width="3"/><circle cx="7" cy="7" r="3.5" fill="none" stroke="#f4b6c0" stroke-width="1.4"/></svg>`;
+const ICON_EARLIER = `<svg width="14" height="14" viewBox="0 0 14 14" opacity=".6" aria-hidden="true"><circle cx="7" cy="7" r="3.5" fill="none" stroke="#000" stroke-width="3"/><circle cx="7" cy="7" r="3.5" fill="none" stroke="#e4a7a9" stroke-width="1.4"/></svg>`;
 const iconDiamond = (color = "#e3262b") => `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1L13 7 7 13 1 7Z" fill="#fff" stroke="#000" stroke-width="1.6"/><circle cx="7" cy="7" r="2.3" fill="${color}"/></svg>`;
 // "Name here 3 May 3050, ..." lines for the tooltip and world card: every character who has been to world i.
 function visitLines(i, cls) {
@@ -1230,7 +1221,7 @@ function visitLines(i, cls) {
 }
 const iconSwords = (c) => `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 12L12 2M12 12L2 2M1 8.5L5.5 13M13 8.5L8.5 13" stroke="#000" stroke-width="4" stroke-linecap="round"/><path d="M2 12L12 2M12 12L2 2M1 8.5L5.5 13M13 8.5L8.5 13" stroke="${fcolor(c)}" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 const ICON_FOLLOW = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg>`;
-const ICON_STRIPES = `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><defs><pattern id="stp" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#e3262b"/><rect width="2.2" height="5" fill="#f4b6c0"/></pattern></defs><rect x="1" y="1" width="12" height="12" fill="url(#stp)" stroke="#f4b6c0" stroke-width="1.2"/></svg>`;
+const ICON_STRIPES = `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><defs><pattern id="stp" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#e3262b"/><rect width="2.2" height="5" fill="#e4a7a9"/></pattern></defs><rect x="1" y="1" width="12" height="12" fill="url(#stp)" stroke="#e4a7a9" stroke-width="1.2"/></svg>`;
 function evIcon(ev) {
   return ev.type === "taken" || ev.type === "transfer" ? iconRing(ev.by) : ev.type === "retaken" ? ICON_X : ev.type === "contested" || ev.type === "raided" ? iconSwords(ev.by) : ICON_SHIELD;
 }
