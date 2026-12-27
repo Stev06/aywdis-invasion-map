@@ -425,6 +425,7 @@ export function unionBounds(b, idx) {
 export const boxesMeet = (a, b) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
 
 // Worlds held per faction (inside the Inner Sphere area, outside Clan space), for the order of battle.
+// Its Clan rows use clanCounts instead.
 export function heldCounts(own, SX, SY, clanSpace, radius) {
   const held = new Map();
   for (let i = 0; i < own.length; i++) {
@@ -433,6 +434,26 @@ export function heldCounts(own, SX, SY, clanSpace, radius) {
     held.set(c, (held.get(c) || 0) + 1);
   }
   return held;
+}
+
+// The first step (index into ownersByStep) at which each Clan holds a world it didn't have before the
+// invasion. holding marks the worlds the Clans started with (from buildGeometry).
+export function clanArrivals(ownersByStep, isClan, holding) {
+  const first = new Map();
+  ownersByStep.forEach((own, s) => own.forEach((c, i) => { if (!holding[i] && !first.has(c) && isClan(c)) first.set(c, s); }));
+  return first;
+}
+// The Clans' worlds after step s: [clan, taken in the invasion and still held, all it holds
+// (homeworlds and the Periphery ones too)], most taken first. A Clan is listed from its first
+// conquest on, even once it has lost them all.
+export function clanCounts(ownersByStep, s, arrivals, holding) {
+  const rows = new Map();
+  for (const [c, at] of arrivals) if (at <= s) rows.set(c, [c, 0, 0]);
+  ownersByStep[s].forEach((c, i) => {
+    const r = rows.get(c);
+    if (r) { r[2]++; if (!holding[i]) r[1]++; }
+  });
+  return [...rows.values()].sort((a, b) => b[1] - a[1] || b[2] - a[2]);
 }
 
 // A box around worlds pts, at least about 260 by 180 light years so a single world keeps its surroundings.

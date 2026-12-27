@@ -386,6 +386,16 @@ test("a character's list of places gives dates, distances and totals", async (t)
   assert.equal(await page.locator("#hist-katanya").count(), 0, "the number closes it again");
 });
 
+test("the Clans' rows give conquests, with all their worlds in brackets", async (t) => {
+  const page = await open(t, "#31");
+  const row = (name) => page.locator("#oobBody button.force", { hasText: name });
+  assert.match(await row("Clan Wolf").innerText(), /47\s*\(66\)/);
+  assert.equal(await row("Clan Burrock").count(), 0, "not listed before its first conquest");
+  assert.match(await row("Draconis Combine").innerText(), /277\s*−56/, "the Inner Sphere's rows keep their change");
+  await page.keyboard.press("Home");
+  assert.equal(await page.locator("#oobBody button.force", { hasText: "Clan " }).count(), 0);
+});
+
 test("Compare shows which worlds changed hands since an earlier chapter", async (t) => {
   const page = await open(t, "#40");
   const before = await mapBrightness(page);

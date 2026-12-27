@@ -3,12 +3,12 @@
 import {
   HIDDEN, GEOMETRY, disp, nameIndex, buildWaves, computeTimeline, keystoneEntries, keysAt, chapterNum, chapterAt,
   limitIndex, stepForHash, readPlace, buildGeometry, areaOwnerOf, chainLines, cellBounds, batchCells, unionBounds, boxesMeet,
-  heldCounts as countHeld, boxAround as boxAroundIn, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
+  heldCounts as countHeld, clanArrivals, clanCounts, boxAround as boxAroundIn, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
   buildTrackers, steadyViews, worldStory, worldHistoryAt, waveOf, hitsIn as hitsInSteps, frontWorlds, gifFrontRange,
   waveJump, playPress, playLabels, waveLabel, placeTags, feedHeading, sortByDay, clanTally, groupHeld as groupHeldBy, detour as detourAround,
   scaleBar, inFocus, changedHands, gainsBy, journeyLegs, matchCharacters, frameDiff, scatterIndex,
   jumpNet, jumpPath, planRoute, stackBoxes,
-} from "./model.js?v=60";
+} from "./model.js?v=61";
 const $ = (id) => document.getElementById(id);
 
 // ---------- Colours & names (follow the thread's fan maps where possible) ----------
@@ -1267,6 +1267,7 @@ const heldCounts = (own) => countHeld(own, SX, SY, clanSpace, IS_RADIUS);
 const groupHeld = (held) => groupHeldBy(held, legendGroup);
 const startHeld = heldCounts(startOwner);
 const startGroups = groupHeld(startHeld);
+const arrivals = clanArrivals(ownersByStep, isClan, holding);
 
 function renderPanels() {
   const st = steps[cur];
@@ -1417,15 +1418,16 @@ function renderPanels() {
   // Order of battle
   const g = groupHeld(heldCounts(owner));
   g.is.sort((a, b) => IS_ORDER.indexOf(a[0]) - IS_ORDER.indexOf(b[0]));
-  g.clan.sort((a, b) => b[1] - a[1]);
-  const force = (key, label, color, n, was, max) => {
-    const d = n - was;
-    return `<button type="button" class="force" data-focus="${key}" aria-pressed="${focus === key}" title="Show only ${esc(label)} on the map"><span>${esc(label)}</span><span class="n">${n}</span><span class="d ${d > 0 ? "up" : d < 0 ? "down" : ""}" title="Change since the invasion began">${d > 0 ? `+${d}` : d < 0 ? `−${-d}` : ""}</span><div class="bar"><i style="width:${Math.max(2, (n / max) * 100)}%;background:${color}"></i></div></button>`;
+  const clans = clanCounts(ownersByStep, cur + 1, arrivals, holding);
+  const change = (d) => `<span class="d ${d > 0 ? "up" : d < 0 ? "down" : ""}" title="Change since the invasion began">${d > 0 ? `+${d}` : d < 0 ? `−${-d}` : ""}</span>`;
+  const force = (key, label, color, n, was, max, aside = change(n - was)) => {
+    return `<button type="button" class="force" data-focus="${key}" aria-pressed="${focus === key}" title="Show only ${esc(label)} on the map"><span>${esc(label)}</span><span class="n">${n}</span>${aside}<div class="bar"><i style="width:${n ? Math.max(2, (n / max) * 100) : 0}%;background:${color}"></i></div></button>`;
   };
   const isMax = Math.max(1, ...g.is.map((x) => x[1]));
-  const clanMax = Math.max(1, ...g.clan.map((x) => x[1]));
+  const clanMax = Math.max(1, ...clans.map((x) => x[1]));
   let ob = `<h3>Inner Sphere · worlds held</h3>` + g.is.map(([c, n]) => force(c, fname(c), fcolor(c), n, startHeld.get(c) || 0, isMax)).join("");
-  ob += `<h3>Clans · worlds held</h3>` + (g.clan.length ? g.clan.map(([c, n]) => force(c, fname(c), fcolor(c), n, startHeld.get(c) || 0, clanMax)).join("") : `<div class="keyrow">None yet</div>`);
+  ob += `<h3 title="Worlds taken in the invasion and still held. In brackets: every world the Clan holds, with its homeworlds and the ones it had before the invasion">Clans · conquests (all worlds)</h3>`
+    + (clans.length ? clans.map(([c, n, all]) => force(c, fname(c), fcolor(c), n, 0, clanMax, `<span class="d" title="All its worlds, with its homeworlds and the ones it had before the invasion">(${all})</span>`)).join("") : `<div class="keyrow">None yet</div>`);
   const otherMax = Math.max(g.periphery, g.other, 1);
   ob += `<h3>Other</h3>` + force("periphery", "Periphery states", PERIPHERY_COLOR, g.periphery, startGroups.periphery, otherMax) + force("other", "Minor & independent", MINOR_COLOR, g.other, startGroups.other, otherMax);
   ob += `<h3>Markers · this chapter</h3>

@@ -31,7 +31,7 @@
 <link rel="preload" href="fonts/jetbrains-mono-400to700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/chakra-petch-600-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="model.js?v=60">
+<link rel="modulepreload" href="model.js?v=61">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="style.css?v=62">
 <script>
@@ -265,6 +265,11 @@
 <dialog id="changelog" class="changelog" aria-labelledby="changelogHead">
   <h2 id="changelogHead" tabindex="-1" autofocus>Changelog</h2>
   <p class="help-lead">What has changed since the map went up, newest first.</p>
+
+  <h3>27 December 2026</h3>
+  <ul>
+    <li><b>Clan worlds are counted more clearly.</b> The order of battle now gives the worlds each Clan has conquered and still holds, then all its worlds in brackets, with its homeworlds and the ones it had before the invasion. Before, one number mixed the conquests with some of the older worlds. A Clan that loses every conquest stays on the list at 0.</li>
+  </ul>
 
   <h3>23 December 2026</h3>
   <ul>
@@ -514,7 +519,7 @@
         <picture><source media="(max-width: 820px), (max-height: 500px)" srcset="help/powers-phone.webp?v=b457547f" width="359" height="320"><img src="help/powers-pc.webp?v=cbadb2f9" width="700" height="318" loading="lazy" alt="The order of battle"></picture>
         <ol class="hp-keys">
           <li><div><strong>A power</strong><span class="help-pc">Click</span><span class="help-phone">Tap</span> it to light up its worlds and dim everyone else's. <span class="help-pc">Click</span><span class="help-phone">Tap</span> it again to see every power.</div></li>
-          <li><div><strong>Worlds held</strong>The number now, and the change since the invasion began.</div></li>
+          <li><div><strong>Worlds held</strong>The number now, and the change since the invasion began. For a Clan, it's the worlds it has conquered and still holds, then all its worlds in brackets, homeworlds included.</div></li>
           <li class="help-pc"><div><strong>On the map</strong>Its worlds are outlined. The name at the top of the map turns this off too.</div></li>
         </ol>
         <dl class="hp-tips">
@@ -625,6 +630,6 @@
   </div>
 </dialog>
 
-<script type="module" src="app.js?v=67"></script>
+<script type="module" src="app.js?v=68"></script>
 </body>
 </html>

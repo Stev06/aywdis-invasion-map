@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {
   HIDDEN, disp, nameIndex, buildWaves, computeTimeline, keystoneEntries, keysAt, chapterNum, chapterAt, limitIndex, readPlace,
   stepForHash, clip, makeNear, buildGeometry, sharedEdges, worldStory, worldHistoryAt, areaOwnerOf, chainLines, cellBounds, batchCells, unionBounds,
-  boxesMeet, buildTrackers, steadyViews, heldCounts, boxAround, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
+  boxesMeet, buildTrackers, steadyViews, heldCounts, clanArrivals, clanCounts, boxAround, fitBox, fmtDate, esc, normS, matchWorlds, hexRgb, blendOver,
   waveOf, hitsIn, frontWorlds, gifFrontRange, waveJump, playPress, playLabels, waveLabel, placeTags, TAG, feedHeading, sortByDay, clanTally,
   groupHeld, detour, scaleBar, SCALE_STEPS, inFocus, changedHands, gainsBy, journeyLegs, matchCharacters,
   frameDiff, scatterIndex, jumpNet, jumpPath, planRoute, stackBoxes,
@@ -281,6 +281,17 @@ test("heldCounts skips hidden owners, Clan space and far worlds", () => {
   const held = heldCounts(own, SX, SY, [0, 0, 0, 0, 0], 1000);
   assert.deepEqual([...held], [["FC", 2], ["CW", 1]]);
   assert.deepEqual([...heldCounts(own, SX, SY, [0, 0, 1, 0, 0], 1000)], [["FC", 2]]);
+});
+
+test("clanCounts splits conquests from all a Clan's worlds, and keeps Clans that lost theirs", () => {
+  // World 0 is a homeworld, 1 a Periphery world held from the start; 2 to 4 are the Inner Sphere's.
+  const holding = [1, 1, 0, 0, 0], clan = (c) => c.startsWith("C");
+  const owners = [["CW", "CJF", "FC", "FC", "FC"], ["CW", "CJF", "CW", "CJF", "FC"], ["CW", "FC", "CW", "FC", "CW"]];
+  const at = clanArrivals(owners, clan, holding);
+  assert.deepEqual([...at], [["CW", 1], ["CJF", 1]]);
+  assert.deepEqual(clanCounts(owners, 0, at, holding), [], "none before the first conquest");
+  assert.deepEqual(clanCounts(owners, 1, at, holding), [["CW", 1, 2], ["CJF", 1, 2]]);
+  assert.deepEqual(clanCounts(owners, 2, at, holding), [["CW", 2, 3], ["CJF", 0, 0]]);
 });
 
 test("boxAround and fitBox", () => {
